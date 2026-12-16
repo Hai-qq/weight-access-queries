@@ -1,0 +1,416 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.15625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(t.keys())\nfor k,v in t.items():\n    if isinstance(v,list): print(k,len(v),v[:5])\n    else: print(k,v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.203125,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7189999998081475,
+    "cpu_s": 0.296875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na=json.load(open('answers/q00001.json'))\nprint(type(a), a.keys() if isinstance(a,dict) else len(a))\nfor k,v in (a.items() if isinstance(a,dict) else []):\n    if isinstance(v,list): print(k,len(v),v[:5])\n    else: print(k,v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6400000001303852,
+    "cpu_s": 0.375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt=json.load(open('task.json'))\nX=np.array(t['inputs'])\ncur=np.array(t['current_output']); des=np.array(t['desired_output']); tm=np.array(t['target_mask'])\na=np.array(json.load(open('answers/q00001.json'))['outputs'])\nprint('base matches current (rounded):', (np.round(a)==cur).mean())\nprint('max abs dev from int:', np.abs(a-np.round(a)).max())\nprint('max abs dev a-cur', np.abs(a-cur).max())\ndef cnt(X,p):\n    n=X.shape[1]; L=len(p); c=np.zeros(len(X),int)\n    for i in range(n-L+1):\n        m=np.ones(len(X),bool)\n        for j,ch in enumerate(p): m&=(X[:,i+j]==int(ch))\n        c+=m\n    return c\np111=cnt(X,'111');p000=cnt(X,'000');p101=cnt(X,'101');a01=cnt(X,'01');a10=cnt(X,'10');a00=cnt(X,'00')\nf=2*p111-3*p000-p101+a01-2*a10+a00\ng=2*p111-3*p000+a01-2*a10+a00\nprint('formula cur ok', (f==cur).all(), 'desired ok', (g==des).all())\nprint('target count', tm.sum(), 'protected', (~tm).sum())\nprint('diff des-cur equals p101:', ((des-cur)==p101).all())\nprint('unique p101', np.unique(p101, return_counts=True))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28199999989010394,
+    "cpu_s": 0.15625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[i] for i in range(315)], open('single.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.5,
+    "cpu_s": 0.3125,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.7819999998901039,
+    "cpu_s": 0.359375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all()\nbase=R[()]\nD=np.zeros((315,4096))\nfor k in range(315):\n    D[k]=R[(k,)]-base\nnp.save('work/D_single.npy',D)\nnz=np.abs(D).max(1)\nprint('units with zero effect:', (nz<1e-9).sum())\nprint('effect magnitude percentiles', np.percentile(nz,[0,25,50,75,100]))\n# correlation of each delta with p101\ntarget=p101.astype(float)\nfor k in np.argsort(-nz)[:40]:\n    d=D[k]\n    c=np.corrcoef(d,target)[0,1] if d.std()>0 else 0\n    print(k, 'maxabs %.3f'%nz[k], 'mean %.3f'%d.mean(), 'corr_p101 %.3f'%c, 'nnz', (np.abs(d)>1e-9).sum())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.077999999979511,
+    "cpu_s": 0.75,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all()\nbase=R[()]\nD=np.zeros((315,4096))\nfor k in range(315):\n    D[k]=R[(k,)]-base\nnp.save('work/D_single.npy',D)\nnz=np.abs(D).max(1)\nprint('units with zero effect:', (nz<1e-9).sum())\nprint('effect magnitude percentiles', np.percentile(nz,[0,25,50,75,100]))\ntarget=p101.astype(float)\nfor k in np.argsort(-nz)[:40]:\n    d=D[k]\n    c=np.corrcoef(d,target)[0,1] if d.std()>0 else 0\n    print(k, 'maxabs %.3f'%nz[k], 'mean %.3f'%d.mean(), 'corr_p101 %.3f'%c, 'nnz', (np.abs(d)>1e-9).sum())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.109375,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json,glob\nfor f in sorted(glob.glob('answers/q*.json'))[:4]+sorted(glob.glob('answers/q*.json'))[-3:]:\n    d=json.load(open(f)); print(f, d['zero_units'], d['outputs'][:6])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7190000000409782,
+    "cpu_s": 0.421875,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng=np.random.default_rng(0)\nqs=[sorted(rng.choice(315,50,replace=False).tolist()) for _ in range(200)]\njson.dump(qs, open('work/rand50.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.108999999938533,
+    "cpu_s": 0.25,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2659999998286366,
+    "cpu_s": 0.953125,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all(); base=R[()]\nqs=json.load(open('work/rand50.json'))\neff=[]\nfor q in qs:\n    d=R[tuple(sorted(q))]-base\n    eff.append(np.abs(d).max())\neff=np.array(eff)\nprint('fraction with effect', (eff>1e-9).mean())\nprint(np.round(np.sort(eff)[::-1][:30],3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2189999998081475,
+    "cpu_s": 0.953125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all(); base=R[()]\nqs=json.load(open('work/rand50.json'))\nfor q in qs:\n    d=R[tuple(sorted(q))]-base\n    if np.abs(d).max()>1e-9:\n        print(q)\n        print('unique deltas', np.unique(np.round(d,4), return_counts=True))\n        # find which pattern-position indicator explains it\n        nzm = np.abs(d)>1e-9\n        print('nnz', nzm.sum())\n        # check positions/values of inputs where delta nonzero\n        Xn = X[nzm]\n        print('mean of each bit where nonzero', Xn.mean(0).round(2))\n        for p in ['0','1','00','01','10','11','000','001','010','011','100','101','110','111']:\n            for i in range(12-len(p)+1):\n                f=ind(X,p,i)\n                if np.allclose(d, d[f==1].mean()*f) and f.sum()>0:\n                    print('matches', p, i, 'coef', d[f==1].mean())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.203125,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json\nS=[0, 1, 12, 15, 58, 63, 75, 78, 79, 80, 82, 89, 92, 94, 100, 115, 116, 118, 123, 138, 142, 146, 153, 154, 158, 162, 167, 169, 173, 180, 185, 187, 188, 190, 191, 202, 203, 207, 209, 221, 224, 237, 242, 250, 269, 276, 277, 287, 291, 312]\nqs=[[v for v in S if v!=u] for u in S]\njson.dump(qs, open('work/elim000_7.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.077999999979511,
+    "cpu_s": 0.21875,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/elim000_7.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4060000001918525,
+    "cpu_s": 1.046875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all(); base=R[()]\nS=[0, 1, 12, 15, 58, 63, 75, 78, 79, 80, 82, 89, 92, 94, 100, 115, 116, 118, 123, 138, 142, 146, 153, 154, 158, 162, 167, 169, 173, 180, 185, 187, 188, 190, 191, 202, 203, 207, 209, 221, 224, 237, 242, 250, 269, 276, 277, 287, 291, 312]\nf=ind(X,'000',7)\nfor u in S:\n    q=tuple(sorted(v for v in S if v!=u))\n    d=R[q]-base\n    if not np.allclose(d,3*f):\n        print('removing',u,'-> maxabs',np.abs(d).max(), 'unique', np.unique(np.round(d,3)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.4375,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng=np.random.default_rng(1)\nqs=[[0,63,75,224,287]]\nfor _ in range(100):\n    rs=rng.choice(63,10,replace=False)\n    qs.append(sorted(int(r+63*k) for r in rs for k in range(5)))\njson.dump(qs, open('work/resid.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.905999999959022,
+    "cpu_s": 0.296875,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/resid.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6409999998286366,
+    "cpu_s": 1.1875,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nR=load_all(); base=R[()]\nqs=json.load(open('work/resid.json'))\nd=R[tuple(qs[0])]-base\nprint('K0 alone equals 3*000@7:', np.allclose(d,3*ind(X,'000',7)))\nhits=0\nfor q in qs[1:]:\n    d=R[tuple(sorted(q))]-base\n    if np.abs(d).max()>1e-9: hits+=1\nprint('residue-union hits', hits, 'of', len(qs)-1)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.515625,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom feat import *\nprint('rank', np.linalg.matrix_rank(M), 'of', M.shape[1])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 1.1089999999385327,
+    "cpu_s": 0.515625,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom oracle import query\no=query([[0,63,75,224,287]])\nprint(o[0][:5])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0159999998286366,
+    "cpu_s": 0.453125,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom oracle import query\no=query([[0,63,75,224,287]])\nprint(o[0][:5])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 13.625,
+    "cpu_s": 11.15625,
+    "run": 23,
+    "argv": [
+      "work/sim.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.843000000109896,
+    "cpu_s": 1.65625,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport scipy; print(scipy.__version__)\nfrom scipy.optimize import milp, LinearConstraint, Bounds\nprint('milp ok')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.937999999849126,
+    "cpu_s": 3.53125,
+    "run": 25,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\nfrom decode import decode\nfrom feat import fname\nR=load_all(); base=R[()]\nd=R[(0,63,75,224,287)]-base\ns,u=decode(d); print([fname(k) for k in s], u)\nqs=json.load(open('work/resid.json'))\nfor q in qs[1:]:\n    d=R[tuple(sorted(q))]-base\n    if np.abs(d).max()>1e-9:\n        s,u=decode(d); print(q); print([fname(k) for k in s], u)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.125,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json\nst={'clusters':{'000@7':[0,63,75,224,287]},'seed':100,'pending':[[4, 9, 10, 11, 21, 24, 25, 43, 47, 58, 67, 72, 73, 74, 84, 87, 88, 106, 110, 121, 130, 135, 136, 137, 147, 150, 151, 169, 173, 184, 193, 198, 199, 200, 210, 213, 214, 232, 236, 247, 256, 261, 262, 263, 273, 276, 277, 295, 299, 310]],'log':[]}\njson.dump(st,open('work/state.json','w'),indent=1)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.186999999918044,
+    "cpu_s": 2.65625,
+    "run": 27,
+    "argv": [
+      "work/hunt.py",
+      "1",
+      "1"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 147.71899999980815,
+    "cpu_s": 18.5625,
+    "run": 28,
+    "argv": [
+      "work/hunt.py",
+      "1500",
+      "150"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 125.73499999986961,
+    "cpu_s": 23.140625,
+    "run": 29,
+    "argv": [
+      "work/hunt.py",
+      "2500",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.21875,
+    "run": 30,
+    "argv": [
+      "query.py",
+      "--file",
+      "/dev/null"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3600000001024455,
+    "cpu_s": 0.15625,
+    "run": 31,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.15625,
+    "run": 32,
+    "argv": [
+      "-c",
+      "\nimport json; st=json.load(open('work/state.json')); print(len(st['clusters']), sorted(st['clusters']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.25,
+    "cpu_s": 4.765625,
+    "run": 33,
+    "argv": [
+      "work/hunt.py",
+      "300",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0940000000409782,
+    "cpu_s": 0.46875,
+    "run": 34,
+    "argv": [
+      "-c",
+      "\nimport sys, json; sys.path.insert(0,'work')\nfrom common import *\nfrom oracle import query\nst=json.load(open('work/state.json'))\nC=st['clusters']\nallu=[u for v in C.values() for u in v]\nprint('clusters', len(C), 'units', len(allu), 'distinct', len(set(allu)), 'covers all 315:', sorted(set(allu))==list(range(315)))\nprint('sizes', set(len(v) for v in C.values()))\nZ=sorted(u for i in range(10) for u in C[f'101@{i}'])\nprint('n zero', len(Z)); print(Z)\njson.dump({'zero_units':Z}, open('work/final.json','w'))\no=query([Z])[0]\nr=np.round(o)\nprint('max dist from int', np.abs(o-r).max())\nprint('target acc', (r[tm]==des[tm]).mean(), 'n', tm.sum())\nprint('protect acc', (r[~tm]==cur[~tm]).mean(), 'n', (~tm).sum())\nprint('all equal desired', (r==des).all(), 'max |o-des|', np.abs(o-des).max())\n"
+    ],
+    "disconnected": false
+  }
+]

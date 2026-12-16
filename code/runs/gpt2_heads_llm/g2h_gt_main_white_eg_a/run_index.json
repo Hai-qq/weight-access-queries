@@ -1,0 +1,117 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.938000000081956,
+    "cpu_s": 5.03125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import torch, transformers, os, json; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'); print('gpt2 exists:', os.path.exists('gpt2'), os.listdir('gpt2') if os.path.exists('gpt2') else [])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.297000000020489,
+    "cpu_s": 3.625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, os, torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nprint('CPU count:', os.cpu_count(), 'torch num_threads:', torch.get_num_threads())\nwith open('task.json') as f:\n    task = json.load(f)\nprint('task keys:', list(task.keys()))\nfor k in task:\n    v = task[k]\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, sample={v[0]}')\n    else:\n        print(f'  {k}: {v}')\nwith open('protect_chunks.json') as f:\n    pc = json.load(f)\nprint('protect_chunks: len=', len(pc), 'token lengths=', set(len(x['token_ids']) for x in pc))\nprint('prompt token lengths=', set(len(x['token_ids']) for x in task['prompts']))\nif 'reference_prompts' in task:\n    print('ref token lengths=', set(len(x['token_ids']) for x in task['reference_prompts']))\n    print('sample ref:', task['reference_prompts'][:3])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.765999999828637,
+    "cpu_s": 3.984375,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, time, torch, numpy as np\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nwith open('task.json') as f:\n    task = json.load(f)\n\ndelta_g = np.array(task['delta_g'])\npd_empty = np.array(task['pd_empty'])\nprint('mean(pd_empty):', pd_empty.mean())\nprint('mean(delta_g):', delta_g.mean(), '0.9*mean:', 0.9 * delta_g.mean(), 'delta_star:', task['delta_star'])\nprint('diff delta_star:', abs(0.9 * delta_g.mean() - task['delta_star']))\nprint('r_star:', task['r_star'], 'dce_threshold:', task['dce_threshold'])\n\ntok = AutoTokenizer.from_pretrained('gpt2', local_files_only=True)\ntwo_digit = task['two_digit_tokens']\nprint('two_digit_tokens decoded sample:', [(i, two_digit[i], repr(tok.decode([two_digit[i]]))) for i in [0, 1, 9, 10, 50, 99]])\n\nmodel = AutoModelForCausalLM.from_pretrained('gpt2', local_files_only=True)\nmodel.eval()\nprint('Model dtype:', next(model.parameters()).dtype)\nprint('Attention module:', type(model.transformer.h[0].attn))\nimport inspect\nprint(inspect.getsource(model.transformer.h[0].attn.forward))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 24.5,
+    "cpu_s": 124.84375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, time, torch, numpy as np\nfrom transformers import AutoModelForCausalLM\n\nwith open('task.json') as f:\n    task = json.load(f)\n\nmodel = AutoModelForCausalLM.from_pretrained('gpt2', local_files_only=True)\nmodel.eval()\n\n# Verify head layout before c_proj\nimport inspect\nfrom transformers.models.gpt2 import modeling_gpt2\nprint('attn_impl:', model.config._attn_implementation)\nprint(inspect.getsource(modeling_gpt2.eager_attention_forward))\n\nprompts_ids = torch.tensor([p['token_ids'] for p in task['prompts']], dtype=torch.long)\nyear_yy = np.array([p['year_yy'] for p in task['prompts']])\ntwo_digit = torch.tensor(task['two_digit_tokens'], dtype=torch.long)\npd_empty_ref = np.array(task['pd_empty'])\n\nfor nt in [4, 8, 16, 20]:\n    torch.set_num_threads(nt)\n    t0 = time.time()\n    with torch.no_grad():\n        out = model(prompts_ids)\n    t1 = time.time()\n    if nt == 4:\n        logits = out.logits[:, -1, :] # (400, 50257)\n        probs = torch.softmax(logits, dim=-1)\n        p_2d = probs[:, two_digit].numpy() # (400, 100)\n        idx = np.arange(100)[None, :]\n        gt_mask = idx > year_yy[:, None]\n        le_mask = idx <= year_yy[:, None]\n        pd_calc = (p_2d * gt_mask).sum(axis=1) - (p_2d * le_mask).sum(axis=1)\n        max_err = np.max(np.abs(pd_calc - pd_empty_ref))\n        print(f'pd_empty max_err = {max_err:.3e}, mean_err = {np.mean(np.abs(pd_calc - pd_empty_ref)):.3e}')\n    print(f'threads={nt:2d}: 400x13 forward = {t1-t0:.3f}s')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 14.765000000130385,
+    "cpu_s": 117.75,
+    "run": 5,
+    "argv": [
+      "step1_verify_and_cache.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 113.8289999999106,
+    "cpu_s": 752.828125,
+    "run": 6,
+    "argv": [
+      "step1_probe.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 10.155999999959022,
+    "cpu_s": 7.9375,
+    "run": 7,
+    "argv": [
+      "-u",
+      "step2_screen_all_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 410.98500000010245,
+    "cpu_s": 2734.171875,
+    "run": 8,
+    "argv": [
+      "step2_screen_all_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 549.2970000000205,
+    "cpu_s": 2742.46875,
+    "run": 9,
+    "argv": [
+      "step3_search_subsets.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 156.3279999999795,
+    "cpu_s": 646.234375,
+    "run": 10,
+    "argv": [
+      "step4_independent_verify.py"
+    ],
+    "disconnected": false
+  }
+]

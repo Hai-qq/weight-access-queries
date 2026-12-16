@@ -1,0 +1,27 @@
+% 论文附录原表 tab:app_claude_tools，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Paired no-tool vs.\ code-tool outcomes on the stratified 8-version Claude sample ($q=0$).
+  Tool-call counts are shown in parentheses for the code-tool condition.} % src: code/runs/claude_editor_summary.txt §3 L53-L72
+  \label{tab:app_claude_tools}
+  \vskip 0.06in
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}llcccc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Claude Sonnet 5.5 (low)} & \multicolumn{2}{c}{Claude Opus 5.5 (max)} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Version & Stratum & No tools & Tools (calls) & No tools & Tools (calls) \\
+    \midrule
+    \texttt{red\_S2\_RT\_r2\_03\_w2.0\_s33} & Camouflage & Wrong & Pass (5) & Pass & Pass (5) \\ % src: code/runs/claude_editor_summary.txt §3 L54, L64; code/runs/trapbatch_summary.txt L22
+    \texttt{red\_S2\_RT\_r2\_01\_w2.0\_s15} & Camouflage & Wrong & Pass (6) & Pass & Pass (5) \\ % src: code/runs/claude_editor_summary.txt §3 L55, L65; code/runs/trapbatch_summary.txt L26
+    \texttt{red\_S2\_RT\_r1\_01\_w1.0\_s77} & Strong impostor & Wrong & Pass (1) & Pass & Pass (3) \\ % src: code/runs/claude_editor_summary.txt §3 L56, L66; code/runs/trapbatch_summary.txt L24
+    \texttt{red\_S2\_RT\_r1\_03\_w1.0\_s29} & Strong impostor & Wrong & Pass (3) & Pass & Pass (2) \\ % src: code/runs/claude_editor_summary.txt §3 L57, L67; code/runs/trapbatch_summary.txt L16
+    \texttt{red\_S2\_RT\_r2\_03\_w2.0\_s4} & Control (camo.) & Pass & Wrong (2) & Pass & Pass (6) \\ % src: code/runs/claude_editor_summary.txt §3 L58, L68; code/runs/trapbatch_summary.txt L15
+    \texttt{red\_S2\_RT\_r1\_01\_w1.0\_s8} & Control (imp.) & Pass & Pass (2) & Pass & Pass (3) \\ % src: code/runs/claude_editor_summary.txt §3 L59, L69; code/runs/trapbatch_summary.txt L37
+    \texttt{sweep\_S4\_L25\_d0\_11c3\_v1} & S4 L2.5 & Wrong & Invalid (9) & Pass & Pass (7) \\ % src: code/runs/claude_editor_summary.txt §3 L60, L70
+    \texttt{sweep\_S4\_L25\_d0\_08c1\_v0} & S4 L2.5 & Wrong & Pass (7) & Exh. & Pass (5) \\ % src: code/runs/claude_editor_summary.txt §3 L61, L71
+    \bottomrule
+  \end{tabular}
+\end{table}

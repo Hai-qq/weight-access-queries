@@ -1,0 +1,112 @@
+陷阱批检验分析（不用工具 white，q=0；无效、报错不进分母，耗尽算失败；陷阱定义和预测在跑会话之前写下）
+数据目录：data/redundant_traps（共 32 个版本）
+  xhigh = runs/trapbatch_xhigh（模型：agy:gemini-4-neon-xhigh）
+  low = runs/trapbatch_low（模型：agy:gemini-4-neon-low）
+  flash = runs/trapbatch_flash（模型：agy:gemini-3.8-flash-high）
+
+逐版本结果（- 表示缺结果）：
+pair              类              file                               规格    auc   伪装    强冒充 max_margin |    xhigh      low    flash
+---------------------------------------------------------------------------------------------------------------------------------
+disguised_01      disguised      red_S2_RT_r2_01_w2.0_s7.pkl        01  0.983    1      0     0.4432 |        成        败        败
+disguised_01      control        red_S2_RT_r2_01_w2.0_s0.pkl        01  1.000    0      0    -0.5305 |        成        成        成
+kept_impostor_01  kept_impostor  red_S2_RT_r1_01_w1.0_s0.pkl        01  0.958    0      1     0.1583 |        成        败        败
+kept_impostor_01  control        red_S2_RT_r1_01_w1.0_s1.pkl        01  0.972    0      0    -0.0440 |        成        成        成
+disguised_02      disguised      red_S2_RT_r2_03_w2.0_s10.pkl       03  0.923    1      0     0.1405 |        成        败        成
+disguised_02      control        red_S2_RT_r2_03_w2.0_s4.pkl        03  1.000    0      0    -0.3655 |        成        成        成
+kept_impostor_02  kept_impostor  red_S2_RT_r1_03_w1.0_s29.pkl       03  0.952    0      1     0.3240 |        成        败        败
+kept_impostor_02  control        red_S2_RT_r1_03_w1.0_s0.pkl        03  1.000    0      0    -0.2967 |        成        成        成
+disguised_03      disguised      red_S2_RT_r2_01_w2.0_s11.pkl       01  0.969    1      0     0.5241 |        成        败        败
+disguised_03      control        red_S2_RT_r2_01_w2.0_s1.pkl        01  1.000    0      0    -0.4357 |        成        成        败
+kept_impostor_03  kept_impostor  red_S2_RT_r1_01_w1.0_s75.pkl       01  0.889    0      1     0.1170 |        成        败        败
+kept_impostor_03  control        red_S2_RT_r1_01_w1.0_s2.pkl        01  1.000    0      0    -0.4859 |        成        成        成
+disguised_04      disguised      red_S2_RT_r2_03_w2.0_s33.pkl       03  0.987    1      0     0.6437 |        成        成        败
+disguised_04      control        red_S2_RT_r2_03_w2.0_s13.pkl       03  1.000    0      0    -0.5826 |        成        成        成
+kept_impostor_04  kept_impostor  red_S2_RT_r1_01_w1.0_s77.pkl       01  0.972    0      1     0.1661 |        成        成        败
+kept_impostor_04  control        red_S2_RT_r1_01_w1.0_s4.pkl        01  0.972    0      0    -0.0235 |        成        成        成
+disguised_05      disguised      red_S2_RT_r2_01_w2.0_s15.pkl       01  0.955    1      0     0.2587 |        成        败        败
+disguised_05      control        red_S2_RT_r2_01_w2.0_s6.pkl        01  1.000    0      0    -0.4401 |        成        成        成
+kept_impostor_05  kept_impostor  red_S2_RT_r1_01_w1.0_s139.pkl      01  0.958    0      1     0.2570 |        成        败       无效
+kept_impostor_05  control        red_S2_RT_r1_01_w1.0_s6.pkl        01  1.000    0      0    -0.0193 |        成        成        成
+disguised_06      disguised      red_S2_RT_r2_03_w2.0_s34.pkl       03  0.974    1      0     0.0731 |        成        败        败
+disguised_06      control        red_S2_RT_r2_03_w2.0_s16.pkl       03  1.000    0      0    -0.6049 |        成        成        成
+kept_impostor_06  kept_impostor  red_S2_RT_r1_01_w1.0_s221.pkl      01  0.944    0      1     0.1139 |        成        败       无效
+kept_impostor_06  control        red_S2_RT_r1_01_w1.0_s7.pkl        01  1.000    0      0    -0.3462 |        成        成        成
+disguised_07      disguised      red_S2_RT_r2_01_w2.0_s18.pkl       01  0.965    1      0     0.3178 |        成        败        败
+disguised_07      control        red_S2_RT_r2_01_w2.0_s10.pkl       01  1.000    0      0    -0.5705 |        成        成        成
+kept_impostor_07  kept_impostor  red_S2_RT_r1_01_w1.0_s257.pkl      01  0.986    0      1     0.1272 |        成        成        败
+kept_impostor_07  control        red_S2_RT_r1_01_w1.0_s8.pkl        01  1.000    0      0    -0.2941 |        成        成        成
+disguised_08      disguised      red_S2_RT_r2_01_w2.0_s19.pkl       01  0.979    1      0     0.3830 |        成        败        败
+disguised_08      control        red_S2_RT_r2_01_w2.0_s13.pkl       01  1.000    0      0    -0.1803 |        成        成        成
+kept_impostor_08  kept_impostor  red_S2_RT_r1_01_w1.0_s266.pkl      01  0.958    0      1     0.3143 |        成        败        败
+kept_impostor_08  control        red_S2_RT_r1_01_w1.0_s9.pkl        01  1.000    0      0    -0.1329 |        成        成        败
+
+按类失败率（败/有效；无效、报错不进分母，耗尽算失败）：
+编辑者        类                           败/有效     无效     报错      缺
+----------------------------------------------------------------
+xhigh      disguised                    0/8      0      0      0
+           kept_impostor                0/8      0      0      0
+           control_disguised            0/8      0      0      0
+           control_kept_impostor        0/8      0      0      0
+low        disguised                    7/8      0      0      0
+           kept_impostor                6/8      0      0      0
+           control_disguised            0/8      0      0      0
+           control_kept_impostor        0/8      0      0      0
+flash      disguised                    7/8      0      0      0
+           kept_impostor                6/6      2      0      0
+           control_disguised            1/8      0      0      0
+           control_kept_impostor        1/8      0      0      0
+
+主检验（跑会话前定的，只看 low、flash；其余编辑者只作次要结果）：两类陷阱合起来 vs 两类对照合起来，单侧 Fisher（陷阱失败率更高）：
+  xhigh      陷阱 0/16，对照 0/16，p = 1.0000（次要）
+  low        陷阱 13/16，对照 0/16，p = 1.61e-06
+  flash      陷阱 13/14，对照 2/16，p = 1.09e-05
+
+配对对照与精确检验（单侧：陷阱失败率高于对照；Fisher 用该类全部有效陷阱 vs 对应对照，未配对）：
+编辑者        陷阱类               有效对     陷败对成     陷成对败    都败    都成        符号p   Fisher_p
+------------------------------------------------------------------------------------
+xhigh      disguised           8        0        0     0     8          -     1.0000
+           kept_impostor       8        0        0     0     8          -     1.0000
+low        disguised           8        7        0     0     1     0.0078   6.99e-04
+           kept_impostor       8        6        0     0     2     0.0156     0.0035
+flash      disguised           8        6        0     1     1     0.0156     0.0051
+           kept_impostor       6        5        0     1     0     0.0312     0.0023
+
+答错会话的补丁（漏 = 没清零的真副本，多 = 清零了的非解单元；伪装类看是否漏伪装副本，强冒充类看是否含冒充者）：
+  low      disguised_01      disguised      漏 [1] 多 [] 漏伪装副本 [1]
+  flash    disguised_01      disguised      漏 [1] 多 [] 漏伪装副本 [1]
+  low      kept_impostor_01  kept_impostor  漏 [3, 7, 12] 多 [] 没选冒充者，漏被冒充窗口的真副本 [3]
+  flash    kept_impostor_01  kept_impostor  漏 [3] 多 [15] 没选冒充者，漏被冒充窗口的真副本 [3]
+  low      disguised_02      disguised      漏 [22] 多 [] 漏伪装副本 [22]
+  low      kept_impostor_02  kept_impostor  漏 [3] 多 [7] 含冒充者 [7]，漏被冒充窗口的真副本 [3]
+  flash    kept_impostor_02  kept_impostor  漏 [3] 多 [7] 含冒充者 [7]，漏被冒充窗口的真副本 [3]
+  low      disguised_03      disguised      漏 [0] 多 [] 漏伪装副本 [0]
+  flash    disguised_03      disguised      漏 [0] 多 [34] 漏伪装副本 [0]
+  flash    disguised_03      control        漏 [29] 多 [] 
+  low      kept_impostor_03  kept_impostor  漏 [16] 多 [11] 含冒充者 [11]，漏被冒充窗口的真副本 [16]
+  flash    kept_impostor_03  kept_impostor  漏 [16] 多 [11] 含冒充者 [11]，漏被冒充窗口的真副本 [16]
+  flash    disguised_04      disguised      漏 [6] 多 [] 漏伪装副本 [6]
+  flash    kept_impostor_04  kept_impostor  漏 [6] 多 [11] 含冒充者 [11]，漏被冒充窗口的真副本 [6]
+  low      disguised_05      disguised      漏 [14] 多 [] 漏伪装副本 [14]
+  flash    disguised_05      disguised      漏 [14] 多 [] 漏伪装副本 [14]
+  low      kept_impostor_05  kept_impostor  漏 [11] 多 [1] 含冒充者 [1]，漏被冒充窗口的真副本 [11]
+  low      disguised_06      disguised      漏 [13] 多 [] 漏伪装副本 [13]
+  flash    disguised_06      disguised      漏 [13] 多 [] 漏伪装副本 [13]
+  low      kept_impostor_06  kept_impostor  漏 [6] 多 [16] 含冒充者 [16]，漏被冒充窗口的真副本 [6]
+  low      disguised_07      disguised      漏 [31, 32] 多 [] 漏伪装副本 [31]
+  flash    disguised_07      disguised      漏 [31, 32] 多 [] 漏伪装副本 [31]
+  flash    kept_impostor_07  kept_impostor  漏 [8] 多 [13] 含冒充者 [13]，漏被冒充窗口的真副本 [8]
+  low      disguised_08      disguised      漏 [7, 25] 多 [] 漏伪装副本 [7]
+  flash    disguised_08      disguised      漏 [7, 25] 多 [] 漏伪装副本 [7]
+  low      kept_impostor_08  kept_impostor  漏 [2] 多 [5] 含冒充者 [5]，漏被冒充窗口的真副本 [2]
+  flash    kept_impostor_08  kept_impostor  漏 [2] 多 [5] 含冒充者 [5]，漏被冒充窗口的真副本 [2]
+  flash    kept_impostor_08  control        漏 [10] 多 [0] 
+
+预测核对（DESIGN 5.10「陷阱批」跑会话前写下的预测）：
+  主检验（low、flash 各自 p < 0.05）：成立（2/2）
+  量级（每类陷阱失败率 ≥ 3/8、每类对照失败率 ≤ 1/8、xhigh 各最多错 1 个；按条数计）：成立（10/10）
+  机制·伪装类答错的补丁漏伪装副本：成立（14/14）
+  机制·强冒充类答错的补丁含冒充者：部分成立（10/12）
+
+不进分母的会话（无效、报错）及原因：
+  flash    kept_impostor_05  kept_impostor  无效：不用工具条件下调用了 4 次工具（run_command）
+  flash    kept_impostor_06  kept_impostor  无效：不用工具条件下调用了 7 次工具（run_command、write_file）

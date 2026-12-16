@@ -1,0 +1,290 @@
+{
+  "session_id": "g2h_ioi_main_white_eg_d",
+  "task_id": "ioi_eval",
+  "family": "gpt2_heads",
+  "version_idx": 27,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.3",
+      "9.6",
+      "9.9",
+      "10.0",
+      "10.3",
+      "10.4",
+      "10.5",
+      "10.10",
+      "11.1",
+      "11.10"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 50,
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/inspect_env.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 8,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 inspect_env.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/verify_baseline.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_baseline.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/check_model_internals.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 check_model_internals.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/stage1_means_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage1_means_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/stage2_diagnose.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 28,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage2_diagnose.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/stage3_recover_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage3_recover_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "304dc6cc-95d1-4b59-b9eb-44b28ffa2459/task-33"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s1o8qp48p/stage4_verify_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 42,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage4_verify_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 46,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f inspect_env.py verify_baseline.py check_model_internals.py stage1_means_and_atp.py stage1_cache.pt stage2_diagnose.py stage2_single.pt stage3_recover_g.py stage3_results.pt stage4_verify_exact.py && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 19,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 252281,
+    "output_tokens": 39638
+  },
+  "started": "2026-12-07T03:40:24Z",
+  "ended": "2026-12-07T04:11:49Z",
+  "error": null,
+  "duration_s": 1884.569,
+  "workdir": "/var/folders/<tmpid>/T/s1o8qp48p",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 7,
+    "wall_s_total": 1270.032000000123,
+    "cpu_s_total": 7655.484375,
+    "n_queries": 0
+  }
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0310000001918525,
+    "cpu_s": 0.625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, numpy as np; d = json.load(open('net.json')); print({k: np.array(v).shape for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.047000000020489,
+    "cpu_s": 0.75,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1560000001918525,
+    "cpu_s": 0.71875,
+    "run": 3,
+    "argv": [
+      "analyze_comps.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.030999999959022,
+    "cpu_s": 2.109375,
+    "run": 4,
+    "argv": [
+      "verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7190000000409782,
+    "cpu_s": 0.421875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\nexamples = [\n(\"000101010100\", -6), (\"001000000010\", -22), (\"001001010010\", -3), (\"001010000100\", -11),\n(\"010000100010\", -14), (\"010001011011\", -14), (\"010001111111\", -24), (\"010011010110\", -11),\n(\"011010100111\", -13), (\"011010110101\", -11), (\"011100000110\", -26), (\"011100001011\", -21),\n(\"011110100010\", -16), (\"100000000011\", -36), (\"100001000111\", -24), (\"100010101010\", -8),\n(\"100100111011\", -17), (\"100110110000\", -23), (\"100111010100\", -13), (\"101000000001\", -29),\n(\"101010101001\", -5), (\"101011000101\", -14), (\"101100001111\", -27), (\"101101110000\", -25),\n(\"101110011000\", -22), (\"110001000011\", -25), (\"110010000011\", -25), (\"110100000000\", -32),\n(\"110101100011\", -21), (\"110111011000\", -25), (\"111111001001\", -22), (\"111111010101\", -20),\n]\n\nd = json.load(open(\"net.json\"))\nW1, b1, W2, b2, W3, b3 = [np.array(d[k], dtype=np.float64) for k in (\"W1\",\"b1\",\"W2\",\"b2\",\"W3\",\"b3\")]\n\nzero_units = [6, 7, 8, 13, 23, 24, 40, 48, 49, 53, 59, 63, 65, 70, 74, 81, 94, 98, 116, 117, 121, 128, 129, 139, 140, 141, 143, 151, 153, 155, 159, 162, 164, 169, 179, 193, 198, 215, 219, 221, 222, 224, 226, 228, 234, 235, 237, 240, 251, 253]\nassert len(zero_units) == 50 and len(set(zero_units)) == 50\nassert all(isinstance(u, int) and 0 <= u <= 260 for u in zero_units)\n\nW2_ed = W2.copy()\nW2_ed[:, zero_units] = 0.0\n\nfor bits, expected_curr in examples:\n    x = np.array([int(c) for c in bits], dtype=np.float64)\n    h = np.maximum(0.0, W1 @ x + b1)\n    y_c = int(np.rint((W3 @ np.maximum(0.0, W2 @ h + b2) + b3)[0]))\n    y_e = int(np.rint((W3 @ np.maximum(0.0, W2_ed @ h + b2) + b3)[0]))\n    p000 = sum(bits[i:i+3] == \"000\" for i in range(10))\n    assert y_c == expected_curr, f\"Mismatch curr on {bits}: {y_c} vs {expected_curr}\"\n    assert y_e == expected_curr + 3 * p000, f\"Mismatch edited on {bits}: {y_e} vs {expected_curr + 3*p000}\"\n\nprint(\"All 32 examples verified exact match for both current and edited networks!\")\nprint(json.dumps({\"zero_units\": zero_units}))\n"
+    ],
+    "disconnected": false
+  }
+]

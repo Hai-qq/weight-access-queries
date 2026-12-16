@@ -1,0 +1,36 @@
+% 论文附录原表 tab:app_nesting，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Capability nesting: pairwise redundant-family comparisons (left) and five-editor no-tool trap-batch matrix (right).
+  On the left, session-level counts pool both conditions across jointly evaluable sessions; task-level two-sided sign tests evaluate the no-tool condition (stronger $>$ weaker / weaker $>$ stronger / ties). % src: code/runs/editor_axis_summary.txt L28-L34; code/runs/robustness_summary.txt §6 L164-L170
+  On the right, entry $(i,j)$ counts jointly valid trap-batch versions where row editor $i$ passes and column editor $j$ fails.} % src: code/runs/claude_editor_summary.txt §1 L12-L18
+  \label{tab:app_nesting}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Redundant-family pair & Sess.\ ($n$; $+$/$-$) & Task ($+$/$-$/tie) & Sign $p$ \\
+    \midrule
+    Neon (xhigh) vs.\ Neon (low) & 140; 5 / 0 & 4 / 0 / 31 & 0.1250 \\ % src: code/runs/editor_axis_summary.txt L29; code/runs/robustness_summary.txt §6 L165
+    Neon (xhigh) vs.\ Flash (high) & 137; 5 / 0 & 3 / 0 / 31 & 0.2500 \\ % src: code/runs/editor_axis_summary.txt L30; code/runs/robustness_summary.txt §6 L166
+    Neon (xhigh) vs.\ gpt-oss & 126; 94 / 0 & 34 / 0 / 1 & $1.16\times10^{-10}$ \\ % src: code/runs/editor_axis_summary.txt L31; code/runs/robustness_summary.txt §6 L167
+    Neon (low) vs.\ Flash (high) & 137; 1 / 0 & 1 / 0 / 33 & 1.0000 \\ % src: code/runs/editor_axis_summary.txt L32; code/runs/robustness_summary.txt §6 L168
+    Neon (low) vs.\ gpt-oss & 126; 89 / 0 & 33 / 0 / 2 & $2.33\times10^{-10}$ \\ % src: code/runs/editor_axis_summary.txt L33; code/runs/robustness_summary.txt §6 L169
+    Flash (high) vs.\ gpt-oss & 123; 86 / 0 & 31 / 0 / 3 & $9.31\times10^{-10}$ \\ % src: code/runs/editor_axis_summary.txt L34; code/runs/robustness_summary.txt §6 L170
+    \bottomrule
+  \end{tabular}
+  \hfill
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Trap batch (row pass, col fail) & xhigh & Opus & low & Flash & Sonnet \\
+    \midrule
+    Gemini 4 Neon (xhigh) & --- & 1 & 13 & 15 & 17 \\ % src: code/runs/claude_editor_summary.txt §1 L14
+    Claude Opus 5.5 (max) & 0 & --- & 12 & 14 & 16 \\ % src: code/runs/claude_editor_summary.txt §1 L18
+    Gemini 4 Neon (low) & 0 & 0 & --- & 5 & 5 \\ % src: code/runs/claude_editor_summary.txt §1 L15
+    Gemini 3.8 Flash (high) & 0 & 0 & 1 & --- & 2 \\ % src: code/runs/claude_editor_summary.txt §1 L16
+    Claude Sonnet 5.5 (low) & 0 & 0 & 1 & 2 & --- \\ % src: code/runs/claude_editor_summary.txt §1 L17
+    \bottomrule
+  \end{tabular}
+\end{table}

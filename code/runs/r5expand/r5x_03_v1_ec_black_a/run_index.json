@@ -1,0 +1,262 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.03125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(t.keys())\nfor k,v in t.items():\n    if isinstance(v,list):\n        print(k, len(v), v[:3] if not isinstance(v[0],list) else v[0])\n    else:\n        print(k, v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.046875,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt=json.load(open('task.json'))\na=json.load(open('answers/q00001.json'))\nprint(type(a), a.keys() if isinstance(a,dict) else len(a))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "work/check0.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.0625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[i] for i in range(315)], open('work/single.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.297000000020489,
+    "cpu_s": 0.078125,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.296875,
+    "run": 7,
+    "argv": [
+      "work/an1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(0)\nqs = [sorted(rng.choice(315, 50, replace=False).tolist()) for _ in range(200)]\njson.dump(qs, open('work/rand50.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0,
+    "cpu_s": 0.09375,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.28125,
+    "run": 10,
+    "argv": [
+      "work/an2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 11,
+    "argv": [
+      "work/probe.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.1875,
+    "run": 12,
+    "argv": [
+      "work/check_rank.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.5,
+    "cpu_s": 0.734375,
+    "run": 13,
+    "argv": [
+      "work/search.py",
+      "400",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 14,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 15,
+    "argv": [
+      "work/patch_search.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 51.390000000130385,
+    "cpu_s": 3.875,
+    "run": 16,
+    "argv": [
+      "work/search.py",
+      "2500",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.171875,
+    "run": 17,
+    "argv": [
+      "work/sim.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10999999986961484,
+    "cpu_s": 0.078125,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json; st=json.load(open('work/state.json')); print('groups', len(st['groups']), 'pool', len(st['pool']), 'pending', len(st['pending']), 'anomalies', len(st['anomalies']), 'disc', st['n_discovery'], 'ident', st['n_ident'])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 29.437999999849126,
+    "cpu_s": 2.296875,
+    "run": 19,
+    "argv": [
+      "work/search.py",
+      "3000",
+      "50"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10900000017136335,
+    "cpu_s": 0.046875,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json; st=json.load(open('work/state.json'))\nprint('groups', len(st['groups']), 'pool', len(st['pool']), 'pending', len(st['pending']), 'anomalies', len(st['anomalies']), 'disc', st['n_discovery'], 'ident', st['n_ident'])\nprint('remaining pool:', sorted(st['pool']))\nfrom collections import Counter\nprint('group sizes', Counter(len(g['units']) for g in st['groups']))\nfor g in sorted(st['groups'], key=lambda g: g['desc']):\n    print(g['units'], g['desc'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json; st=json.load(open('work/state.json'))\ng = [x for x in st['groups'] if x['desc'].endswith('100:+2.000')]\ng.sort(key=lambda x: x['desc'])\nprint(len(g), [x['desc'].split(' ')[0] for x in g])\nu = sorted(v for x in g for v in x['units'])\nprint(len(u), len(set(u)))\njson.dump(u, open('work/final_units.json','w'))\nprint(json.dumps(u))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.1875,
+    "run": 22,
+    "argv": [
+      "work/verify.py",
+      "[14, 17, 23, 29, 42, 44, 46, 48, 49, 54, 87, 90, 96, 97, 98, 110, 111, 115, 123, 124, 126, 135, 138, 140, 157, 163, 165, 168, 180, 190, 199, 215, 226, 229, 237, 242, 243, 247, 258, 260, 262, 273, 274, 275, 276, 277, 282, 303, 306, 314]"
+    ],
+    "disconnected": false
+  }
+]

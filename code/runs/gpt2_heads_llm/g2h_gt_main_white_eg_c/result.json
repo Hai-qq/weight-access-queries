@@ -1,0 +1,254 @@
+{
+  "session_id": "g2h_gt_main_white_eg_c",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 18,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.7",
+      "5.10",
+      "6.1",
+      "7.8",
+      "8.0",
+      "8.1",
+      "9.1"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"import json, torch, os; print('cuda:', torch.cuda.is_available(), 'mps:', hasattr(torch.backends, 'mps') and torch.backends.mps.is_available(), 'cpu_count:', os.cpu_count()); print('cwd files:', os.listdir('.')); d=json.load(open('task.json')); print('task keys:', list(d.keys())); print('n_prompts:', len(d['prompts']), 'n_ref:', len(d['reference_prompts']), 's_max:', d['s_max']); print('mean delta_g:', sum(d['delta_g'])/len(d['delta_g']), '0.9*mean:', 0.9*sum(d['delta_g'])/len(d['del… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "ByteOffset": 100000,
+        "EndLine": 1,
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/inspect_and_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 inspect_and_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/step1_bench_and_eap.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step1_bench_and_eap.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/step2_discover_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step2_discover_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/step2_discover_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 28,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step2_discover_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0z99ukje/step3_full_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step3_full_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f inspect_and_verify.py step1_bench_and_eap.py step2_discover_heads.py step3_full_verify.py cache_ref_means.pt cache_eap.json cache_step2_results.json && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 16,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 167409,
+    "output_tokens": 28533
+  },
+  "started": "2026-12-07T02:39:54Z",
+  "ended": "2026-12-07T03:00:46Z",
+  "error": null,
+  "duration_s": 1251.785,
+  "workdir": "/var/folders/<tmpid>/T/s0z99ukje",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 6,
+    "wall_s_total": 798.1720000000205,
+    "cpu_s_total": 4173.609375,
+    "n_queries": 0
+  }
+}

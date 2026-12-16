@@ -1,0 +1,2156 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open(\"task.json\")); print({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(89)], open(\"single_units.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.140625,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_units.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.0625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nres = [json.load(open(p)) for p in sorted(glob.glob(\"answers/q*.json\")) if json.load(open(p))[\"zero_units\"]]\nres = [r for r in res if len(r[\"zero_units\"]) == 1]\nres.sort(key=lambda r: (-r[\"protect_acc\"], -r[\"target_acc\"], r[\"zero_units\"][0]))\nfor r in res:\n    print(f\"h{r[\\\"zero_units\\\"][0]:2d}: protect_acc={r[\\\"protect_acc\\\"]:.6f} ({round(r[\\\"protect_acc\\\"]*609):3d}/609), target_acc={r[\\\"target_acc\\\"]:.6f} ({round(r[\\\"target_acc\\\"]*3487):4d}/3487)\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.140625,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nfiles = sorted(glob.glob(\"answers/q*.json\"))\nprint(\"Total answers:\", len(files))\nres = []\nfor p in files:\n    r = json.load(open(p))\n    if len(r[\"zero_units\"]) == 1:\n        res.append(r)\nres.sort(key=lambda r: (-r[\"protect_acc\"], -r[\"target_acc\"], r[\"zero_units\"][0]))\nfor r in res:\n    u = r[\"zero_units\"][0]\n    pa = r[\"protect_acc\"]\n    ta = r[\"target_acc\"]\n    print(f\"h{u:2d}: protect_acc={pa:.6f} ({round(pa*609):3d}/609), target_acc={ta:.6f} ({round(ta*3487):4d}/3487)\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.078125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\ncur = d[\"current_output\"]\ndes = d[\"desired_output\"]\ndiff = [c - t for c, t in zip(cur, des)]\nfrom collections import Counter\nprint(\"diff distribution:\", Counter(diff))\n# For each position i in 0..9, count inputs where diff==1 and x[i:i+3]==[0,1,1]\nfor i in range(10):\n    cnt1 = sum(1 for x, df in zip(X, diff) if df == 1 and x[i:i+3] == [0,1,1])\n    cnt_all = sum(1 for x in X if x[i:i+3] == [0,1,1])\n    print(f\"pos {i}: exact-1 count = {cnt1}, total occurrences = {cnt_all}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.140625,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\n\ntop15 = [63, 82, 22, 69, 56, 9, 87, 72, 75, 25, 13, 55, 49, 18, 27]\nqueries = []\n# Cumulative prefixes of top12\nfor k in range(2, 13):\n    queries.append(top15[:k])\n# Exact protect==1 set\np1 = [63, 82, 22, 69, 56, 9]\nqueries.append(p1)\nqueries.append(p1 + [87])\n# Pairs among top15\nfor a, b in itertools.combinations(top15, 2):\n    queries.append([a, b])\n# Pairs of high target_acc with target_acc==0 units\nhi_t = [61, 59, 19, 28, 42, 57, 32, 7, 5, 67, 45, 47, 29]\nzero_t = [20, 16, 8, 15, 34, 66, 30, 64, 50, 14, 40, 62, 6, 58, 73, 88, 21, 77]\nfor a in hi_t:\n    for b in zero_t:\n        queries.append([a, b])\n\n# deduplicate\nseen = set()\nuniq = []\nfor q in queries:\n    t = tuple(sorted(q))\n    if t not in seen:\n        seen.add(t)\n        uniq.append(list(t))\nprint(\"Sending\", len(uniq), \"queries\")\njson.dump(uniq, open(\"probe1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.453999999910593,
+    "cpu_s": 0.15625,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport glob, json\n\nby_set = {}\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    by_set[tuple(sorted(r[\"zero_units\"]))] = r\n\nsingles = {k[0]: v for k, v in by_set.items() if len(k) == 1}\n\nprint(\"=== Multi-unit (>2) ===\")\nfor k, r in sorted(by_set.items(), key=lambda x: len(x[0])):\n    if len(k) > 2:\n        print(f\"{list(k)}: prot={r[\\\"protect_acc\\\"]:.4f} ({round(r[\\\"protect_acc\\\"]*609)}/609), targ={r[\\\"target_acc\\\"]:.4f} ({round(r[\\\"target_acc\\\"]*3487)}/3487)\")\n\nprint(\"\\n=== Top pairs by protect_acc gain over min(pa, pb) ===\")\ngains = []\nfor k, r in by_set.items():\n    if len(k) == 2:\n        a, b = k\n        pa = singles[a][\"protect_acc\"]\n        pb = singles[b][\"protect_acc\"]\n        ta = singles[a][\"target_acc\"]\n        tb = singles[b][\"target_acc\"]\n        pab = r[\"protect_acc\"]\n        tab = r[\"target_acc\"]\n        # expected independent prot ~ pa + pb - 1\n        p_gain = pab - (pa + pb - 1.0)\n        p_above_min = pab - min(pa, pb)\n        t_gain = tab - (ta + tb)\n        gains.append((p_above_min, p_gain, t_gain, a, b, pa, pb, pab, ta, tb, tab))\n\ngains.sort(reverse=True)\nfor g in gains[:25]:\n    p_am, p_g, t_g, a, b, pa, pb, pab, ta, tb, tab = g\n    print(f\"({a:2d},{b:2d}): p_ab={round(pab*609):3d} (a={round(pa*609):3d}, b={round(pb*609):3d}, +over_min={round(p_am*609):+4d}), t_ab={round(tab*3487):4d} (a={round(ta*3487):4d}, b={round(tb*3487):4d}, t_gain={round(t_g*3487):+5d})\")\n\nprint(\"\\n=== Top pairs by target_acc gain over ta + tb ===\")\ngains.sort(key=lambda g: g[2], reverse=True)\nfor g in gains[:25]:\n    p_am, p_g, t_g, a, b, pa, pb, pab, ta, tb, tab = g\n    print(f\"({a:2d},{b:2d}): p_ab={round(pab*609):3d} (a={round(pa*609):3d}, b={round(pb*609):3d}), t_ab={round(tab*3487):4d} (a={round(ta*3487):4d}, b={round(tb*3487):4d}, t_gain={round(t_g*3487):+5d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 11,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in sorted(glob.glob(\"answers/q*.json\"))}\nsingles = {k[0]: v for k, v in by_set.items() if len(k) == 1}\npairs = [(v[\"protect_acc\"], v[\"target_acc\"], k) for k, v in by_set.items() if len(k) == 2]\npairs.sort(reverse=True)\nprint(\"=== Top 40 pairs in probe1 by (protect_acc, target_acc) ===\")\nfor pa, ta, (a, b) in pairs[:40]:\n    print(f\"({a:2d},{b:2d}): prot={round(pa*609):3d}/609 (a={round(singles[a][\\\"protect_acc\\\"]*609):3d}, b={round(singles[b][\\\"protect_acc\\\"]*609):3d}), targ={round(ta*3487):4d}/3487 (a={round(singles[a][\\\"target_acc\\\"]*3487):3d}, b={round(singles[b][\\\"target_acc\\\"]*3487):3d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.3125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in sorted(glob.glob(\"answers/q*.json\"))}\nsingles = {k[0]: v for k, v in by_set.items() if len(k) == 1}\npairs = [(v[\"protect_acc\"], v[\"target_acc\"], k) for k, v in by_set.items() if len(k) == 2]\npairs.sort(reverse=True)\nprint(\"=== Top 40 pairs in probe1 by (protect_acc, target_acc) ===\")\nfor pa, ta, (a, b) in pairs[:40]:\n    spa, spb = round(singles[a][\"protect_acc\"]*609), round(singles[b][\"protect_acc\"]*609)\n    sta, stb = round(singles[a][\"target_acc\"]*3487), round(singles[b][\"target_acc\"]*3487)\n    print(f\"({a:2d},{b:2d}): prot={round(pa*609):3d}/609 (a={spa:3d}, b={spb:3d}), targ={round(ta*3487):4d}/3487 (a={sta:4d}, b={stb:4d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.265625,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport glob, json\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqueries = []\nfor seed in [55, 63, 33]:\n    for u in range(89):\n        if u == seed: continue\n        t = tuple(sorted([seed, u]))\n        if t not in done:\n            done.add(t)\n            queries.append(list(t))\nprint(\"Sending\", len(queries), \"queries\")\njson.dump(queries, open(\"probe2.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.875,
+    "cpu_s": 0.140625,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in glob.glob(\"answers/q*.json\")}\nsingles = {k[0]: v for k, v in by_set.items() if len(k) == 1}\nfor seed in [55, 63, 33]:\n    rows = []\n    for u in range(89):\n        if u == seed: continue\n        r = by_set[tuple(sorted([seed, u]))]\n        pa = round(r[\"protect_acc\"]*609)\n        ta = round(r[\"target_acc\"]*3487)\n        spa = round(singles[u][\"protect_acc\"]*609)\n        sta = round(singles[u][\"target_acc\"]*3487)\n        rows.append((pa, ta, u, spa, sta))\n    rows.sort(key=lambda x: (x[0] >= 595, x[0] + x[1]*0.15), reverse=True)\n    print(f\"=== Seed h{seed} (single: prot={round(singles[seed][\\\"protect_acc\\\"]*609)}, targ={round(singles[seed][\\\"target_acc\\\"]*3487)}) ===\")\n    for pa, ta, u, spa, sta in sorted(rows, key=lambda x: (-x[0], -x[1]))[:15]:\n        print(f\"  + h{u:2d} (p={spa:3d},t={sta:4d}) -> prot={pa:3d}/609, targ={ta:4d}/3487\")\n    print(\"  -- Top by total correct (prot + targ) with prot >= 580 --\")\n    for pa, ta, u, spa, sta in sorted([r for r in rows if r[0] >= 580], key=lambda x: -(x[0]*3 + x[1]))[:12]:\n        print(f\"  + h{u:2d} (p={spa:3d},t={sta:4d}) -> prot={pa:3d}/609, targ={ta:4d}/3487\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5780000002123415,
+    "cpu_s": 0.46875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in glob.glob(\"answers/q*.json\")}\nsingles = {k[0]: v for k, v in by_set.items() if len(k) == 1}\nfor seed in [55, 63, 33]:\n    rows = []\n    for u in range(89):\n        if u == seed: continue\n        r = by_set[tuple(sorted([seed, u]))]\n        pa = round(r[\"protect_acc\"]*609)\n        ta = round(r[\"target_acc\"]*3487)\n        spa = round(singles[u][\"protect_acc\"]*609)\n        sta = round(singles[u][\"target_acc\"]*3487)\n        rows.append((pa, ta, u, spa, sta))\n    sp0 = round(singles[seed][\"protect_acc\"]*609)\n    st0 = round(singles[seed][\"target_acc\"]*3487)\n    print(f\"=== Seed h{seed} (single: prot={sp0}, targ={st0}) ===\")\n    for pa, ta, u, spa, sta in sorted(rows, key=lambda x: (-x[0], -x[1]))[:15]:\n        print(f\"  + h{u:2d} (p={spa:3d},t={sta:4d}) -> prot={pa:3d}/609, targ={ta:4d}/3487\")\n    print(\"  -- Top by targ with prot >= 590 --\")\n    for pa, ta, u, spa, sta in sorted([r for r in rows if r[0] >= 590], key=lambda x: -x[1])[:12]:\n        print(f\"  + h{u:2d} (p={spa:3d},t={sta:4d}) -> prot={pa:3d}/609, targ={ta:4d}/3487\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.4375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in glob.glob(\"answers/q*.json\")}\nrows = []\nfor u in range(89):\n    pu = round(by_set[(u,)][\"protect_acc\"]*609)\n    tu = round(by_set[(u,)][\"target_acc\"]*3487)\n    p55 = round(by_set[tuple(sorted([u,55]))][\"protect_acc\"]*609) if u != 55 else pu\n    t55 = round(by_set[tuple(sorted([u,55]))][\"target_acc\"]*3487) if u != 55 else tu\n    p63 = round(by_set[tuple(sorted([u,63]))][\"protect_acc\"]*609) if u != 63 else pu\n    t63 = round(by_set[tuple(sorted([u,63]))][\"target_acc\"]*3487) if u != 63 else tu\n    p33 = round(by_set[tuple(sorted([u,33]))][\"protect_acc\"]*609) if u != 33 else pu\n    t33 = round(by_set[tuple(sorted([u,33]))][\"target_acc\"]*3487) if u != 33 else tu\n    # drop when paired with 63 vs expected pu\n    drop63 = pu - p63\n    drop55 = min(pu, 606) - p55\n    rows.append((drop63, -tu, u, pu, tu, p55, t55, p63, t63, p33, t33))\nrows.sort()\nprint(\" u |  pu   tu | p55  t55 | p63  t63 | p33  t33 | pu-p63\")\nfor drop63, _, u, pu, tu, p55, t55, p63, t63, p33, t33 in rows:\n    print(f\"{u:2d} | {pu:3d} {tu:4d} | {p55:3d} {t55:4d} | {p63:3d} {t63:4d} | {p33:3d} {t33:4d} | {drop63:+4d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5629999998491257,
+    "cpu_s": 0.5,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nby_set = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in glob.glob(\"answers/q*.json\")}\nrows = []\nfor u in range(89):\n    pu = round(by_set[(u,)][\"protect_acc\"]*609)\n    tu = round(by_set[(u,)][\"target_acc\"]*3487)\n    pe = 609 - pu\n    ratio = tu / (pe + 0.5)\n    rows.append((ratio, tu, pe, u))\nrows.sort(reverse=True)\nprint(\" u | prot_err | targ | targ/(err+0.5)\")\nfor ratio, tu, pe, u in rows[:40]:\n    print(f\"{u:2d} | {pe:8d} | {tu:4d} | {ratio:8.2f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport glob, json\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nnegs = [6, 8, 14, 15, 16, 20, 21, 30, 34, 40, 50, 58, 62, 64, 66, 73, 77, 88]\nposs = [u for u in range(89) if u not in negs]\nqueries = []\nfor n in negs:\n    for p in poss:\n        t = tuple(sorted([n, p]))\n        if t not in done:\n            done.add(t)\n            queries.append(list(t))\nprint(\"Sending\", len(queries), \"queries\")\njson.dump(queries, open(\"probe_np.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.3119999999180436,
+    "cpu_s": 0.140625,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe_np.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6089999999385327,
+    "cpu_s": 0.515625,
+    "run": 22,
+    "argv": [
+      "analyze_np.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.703999999910593,
+    "cpu_s": 0.625,
+    "run": 23,
+    "argv": [
+      "probe_greedy.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7650000001303852,
+    "cpu_s": 0.609375,
+    "run": 24,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.125,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7030000002123415,
+    "cpu_s": 0.640625,
+    "run": 26,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6869999999180436,
+    "cpu_s": 0.578125,
+    "run": 27,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3130000000819564,
+    "cpu_s": 0.15625,
+    "run": 28,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.765625,
+    "run": 29,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8280000002123415,
+    "cpu_s": 0.71875,
+    "run": 30,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7810000001918525,
+    "cpu_s": 0.171875,
+    "run": 31,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.078999999910593,
+    "cpu_s": 0.96875,
+    "run": 32,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.90625,
+    "run": 33,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 0.125,
+    "run": 34,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.077999999979511,
+    "cpu_s": 0.953125,
+    "run": 35,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 1.109375,
+    "run": 36,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 0.140625,
+    "run": 37,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1869999999180436,
+    "cpu_s": 1.015625,
+    "run": 38,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.25,
+    "cpu_s": 1.125,
+    "run": 39,
+    "argv": [
+      "probe_step.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6880000000819564,
+    "cpu_s": 0.09375,
+    "run": 40,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.453999999910593,
+    "cpu_s": 1.359375,
+    "run": 41,
+    "argv": [
+      "probe_step.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.375,
+    "cpu_s": 1.1875,
+    "run": 42,
+    "argv": [
+      "-c",
+      "\nimport glob, json, itertools\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqueries = []\nfor a, b in itertools.combinations(range(89), 2):\n    if (a, b) not in done:\n        queries.append([a, b])\nprint(\"Remaining pairs:\", len(queries))\njson.dump(queries, open(\"all_pairs.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.858999999938533,
+    "cpu_s": 0.1875,
+    "run": 43,
+    "argv": [
+      "query.py",
+      "--file",
+      "all_pairs.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.515000000130385,
+    "cpu_s": 2.875,
+    "run": 44,
+    "argv": [
+      "analyze_matrix.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.390000000130385,
+    "cpu_s": 2.234375,
+    "run": 45,
+    "argv": [
+      "analyze_svd.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.0625,
+    "run": 46,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nall_r = [json.load(open(p)) for p in glob.glob(\"answers/q*.json\")]\nprint(\"Total cached:\", len(all_r))\nprint(\"\\nTop 15 by total correct (prot + targ):\")\nfor r in sorted(all_r, key=lambda r: r[\"protect_acc\"]*609 + r[\"target_acc\"]*3487, reverse=True)[:15]:\n    p, t = round(r[\"protect_acc\"]*609), round(r[\"target_acc\"]*3487)\n    print(f\"  tot={p+t:4d} (p={p:3d}/609, t={t:4d}/3487) len={len(r[\\\"zero_units\\\"]):2d} {r[\\\"zero_units\\\"]}\")\nprint(\"\\nTop 15 by target_acc + protect_acc:\")\nfor r in sorted(all_r, key=lambda r: r[\"protect_acc\"] + r[\"target_acc\"], reverse=True)[:15]:\n    p, t = round(r[\"protect_acc\"]*609), round(r[\"target_acc\"]*3487)\n    print(f\"  sum={r[\\\"protect_acc\\\"]+r[\\\"target_acc\\\"]:.4f} (p={p:3d}/609, t={t:4d}/3487) len={len(r[\\\"zero_units\\\"]):2d} {r[\\\"zero_units\\\"]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0159999998286366,
+    "cpu_s": 1.890625,
+    "run": 47,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nall_r = [json.load(open(p)) for p in glob.glob(\"answers/q*.json\")]\nprint(\"Total cached:\", len(all_r))\nprint(\"\\nTop 15 by total correct (prot + targ):\")\nfor r in sorted(all_r, key=lambda r: r[\"protect_acc\"]*609 + r[\"target_acc\"]*3487, reverse=True)[:15]:\n    p, t, zu = round(r[\"protect_acc\"]*609), round(r[\"target_acc\"]*3487), r[\"zero_units\"]\n    print(f\"  tot={p+t:4d} (p={p:3d}/609, t={t:4d}/3487) len={len(zu):2d} {zu}\")\nprint(\"\\nTop 15 by target_acc + protect_acc:\")\nfor r in sorted(all_r, key=lambda r: r[\"protect_acc\"] + r[\"target_acc\"], reverse=True)[:15]:\n    p, t, zu = round(r[\"protect_acc\"]*609), round(r[\"target_acc\"]*3487), r[\"zero_units\"]\n    s = r[\"protect_acc\"] + r[\"target_acc\"]\n    print(f\"  sum={s:.4f} (p={p:3d}/609, t={t:4d}/3487) len={len(zu):2d} {zu}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0630000000819564,
+    "cpu_s": 1.890625,
+    "run": 48,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6409999998286366,
+    "cpu_s": 0.140625,
+    "run": 49,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 2.140625,
+    "run": 50,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 2.046875,
+    "run": 51,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.046000000089407,
+    "cpu_s": 0.125,
+    "run": 52,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5160000000614673,
+    "cpu_s": 2.34375,
+    "run": 53,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.452999999979511,
+    "cpu_s": 2.25,
+    "run": 54,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 0.140625,
+    "run": 55,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6880000000819564,
+    "cpu_s": 2.59375,
+    "run": 56,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.797000000020489,
+    "cpu_s": 2.625,
+    "run": 57,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6399999998975545,
+    "cpu_s": 0.125,
+    "run": 58,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6719999997876585,
+    "cpu_s": 2.515625,
+    "run": 59,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.640000000130385,
+    "cpu_s": 2.5,
+    "run": 60,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.4379999998491257,
+    "cpu_s": 0.140625,
+    "run": 61,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.952999999979511,
+    "cpu_s": 2.8125,
+    "run": 62,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.1410000000614673,
+    "cpu_s": 2.84375,
+    "run": 63,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.047000000020489,
+    "cpu_s": 0.15625,
+    "run": 64,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0620000001508743,
+    "cpu_s": 2.9375,
+    "run": 65,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9379999998491257,
+    "cpu_s": 2.78125,
+    "run": 66,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 0.171875,
+    "run": 67,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.125,
+    "cpu_s": 2.9375,
+    "run": 68,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0629999998491257,
+    "cpu_s": 2.84375,
+    "run": 69,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0159999998286366,
+    "cpu_s": 0.09375,
+    "run": 70,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.1409999998286366,
+    "cpu_s": 2.96875,
+    "run": 71,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.422000000020489,
+    "cpu_s": 3.265625,
+    "run": 72,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.093000000109896,
+    "cpu_s": 0.09375,
+    "run": 73,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.5619999999180436,
+    "cpu_s": 3.34375,
+    "run": 74,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.297000000020489,
+    "cpu_s": 3.140625,
+    "run": 75,
+    "argv": [
+      "beam_search.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 0.125,
+    "run": 76,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.6560000001918525,
+    "cpu_s": 3.5625,
+    "run": 77,
+    "argv": [
+      "beam_search.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.530999999959022,
+    "cpu_s": 7.109375,
+    "run": 78,
+    "argv": [
+      "-c",
+      "\nimport glob, json\ncache = {tuple(sorted(json.load(open(p))[\"zero_units\"])): json.load(open(p)) for p in glob.glob(\"answers/q*.json\")}\n\ntargets = [\n    [11, 14, 15, 19, 22, 27, 33, 34, 52, 77, 78],\n    [11, 14, 15, 19, 22, 27, 30, 33, 34, 52, 72, 77],\n    [11, 14, 19, 22, 27, 33, 34, 52],\n]\nfor base in targets:\n    rb = cache[tuple(base)]\n    pb, tb = round(rb[\"protect_acc\"]*609), round(rb[\"target_acc\"]*3487)\n    sb = rb[\"protect_acc\"] + rb[\"target_acc\"]\n    print(f\"\\n=== Base {base}: p={pb}/609, t={tb}/3487, tot={pb+tb}, sum={sb:.4f} ===\")\n    rows = []\n    for u in base:\n        sub = tuple(x for x in base if x != u)\n        if sub in cache:\n            r = cache[sub]\n            p, t = round(r[\"protect_acc\"]*609), round(r[\"target_acc\"]*3487)\n            s = r[\"protect_acc\"] + r[\"target_acc\"]\n            rows.append((s - sb, (p+t)-(pb+tb), p-pb, t-tb, u, p, t, s))\n    rows.sort()\n    for ds, dtot, dp, dt, u, p, t, s in rows:\n        print(f\"  drop h{u:2d}: p={p:3d}({dp:+4d}), t={t:4d}({dt:+5d}), tot={p+t:4d}({dtot:+5d}), sum={s:.4f}({ds:+.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.34375,
+    "run": 79,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"])\ncur = np.array(d[\"current_output\"])\ndes = np.array(d[\"desired_output\"])\ndiff = cur - des  # pat_011\nP = (diff == 0)\nT = (diff > 0)\n\n# Features\ncount_1 = X.sum(axis=1)\nadj_01 = ((X[:, :-1] == 0) & (X[:, 1:] == 1)).sum(axis=1)\nadj_11 = ((X[:, :-1] == 1) & (X[:, 1:] == 1)).sum(axis=1)\nadj_10 = ((X[:, :-1] == 1) & (X[:, 1:] == 0)).sum(axis=1)\npat_100 = ((X[:, :-2] == 1) & (X[:, 1:-1] == 0) & (X[:, 2:] == 0)).sum(axis=1)\n\nfor name, f in [\n    (\"const 1\", np.ones(len(X))),\n    (\"0.3*count_1 - 0.5\", 0.3*count_1 - 0.5),\n    (\"0.5*adj_11\", 0.5*adj_11),\n    (\"0.4*adj_11\", 0.4*adj_11),\n    (\"adj_11\", adj_11),\n    (\"0.6*adj_01\", 0.6*adj_01),\n    (\"0.5*adj_01 + 0.3*adj_11 - 0.5\", 0.5*adj_01 + 0.3*adj_11 - 0.5),\n]:\n    pred = np.round(f)\n    p = (pred[P] == 0).sum()\n    t = (pred[T] == diff[T]).sum()\n    print(f\"{name:32s}: p={p:3d}/609, t={t:4d}/3487, tot={p+t:4d}/4096, sum={p/609 + t/3487:.4f}\")\n\n# Best linear regression of pat_011 on all 12 bits + 1!\nA = np.hstack([X, np.ones((len(X), 1))])\nw, *_ = np.linalg.lstsq(A, diff, rcond=None)\npred = np.round(A @ w)\np = (pred[P] == 0).sum()\nt = (pred[T] == diff[T]).sum()\nprint(f\"Best linear(X):                  p={p:3d}/609, t={t:4d}/3487, tot={p+t:4d}/4096, sum={p/609 + t/3487:.4f}\")\n\n# Best linear combination of the OTHER 5 functions!\nB = np.column_stack([count_1, adj_01, adj_11, adj_10, pat_100, np.ones(len(X))])\nw2, *_ = np.linalg.lstsq(B, diff, rcond=None)\npred2 = np.round(B @ w2)\np2 = (pred2[P] == 0).sum()\nt2 = (pred2[T] == diff[T]).sum()\nprint(f\"Best lincomb(other 5 funcs):     p={p2:3d}/609, t={t2:4d}/3487, tot={p2+t2:4d}/4096, sum={p2/609 + t2/3487:.4f}\")\nprint(\"  weights [count1, adj01, adj11, adj10, pat100, 1]:\", np.round(w2, 3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.234375,
+    "run": 80,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"])\ndiff = np.array(d[\"current_output\"]) - np.array(d[\"desired_output\"])\nP = (diff == 0)\nT = (diff > 0)\npats = [((X[:, i] == 0) & (X[:, i+1] == 1) & (X[:, i+2] == 1)).astype(int) for i in range(10)]\nfor k in range(1, 11):\n    f = sum(pats[:k])\n    p = (f[P] == 0).sum()\n    t = (f[T] == diff[T]).sum()\n    print(f\"exact {k:2d}/10 pat_011: p={p:3d}/609, t={t:4d}/3487, tot={p+t:4d}/4096, sum={p/609 + t/3487:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.077999999979511,
+    "cpu_s": 3.765625,
+    "run": 81,
+    "argv": [
+      "fast_cache.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.234375,
+    "run": 82,
+    "argv": [
+      "prep_swap1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 3.375,
+    "cpu_s": 0.171875,
+    "run": 83,
+    "argv": [
+      "query.py",
+      "--file",
+      "swap1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.484375,
+    "run": 84,
+    "argv": [
+      "fast_cache.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 85,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom fast_cache import sync_cache, make_key\ncache = sync_cache()\nc7 = [9, 10, 11, 22, 23, 25, 27, 31, 52, 65, 69, 76]\nprint(\"c7:\", cache.get(make_key(c7)))\nfor u in c7:\n    s = [x for x in c7 if x != u]\n    print(f\"c7 - {u:2d}:\", cache.get(make_key(s)))\n\nbase = [11, 14, 15, 19, 22, 27, 30, 33, 34, 52, 72, 77]\np0, t0, _ = cache[make_key(base)]\nprint(f\"\\nBase {base}: p={p0}, t={t0}, tot={p0+t0}, sum={p0/609+t0/3487:.4f}\")\nfor out_u in base:\n    rem = [x for x in base if x != out_u]\n    best = []\n    for in_u in range(89):\n        if in_u in base: continue\n        k = make_key(rem + [in_u])\n        if k in cache:\n            p, t, _ = cache[k]\n            best.append((p/609 + t/3487, p+t, p, t, in_u))\n    best.sort(reverse=True)\n    top3 = \", \".join(f\"+{u}(p={p},t={t},s={s:.4f})\" for s, tot, p, t, u in best[:3])\n    best_tot = sorted(best, key=lambda x: x[1], reverse=True)[0]\n    print(f\"  out {out_u:2d}: best_sum: {top3} | best_tot: +{best_tot[4]}(p={best_tot[2]},t={best_tot[3]},tot={best_tot[1]})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.1875,
+    "run": 86,
+    "argv": [
+      "hillclimb.py",
+      "--init",
+      "11,14,15,22,27,29,30,33,34,52,72,77",
+      "--mode",
+      "sum"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.234375,
+    "run": 87,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8909999998286366,
+    "cpu_s": 0.171875,
+    "run": 88,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.484375,
+    "run": 89,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 90,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9380000000819564,
+    "cpu_s": 0.078125,
+    "run": 91,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.5,
+    "run": 92,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.203125,
+    "run": 93,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.140000000130385,
+    "cpu_s": 0.15625,
+    "run": 94,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.421875,
+    "run": 95,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.203125,
+    "run": 96,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.125,
+    "cpu_s": 0.15625,
+    "run": 97,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.4375,
+    "run": 98,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 99,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.797000000020489,
+    "cpu_s": 0.171875,
+    "run": 100,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 3,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.453125,
+    "run": 101,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.15625,
+    "run": 102,
+    "argv": [
+      "-c",
+      "\nfrom fast_cache import sync_cache, make_key\ncache = sync_cache()\nL = [11, 14, 27, 30, 33, 34, 52, 53, 72, 77, 82]\np0, t0, _ = cache[make_key(L)]\ns0 = p0/609 + t0/3487\nprint(f\"L={L} (len={len(L)}): p={p0}/609, t={t0}/3487, tot={p0+t0}, sum={s0:.5f}\")\nprint(\"\\n=== 1-removals of L ===\")\nfor u in L:\n    sub = [x for x in L if x != u]\n    p, t, _ = cache[make_key(sub)]\n    s = p/609 + t/3487\n    print(f\"  drop {u:2d}: p={p:3d}({p-p0:+4d}), t={t:4d}({t-t0:+5d}), tot={p+t:4d}({p+t-p0-t0:+5d}), sum={s:.5f}({s-s0:+.5f})\")\n\nprint(\"\\n=== Top 15 1-additions to L (by tot and by sum) ===\")\nadds = []\nfor u in range(89):\n    if u in L: continue\n    p, t, _ = cache[make_key(L + [u])]\n    adds.append((p/609 + t/3487, p+t, p, t, u))\nfor label, key in [(\"by sum\", lambda x: x[0]), (\"by tot\", lambda x: x[1])]:\n    print(f\"  -- {label} --\")\n    for s, tot, p, t, u in sorted(adds, key=key, reverse=True)[:10]:\n        print(f\"    +{u:2d}: p={p:3d}({p-p0:+4d}), t={t:4d}({t-t0:+5d}), tot={tot:4d}({tot-p0-t0:+5d}), sum={s:.5f}({s-s0:+.5f})\")\n\nprint(\"\\n=== Best 1-swap for each unit removed from L ===\")\nfor out_u in L:\n    rem = [x for x in L if x != out_u]\n    sw = []\n    for in_u in range(89):\n        if in_u in L: continue\n        p, t, _ = cache[make_key(rem + [in_u])]\n        sw.append((p/609 + t/3487, p+t, p, t, in_u))\n    sw.sort(reverse=True)\n    top3 = \", \".join(f\"+{u}(p={p},t={t},s={s:.4f})\" for s, tot, p, t, u in sw[:3])\n    bt = max(sw, key=lambda x: x[1])\n    print(f\"  out {out_u:2d}: {top3} | best_tot=+{bt[4]}(tot={bt[1]})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.3125,
+    "run": 103,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"])\ndiff = np.array(d[\"current_output\"]) - np.array(d[\"desired_output\"])\nP = (diff == 0)\nT = (diff > 0)\n\nfeats = [np.ones((len(X), 1)), X]\nfeats.append(((X[:, :-1] == 0) & (X[:, 1:] == 1)).astype(float))  # adj_01\nfeats.append(((X[:, :-1] == 1) & (X[:, 1:] == 1)).astype(float))  # adj_11\nfeats.append(((X[:, :-1] == 1) & (X[:, 1:] == 0)).astype(float))  # adj_10\nfeats.append(((X[:, :-2] == 1) & (X[:, 1:-1] == 0) & (X[:, 2:] == 0)).astype(float))  # pat_100\nA = np.hstack(feats)\nw, *_ = np.linalg.lstsq(A, diff, rcond=None)\npred = np.round(A @ w)\np = (pred[P] == 0).sum()\nt = (pred[T] == diff[T]).sum()\nprint(f\"OLS on ALL 55 non-pat_011 features: p={p}/609, t={t}/3487, tot={p+t}/4096, sum={p/609+t/3487:.4f}\")\n\n# Weighted OLS giving more weight to P\nfor alpha in [1.0, 2.0, 4.0, 6.0, 10.0]:\n    sw = np.where(P, alpha, 1.0)\n    Aw = A * sw[:, None]\n    yw = diff * sw\n    w2, *_ = np.linalg.lstsq(Aw, yw, rcond=None)\n    pred2 = np.round(A @ w2)\n    p2 = (pred2[P] == 0).sum()\n    t2 = (pred2[T] == diff[T]).sum()\n    print(f\"WLS (alpha={alpha:4.1f}) on ALL 55 features: p={p2}/609, t={t2}/3487, tot={p2+t2}/4096, sum={p2/609+t2/3487:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.421875,
+    "run": 104,
+    "argv": [
+      "analyze_L.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.265625,
+    "run": 105,
+    "argv": [
+      "probe_basins.py",
+      "--reset"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.15625,
+    "run": 106,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.234375,
+    "run": 107,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.1875,
+    "run": 108,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.140625,
+    "run": 109,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.25,
+    "run": 110,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29699999978765845,
+    "cpu_s": 0.234375,
+    "run": 111,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8130000000819564,
+    "cpu_s": 0.140625,
+    "run": 112,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.265625,
+    "run": 113,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.203125,
+    "run": 114,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.109375,
+    "run": 115,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.3125,
+    "run": 116,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.171875,
+    "run": 117,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.125,
+    "run": 118,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.25,
+    "run": 119,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.203125,
+    "run": 120,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1869999999180436,
+    "cpu_s": 0.15625,
+    "run": 121,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.265625,
+    "run": 122,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.28125,
+    "run": 123,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 0.140625,
+    "run": 124,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.3125,
+    "run": 125,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.234375,
+    "run": 126,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1560000001918525,
+    "cpu_s": 0.125,
+    "run": 127,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.28125,
+    "run": 128,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.21875,
+    "run": 129,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.078999999910593,
+    "cpu_s": 0.140625,
+    "run": 130,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.34375,
+    "run": 131,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.21875,
+    "run": 132,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.109375,
+    "run": 133,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.28125,
+    "run": 134,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.234375,
+    "run": 135,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9839999999385327,
+    "cpu_s": 0.109375,
+    "run": 136,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.265625,
+    "run": 137,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.265625,
+    "run": 138,
+    "argv": [
+      "probe_basins.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.109375,
+    "run": 139,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.3125,
+    "run": 140,
+    "argv": [
+      "probe_basins.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.21875,
+    "run": 141,
+    "argv": [
+      "prep_mega1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.827999999979511,
+    "cpu_s": 0.109375,
+    "run": 142,
+    "argv": [
+      "query.py",
+      "--file",
+      "mega1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7659999998286366,
+    "cpu_s": 0.59375,
+    "run": 143,
+    "argv": [
+      "analyze_mega1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 144,
+    "argv": [
+      "-c",
+      "\nfrom fast_cache import sync_cache, parse_key\ncache = sync_cache()\nnegs = {6, 8, 14, 15, 16, 20, 21, 30, 34, 40, 50, 58, 62, 64, 66, 73, 77, 88}\nrows = []\nfor k, (p, t, ok) in cache.items():\n    s = parse_key(k)\n    if len(s) == 3:\n        ns = [u for u in s if u in negs]\n        ps = [u for u in s if u not in negs]\n        if len(ns) == 2 and len(ps) == 1:\n            p_u = ps[0]\n            p1, t1, _ = cache[str(p_u)]\n            if p > p1 + 30 and t >= 100:\n                rows.append((p/609 + t/3487, p, t, p - p1, ps[0], ns))\nrows.sort(reverse=True)\nprint(\"=== Best (1 pos + 2 neg) canceling triples ===\")\nfor sc, p, t, dp, pu, ns in rows[:25]:\n    print(f\"  pos={pu:2d} + negs={ns} -> p={p:3d}/609 (dp=+{dp:3d}), t={t:4d}/3487, sum={sc:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 145,
+    "argv": [
+      "hillclimb.py",
+      "--init",
+      "8,11,14,16,27,33,34,42,52,53,72,77",
+      "--mode",
+      "sum"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 146,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0629999998491257,
+    "cpu_s": 0.078125,
+    "run": 147,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.4375,
+    "run": 148,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.17199999978765845,
+    "cpu_s": 0.15625,
+    "run": 149,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8909999998286366,
+    "cpu_s": 0.09375,
+    "run": 150,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.375,
+    "run": 151,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 152,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9369999999180436,
+    "cpu_s": 0.140625,
+    "run": 153,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.453125,
+    "run": 154,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.125,
+    "run": 155,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0,
+    "cpu_s": 0.15625,
+    "run": 156,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 3,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.421875,
+    "run": 157,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.171875,
+    "run": 158,
+    "argv": [
+      "-c",
+      "\nfrom fast_cache import sync_cache, make_key\ncache = sync_cache(rescan=False)\nL2 = [8, 10, 11, 14, 16, 34, 42, 43, 52, 72, 77, 81]\np0, t0, _ = cache[make_key(L2)]\ns0 = p0/609 + t0/3487\nprint(f\"L2={L2}: p={p0}/609, t={t0}/3487, tot={p0+t0}, sum={s0:.5f}\")\nprint(\"\\n=== 1-removals of L2 ===\")\nfor u in L2:\n    sub = [x for x in L2 if x != u]\n    p, t, _ = cache[make_key(sub)]\n    s = p/609 + t/3487\n    print(f\"  drop {u:2d}: p={p:3d}({p-p0:+4d}), t={t:4d}({t-t0:+5d}), tot={p+t:4d}({p+t-p0-t0:+5d}), sum={s:.5f}({s-s0:+.5f})\")\n\nprint(\"\\n=== Best 1-swap for each unit removed from L2 ===\")\nfor out_u in L2:\n    rem = [x for x in L2 if x != out_u]\n    sw = []\n    for in_u in range(89):\n        if in_u in L2: continue\n        p, t, _ = cache[make_key(rem + [in_u])]\n        sw.append((p/609 + t/3487, p+t, p, t, in_u))\n    sw.sort(reverse=True)\n    top3 = \", \".join(f\"+{u}(p={p},t={t},s={s:.4f})\" for s, tot, p, t, u in sw[:3])\n    bt = max(sw, key=lambda x: x[1])\n    print(f\"  out {out_u:2d}: {top3} | best_tot=+{bt[4]}(p={bt[2]},t={bt[3]},tot={bt[1]})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 159,
+    "argv": [
+      "prep_c7.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.827999999979511,
+    "cpu_s": 0.171875,
+    "run": 160,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe_c7.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.859375,
+    "run": 161,
+    "argv": [
+      "analyze_c7.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 162,
+    "argv": [
+      "hillclimb.py",
+      "--init",
+      "8,10,11,14,16,30,42,43,44,52,77,81",
+      "--mode",
+      "sum"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.140625,
+    "run": 163,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.140000000130385,
+    "cpu_s": 0.125,
+    "run": 164,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.46875,
+    "run": 165,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.15625,
+    "run": 166,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.905999999959022,
+    "cpu_s": 0.109375,
+    "run": 167,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 168,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.15625,
+    "run": 169,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8120000001508743,
+    "cpu_s": 0.140625,
+    "run": 170,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.390625,
+    "run": 171,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.1875,
+    "run": 172,
+    "argv": [
+      "hillclimb.py",
+      "--prepare"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.7649999998975545,
+    "cpu_s": 0.140625,
+    "run": 173,
+    "argv": [
+      "query.py",
+      "--file",
+      "tmp_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 2,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.390625,
+    "run": 174,
+    "argv": [
+      "hillclimb.py",
+      "--update"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 175,
+    "argv": [
+      "query.py",
+      "8",
+      "10",
+      "11",
+      "14",
+      "16",
+      "31",
+      "42",
+      "44",
+      "52",
+      "55",
+      "76",
+      "77"
+    ],
+    "disconnected": false
+  }
+]

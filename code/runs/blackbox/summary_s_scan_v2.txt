@@ -1,0 +1,94 @@
+探索性、事后：complement_pair_v2（锚点扩散 + 标量众数底），不改预注册判定（prereg/2026-11-26_batch1.md）
+
+        cell         H        k             complement_pair          complement_pair_v2
+---------------------------------------------------------------------------------------
+    D1_S2_r1     19-26      6-7           0/8 36(39) 0.02 3           8/8 38(43) 0.02 0
+    D1_S2_r2     37-52    12-14           0/8 70(81) 0.02 6           8/8 76(81) 0.02 0
+    D1_S3_r1     33-42        8           6/8 59(62) 0.01 0           8/8 59(62) 0.01 0
+    D1_S3_r2     65-84       16       6/8 120.5(126) 0.01 0       8/8 120.5(126) 0.01 0
+    R1_S2_r1     13-19      6-7         8/8 20.5(21) 0.02 0         8/8 20.5(21) 0.02 0
+    R1_S2_r2     25-38    12-14           8/8 39(40) 0.02 0           8/8 39(40) 0.02 0
+    R1_S2_r3     37-57    18-21         8/8 57.5(59) 0.02 0         8/8 57.5(59) 0.02 0
+    R1_S2_r4     49-76    24-28           8/8 76(78) 0.02 0           8/8 76(78) 0.02 0
+    R1_S2_r5     61-95    30-35         8/8 94.5(97) 0.02 0         8/8 94.5(97) 0.02 0
+    R1_S3_r1     25-34        8         8/8 35.5(36) 0.01 0         8/8 35.5(36) 0.01 0
+    R1_S3_r2     49-68       16           8/8 69(70) 0.01 0           8/8 69(70) 0.01 0
+    R1_S3_r3    73-102       24       8/8 102.5(104) 0.01 0       8/8 102.5(104) 0.01 0
+    R1_S3_r4    97-136       32         8/8 136(138) 0.01 0         8/8 136(138) 0.01 0
+    R1_S3_r5   121-170       40       8/8 169.5(172) 0.01 0       8/8 169.5(172) 0.01 0
+    R1_S4_r1     53-63       10         8/8 63.5(65) 0.01 0         8/8 63.5(65) 0.01 0
+    R1_S4_r2   105-126       20         8/8 125(128) 0.01 0         8/8 125(128) 0.01 0
+    R1_S4_r3   157-189       30       8/8 186.5(191) 0.01 0       8/8 186.5(191) 0.01 0
+    R1_S4_r4   209-252       40         8/8 248(254) 0.01 0         8/8 248(254) 0.01 0
+    R1_S4_r5   261-315       50       8/8 309.5(317) 0.01 0       8/8 309.5(317) 0.01 0
+    RT_S2_r1     13-19      6-7         0/8 19.5(20) 0.02 0         0/8 19.5(20) 0.02 0
+    RT_S2_r2     25-38       12           0/6 37(39) 0.02 0           0/6 37(39) 0.02 0
+    RT_S3_r1     25-34        8         0/8 34.5(35) 0.01 0         0/8 34.5(35) 0.01 0
+    RT_S3_r2     66-68       16           0/4 68(69) 0.01 0           0/4 68(69) 0.01 0
+
+D1 r2（P3 同口径）：v1 成功 6/16，v2 成功 16/16，v2 成功版本查询中位 91.5，同批 2H 中位 117
+D1 全部：v1 成功 12/32，v2 成功 32/32
+R1：v2 成功 120/120，查询数正好 H+2 的 120/120
+RT：v2 成功 0/26
+
+D1 逐版本对照
+red_S2_D1_r1_01 v0 v1=败 q=37 v2=成 q=37
+red_S2_D1_r1_01 v1 v1=败 q=39 v2=成 q=39
+red_S2_D1_r1_02 v0 v1=败 q=38 v2=成 q=38
+red_S2_D1_r1_02 v1 v1=败 q=38 v2=成 q=38
+red_S2_D1_r1_03 v0 v1=败 q=35 v2=成 q=35
+red_S2_D1_r1_03 v1 v1=败 q=32 v2=成 q=32
+red_S2_D1_r1_04 v0 v1=败 q=27 v2=成 q=43
+red_S2_D1_r1_04 v1 v1=败 q=27 v2=成 q=43
+red_S2_D1_r2_01 v0 v1=败 q=74 v2=成 q=74
+red_S2_D1_r2_01 v1 v1=败 q=77 v2=成 q=77
+red_S2_D1_r2_02 v0 v1=败 q=75 v2=成 q=75
+red_S2_D1_r2_02 v1 v1=败 q=81 v2=成 q=81
+red_S2_D1_r2_03 v0 v1=败 q=62 v2=成 q=62
+red_S2_D1_r2_03 v1 v1=败 q=66 v2=成 q=66
+red_S2_D1_r2_04 v0 v1=败 q=53 v2=成 q=81
+red_S2_D1_r2_04 v1 v1=败 q=53 v2=成 q=81
+red_S3_D1_r1_01 v0 v1=成 q=50 v2=成 q=50
+red_S3_D1_r1_01 v1 v1=成 q=51 v2=成 q=51
+red_S3_D1_r1_02 v0 v1=败 q=59 v2=成 q=59
+red_S3_D1_r1_02 v1 v1=败 q=59 v2=成 q=59
+red_S3_D1_r1_03 v0 v1=成 q=62 v2=成 q=62
+red_S3_D1_r1_03 v1 v1=成 q=60 v2=成 q=60
+red_S3_D1_r1_04 v0 v1=成 q=59 v2=成 q=59
+red_S3_D1_r1_04 v1 v1=成 q=59 v2=成 q=59
+red_S3_D1_r2_01 v0 v1=成 q=103 v2=成 q=103
+red_S3_D1_r2_01 v1 v1=成 q=102 v2=成 q=102
+red_S3_D1_r2_02 v0 v1=败 q=121 v2=成 q=121
+red_S3_D1_r2_02 v1 v1=败 q=121 v2=成 q=121
+red_S3_D1_r2_03 v0 v1=成 q=126 v2=成 q=126
+red_S3_D1_r2_03 v1 v1=成 q=125 v2=成 q=125
+red_S3_D1_r2_04 v0 v1=成 q=115 v2=成 q=115
+red_S3_D1_r2_04 v1 v1=成 q=120 v2=成 q=120
+
+补集配对 v2 失败版本
+red_S2_RT_r1_01 v0 q=19 s=17;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=0.616410;base_share=0.6072;insufficient_candidates
+red_S2_RT_r1_01 v1 q=19 s=17;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=-2.973713;base_share=0.5922;insufficient_candidates
+red_S2_RT_r1_02 v0 q=20 s=18;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=0.935479;base_share=0.7930;insufficient_candidates
+red_S2_RT_r1_02 v1 q=20 s=18;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=-0.000117;base_share=0.8026;insufficient_candidates
+red_S2_RT_r1_03 v0 q=14 s=12;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=-1.025215;base_share=0.5135;insufficient_candidates
+red_S2_RT_r1_03 v1 q=14 s=12;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=0.958759;base_share=0.4718;insufficient_candidates
+red_S2_RT_r1_04 v0 q=20 s=18;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0;base=-1.875329;base_share=0.6123;insufficient_candidates
+red_S2_RT_r1_04 v1 q=20 s=18;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0;base=-3.784636;base_share=0.6727;insufficient_candidates
+red_S2_RT_r2_01 v0 q=37 s=35;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=2.007898;base_share=0.8338;insufficient_candidates
+red_S2_RT_r2_01 v1 q=37 s=35;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=3.982803;base_share=0.8380;insufficient_candidates
+red_S2_RT_r2_02 v0 q=39 s=37;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=1.998331;base_share=0.8283;insufficient_candidates
+red_S2_RT_r2_02 v1 q=39 s=37;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=-0.988589;base_share=0.8344;insufficient_candidates
+red_S2_RT_r2_03 v0 q=26 s=24;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=-1.846088;base_share=0.7470;insufficient_candidates
+red_S2_RT_r2_03 v1 q=26 s=24;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0;base=2.058267;base_share=0.7497;insufficient_candidates
+red_S3_RT_r1_01 v0 q=26 s=24;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=0.231054;base_share=0.7348;insufficient_candidates
+red_S3_RT_r1_01 v1 q=26 s=24;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-1.033233;base_share=0.7553;insufficient_candidates
+red_S3_RT_r1_02 v0 q=35 s=33;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-0.008807;base_share=0.8028;insufficient_candidates
+red_S3_RT_r1_02 v1 q=35 s=33;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=0.011993;base_share=0.8154;insufficient_candidates
+red_S3_RT_r1_03 v0 q=35 s=33;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-0.021186;base_share=0.8597;insufficient_candidates
+red_S3_RT_r1_03 v1 q=35 s=33;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=1;candidate_counts=0,0,0,0,0,0,0,1;base=-0.000190;base_share=0.8690;insufficient_candidates
+red_S3_RT_r1_04 v0 q=34 s=32;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-3.128450;base_share=0.8000;insufficient_candidates
+red_S3_RT_r1_04 v1 q=34 s=32;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-0.260208;base_share=0.8330;insufficient_candidates
+red_S3_RT_r2_03 v0 q=69 s=67;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=4.999495;base_share=0.8203;insufficient_candidates
+red_S3_RT_r2_03 v1 q=69 s=67;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=0.920571;base_share=0.8690;insufficient_candidates
+red_S3_RT_r2_04 v0 q=67 s=65;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=-1.999980;base_share=0.8376;insufficient_candidates
+red_S3_RT_r2_04 v1 q=67 s=65;unresolved=0;ambiguous=0;first_pair_queries=0;anchor_queries=0;anchors=0;no_anchor=0;exact_r_windows=0;candidate_counts=0,0,0,0,0,0,0,0;base=0.379216;base_share=0.8263;insufficient_candidates

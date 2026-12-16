@@ -1,0 +1,47 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.3899999998975545,
+    "cpu_s": 4.515625,
+    "run": 1,
+    "argv": [
+      "inspect_net.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.265625,
+    "run": 2,
+    "argv": [
+      "analyze_graph.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6870000001508743,
+    "cpu_s": 0.796875,
+    "run": 3,
+    "argv": [
+      "verify_edit.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.1875,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\npatch = json.loads(\"\"\"{\"zero_units\": [0, 1, 2, 3, 7, 22, 25, 26, 30, 36, 41, 54, 84, 88, 90, 91, 92, 98, 118, 125, 158, 166, 173, 174, 179, 182, 188, 195, 200, 201, 206, 208, 212, 214, 225, 235, 238, 240, 242, 249, 250, 256, 259, 262, 266, 274, 277, 285, 289, 292]}\"\"\")\nu = patch[\"zero_units\"]\nassert len(u) == 50 and len(set(u)) == 50 and all(isinstance(i, int) and 0 <= i < 305 for i in u)\nnet = json.load(open(\"net.json\"))\nW1, b1, W2, b2, W3, b3 = [np.array(net[k], dtype=np.float64) for k in (\"W1\",\"b1\",\"W2\",\"b2\",\"W3\",\"b3\")]\nX = np.array([[(i >> (11 - b)) & 1 for b in range(12)] for i in range(4096)], dtype=np.float64)\ndef cp(p):\n    c = np.zeros(4096, dtype=np.int64)\n    for i in range(12 - len(p) + 1):\n        m = np.ones(4096, dtype=bool)\n        for j, bit in enumerate(p): m &= (X[:, i+j] == bit)\n        c += m\n    return c\ny_des = -cp([0,1,1]) - 3*cp([0,0,1]) + 3*cp([1,0,0]) + cp([0,1]) - 2*cp([1,1,1])\nW2[:, u] = 0.0\nY = (np.maximum(0.0, np.maximum(0.0, X @ W1.T + b1) @ W2.T + b2) @ W3.T + b3).reshape(-1)\nassert np.all(np.round(Y).astype(np.int64) == y_des)\nprint(\"VERIFIED 4096/4096, max_err =\", np.max(np.abs(Y - y_des)))\n"
+    ],
+    "disconnected": false
+  }
+]

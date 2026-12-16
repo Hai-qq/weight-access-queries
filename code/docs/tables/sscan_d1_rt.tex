@@ -1,0 +1,27 @@
+% 论文附录原表 tab:app_sscan_d1_rt，原样移自 论文/manuscript/sections/app_sscan.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[h]
+  \centering
+  \caption{Group testing across $s \in \{k, 2k, 4k\}$ on constructed decoys (D1) and trained redundancy (RT), versions 0 and 1 (budget 20,000). Each entry reports successes/versions, median (maximum) queries, and median discarded queries; dashes denote cells skipped because $s \ge H$.} % src: code/runs/blackbox/summary_s_scan.txt L1-4, L8-11, L27-30
+  \label{tab:app_sscan_d1_rt}
+  \vskip 0.08in
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccccccccc@{}}
+    \toprule
+    & & & \multicolumn{3}{c}{$s=k$} & \multicolumn{3}{c}{$s=2k$} & \multicolumn{3}{c}{$s=4k$} \\
+    \cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}
+    Cell & $H$ & $k$ & Succ. & Med (max) & Disc. & Succ. & Med (max) & Disc. & Succ. & Med (max) & Disc. \\
+    \midrule
+    D1 S2 $r=1$ & 19--26 & 6--7 & 8/8 & 73 (118) & 65 & 8/8 & 79 (95) & 66.5 & 2/2 & 76 (77) & 68 \\ % src: code/runs/blackbox/summary_s_scan.txt L8
+    D1 S2 $r=2$ & 37--52 & 12--14 & 8/8 & 180.5 (248) & 63 & 8/8 & 244 (292) & 91.5 & 2/2 & 188.5 (209) & 64 \\ % src: code/runs/blackbox/summary_s_scan.txt L9
+    D1 S3 $r=1$ & 33--42 & 8 & 8/8 & 109 (316) & 97.5 & 8/8 & 119.5 (179) & 109.5 & 8/8 & 133.5 (174) & 120.5 \\ % src: code/runs/blackbox/summary_s_scan.txt L10
+    D1 S3 $r=2$ & 65--84 & 16 & 8/8 & 326 (707) & 116 & 8/8 & 361 (454) & 141.5 & 8/8 & 478 (615) & 172.5 \\ % src: code/runs/blackbox/summary_s_scan.txt L11
+    \midrule
+    RT S2 $r=1$ & 13--19 & 6--7 & 8/8 & 65.5 (78) & 45 & 8/8 & 64 (107) & 52 & --- & --- & --- \\ % src: code/runs/blackbox/summary_s_scan.txt L27
+    RT S2 $r=2$ & 25--38 & 12 & 6/6 & 105 (147) & 20 & 6/6 & 103 (155) & 30 & --- & --- & --- \\ % src: code/runs/blackbox/summary_s_scan.txt L28
+    RT S3 $r=1$ & 25--34 & 8 & 8/8 & 104 (180) & 59.5 & 8/8 & 111 (183) & 74.5 & 6/6 & 568.5 (4,383) & 478.5 \\ % src: code/runs/blackbox/summary_s_scan.txt L29
+    RT S3 $r=2$ & 66--68 & 16 & 4/4 & 165.5 (238) & 42 & 4/4 & 182.5 (249) & 49.5 & 4/4 & 185 (228) & 65 \\ % src: code/runs/blackbox/summary_s_scan.txt L30
+    \bottomrule
+  \end{tabular}
+\end{table}

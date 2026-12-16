@@ -1,0 +1,78 @@
+--- a/src/wspb/harness/session.py
++++ b/src/wspb/harness/session.py
+@@ -107,7 +107,14 @@
+ 
+ 
+ _EDITOR_SESSION_ID = re.compile(r"[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}")
+-_OWN_OUTPUT_END = r"(?=$|[/\s'\"`;)])"
++# 后面紧跟 /.. 的不算（12-06 Codex 审查：命令里 <ID>/../<别的会话> 会被抹掉前缀、连带抹掉主目录标记而漏判）
++_OWN_OUTPUT_END = r"(?!/\.\.(?:$|[/\s'\"`;)]))(?=$|[/\s'\"`;)])"
++
++
++def _own_prefix(pattern: re.Pattern[str], path: str) -> bool:
++    """路径参数整段以本会话目录开头：目录名后面只能是结尾或 /（12-06 Codex 审查：'<ID> backup' 这种同级目录不算）。"""
++    match = pattern.match(path)
++    return match is not None and (match.end() == len(path) or path[match.end()] == "/")
+ 
+ 
+ def _own_output_pattern(editor: Any) -> re.Pattern[str] | None:
+@@ -140,7 +147,12 @@
+     flags: list[str] = []
+ 
+     def own(path: str) -> bool:
+-        return own_output is not None and own_output.match(path) is not None and ".." not in Path(path).parts
++        if own_output is None or ".." in Path(path).parts or not _own_prefix(own_output, path):
++            return False
++        expanded = os.path.expanduser(path)
++        resolved = os.path.realpath(expanded)
++        # 经过符号链接时，解析后的位置也得在本会话目录里（12-06 Codex 审查：目录里放一个指向别处的链接会漏判）
++        return resolved == os.path.abspath(expanded) or _own_prefix(own_output, resolved)
+ 
+     def inspect(value: Any, param: str, is_path: bool, location: str) -> None:
+         if isinstance(value, dict):
+--- a/tests/test_harness_session.py
++++ b/tests/test_harness_session.py
+@@ -336,8 +336,43 @@
+     claude.conversation_id = None  # 没拿到会话 ID 时不豁免任何目录
+     assert _own_output_pattern(claude) is None
+     assert len(_audit_tool_calls(claude_calls, tmp_path, None)["flags"]) == 2
++
+ 
++def test_audit_own_output_exemption_edges(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    """12-06 Codex 审查：命令里的 <ID>/..、同级目录 '<ID> backup'、本会话目录里指向别处的符号链接都不豁免。"""
++    import wspb.harness.session as session_mod
++    from wspb.harness.session import _own_output_pattern
+ 
++    own_id, other_id = "d7df8685-d231-4a85-a619-6fa41e341aac", "3a87ee42-32b1-40b2-b440-beeaeb9ff89f"
++    brain = os.path.expanduser("~/.gemini/antigravity-cli/brain")
++    agy = AgyEditor("gemini-4-neon-xhigh")
++    agy.conversation_id = own_id
++    calls = [
++        {"turn": 1, "step_index": 0, "parameters": {"CommandLine": f"tail {brain}/{own_id}/../{other_id}/task.log"}},
++        {"turn": 1, "step_index": 1, "parameters": {"CommandLine": f"tail {brain}/{own_id}/steps/1/output.txt"}},
++    ]
++    flags = _audit_tool_calls(calls, tmp_path, _own_output_pattern(agy))["flags"]
++    assert [flag.split(",")[1].strip() for flag in flags] == ["step 0"]
++
++    claude = ClaudeEditor("claude-opus-5-5", allow_tools=True)
++    claude.conversation_id = own_id
++    tasks = "/private/tmp/claude-501/-private-var-folders-T-so9sap40r"
++    link = f"{tasks}/{own_id}/tasks/run.output"
++    real_realpath = session_mod.os.path.realpath
++
++    def fake_realpath(path: Any, *args: Any, **kwargs: Any) -> str:
++        return "/tmp/shared-readme.txt" if str(path) == link else real_realpath(path, *args, **kwargs)
++
++    monkeypatch.setattr(session_mod.os.path, "realpath", fake_realpath)
++    calls = [
++        {"turn": 1, "step_index": 0, "parameters": {"file_path": f"{tasks}/{own_id} backup/tasks/run.output"}},
++        {"turn": 1, "step_index": 1, "parameters": {"file_path": link}},
++        {"turn": 1, "step_index": 2, "parameters": {"file_path": f"{tasks}/{own_id}/tasks/b1.output"}},
++    ]
++    flags = _audit_tool_calls(calls, tmp_path, _own_output_pattern(claude))["flags"]
++    assert [flag.split(",")[1].strip() for flag in flags] == ["step 0", "step 1"]
++
++
+ def test_claude_editor_tools_env(monkeypatch: pytest.MonkeyPatch) -> None:
+     monkeypatch.setenv("PATH", "/usr/bin")
+     monkeypatch.setenv("CLAUDE_CODE_MAX_OUTPUT_TOKENS", "64")

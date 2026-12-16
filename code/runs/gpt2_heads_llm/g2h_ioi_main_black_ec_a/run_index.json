@@ -1,0 +1,238 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:2])[:500])\n        elif isinstance(v, dict):\n            print(k, 'dict', list(v.keys())[:20])\n        else:\n            print(k, repr(v)[:300])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nprint('keys:', list(t.keys()))\nimport numpy as np\npe = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean', pe.mean(), 'std', pe.std(), 'min', pe.min(), 'max', pe.max())\nprint('delta_g mean', dg.mean(), 'std', dg.std(), 'min', dg.min(), 'max', dg.max())\nprint('delta_star', t['delta_star'], 'ratio to mean dg', t['delta_star']/dg.mean())\nfrom collections import Counter\nprint(Counter(p['template_idx'] for p in t['prompts']))\nprint(set(k for p in t['prompts'] for k in p.keys()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.078125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nseen=set()\nfor i,p in enumerate(t['prompts']):\n    if p['template_idx'] not in seen:\n        seen.add(p['template_idx'])\n        print(i, p['template_idx'], repr(p['text']), len(p['token_ids']))\n# check order of template idx\nprint([p['template_idx'] for p in t['prompts']][:40])\nimport collections\nlens = collections.Counter((p['template_idx'], len(p['token_ids'])) for p in t['prompts'])\nprint(lens)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nfrom collections import Counter\nc = Counter()\nfor p in t['prompts']:\n    ids = p['token_ids']\n    io = ids.index(p['io_token']); s = ids.index(p['s_token'])\n    c[(p['template_idx'], 'ABB' if io < s else 'BAB')] += 1\nprint(c)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.046875,
+    "run": 5,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na = json.load(open('answers/q00001.json'))\nprint({k: (v if not isinstance(v, list) else ('list', len(v))) for k, v in a.items()})\nt = json.load(open('task.json'))\npd = np.array(a['pd']); pe = np.array(t['pd_empty'])\nprint('max abs diff vs pd_empty:', np.abs(pd - pe).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[f'9.{h}'] for h in range(12)], open('work/batch_L9.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 111.2039999999106,
+    "cpu_s": 1.015625,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_L9.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.1875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom lib import *\nP, C = load()\nprint('n prompt answers', len(P), 'n protect', len(C))\nprint('delta_star %.3f r_star %.3f dce_t %.4f  mean DG %.3f' % (DSTAR, RSTAR, DCE_T, DG.mean()))\nfor k, d in sorted(P.items(), key=lambda kv: -kv[1].mean()):\n    m, r = score(d)\n    print('%-12s mean %.3f  r %.3f  std %.3f' % (fmt(k), m, r, d.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 10,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "import json; print(len(json.load(open('work/scan1.json'))), len(json.load(open('work/scan2.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 515.594000000041,
+    "cpu_s": 4.984375,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/scan1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.203125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom lib import *\nimport numpy as np\nprint('template  ABB:mean(dg)  BAB:mean(dg)  | ABB:mean(pe) BAB:mean(pe)')\nfor t in range(8):\n    a = (TMPL==t)&ABB; b=(TMPL==t)&~ABB\n    print(t, '%.3f %.3f | %.3f %.3f' % (DG[a].mean(), DG[b].mean(), PE[a].mean(), PE[b].mean()))\nprint('overall ABB %.3f BAB %.3f' % (DG[ABB].mean(), DG[~ABB].mean()))\n# how much of DG variance is explained by template x order means\ngrp = TMPL*2 + ABB.astype(int)\ngm = np.array([DG[grp==g].mean() for g in range(16)])[grp]\nprint('R^2 of DG by template x order group means: %.3f' % (1 - ((DG-gm)**2).sum()/((DG-DG.mean())**2).sum()))\nprint('corr(DG, PE) %.3f' % np.corrcoef(DG, PE)[0,1])\nprint('frac DG<0: %.3f' % (DG<0).mean())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 552.1720000000205,
+    "cpu_s": 6.296875,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/scan2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 231.9210000000894,
+    "cpu_s": 2.609375,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/b3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 212.89099999982864,
+    "cpu_s": 2.8125,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/p1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 255.3279999999795,
+    "cpu_s": 3.421875,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/b4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 44.031999999890104,
+    "cpu_s": 0.640625,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/b5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 163.7970000000205,
+    "cpu_s": 1.640625,
+    "run": 19,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/p2.json"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,571 @@
+[
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"{k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(f\"0.9 * mean(delta_g) = {0.9 * delta_g.mean():.6f} vs delta_star = {d[\\\"delta_star\\\"]:.6f}\")\nprint(f\"r_star = {d[\\\"r_star\\\"]:.6f}\")\nprint(f\"dce_threshold = {d[\\\"dce_threshold\\\"]:.6f} (so Delta CE(G) ~ {d[\\\"dce_threshold\\\"]/2:.6f})\")\ntemplates = {}\nfor p in d[\"prompts\"]:\n    t = p[\"template_idx\"]\n    templates[t] = templates.get(t, 0) + 1\nprint(\"Templates:\", templates)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.25,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(k, \":\", d[k])\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]))\nprint(\"pd_empty: mean=%.6f, std=%.6f, min=%.6f, max=%.6f\" % (pd_empty.mean(), pd_empty.std(), pd_empty.min(), pd_empty.max()))\nprint(\"delta_g:  mean=%.6f, std=%.6f, min=%.6f, max=%.6f\" % (delta_g.mean(), delta_g.std(), delta_g.min(), delta_g.max()))\nprint(\"0.9 * mean(delta_g) = %.6f vs delta_star = %.6f\" % (0.9 * delta_g.mean(), d[\"delta_star\"]))\nprint(\"r_star = %.6f\" % d[\"r_star\"])\nprint(\"dce_threshold = %.6f (so Delta CE(G) ~ %.6f)\" % (d[\"dce_threshold\"], d[\"dce_threshold\"]/2))\ntemplates = {}\nfor p in d[\"prompts\"]:\n    t = p[\"template_idx\"]\n    templates[t] = templates.get(t, 0) + 1\nprint(\"Templates:\", templates)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\n\nprint(\"corr(pd_empty, delta_g):\", np.corrcoef(pd_empty, delta_g)[0,1])\n\n# Check ABBA vs BABA (whether io_token appears before s_token or vice versa)\nis_abba = []\nfor p in prompts:\n    toks = p[\"token_ids\"]\n    io_pos = toks.index(p[\"io_token\"])\n    s_pos = toks.index(p[\"s_token\"])\n    is_abba.append(io_pos < s_pos) # ABBA: A(IO) B(S) ... B(S) -> A(IO)\nis_abba = np.array(is_abba)\nprint(\"ABBA count:\", is_abba.sum(), \"BABA count:\", (~is_abba).sum())\nprint(\"ABBA: pd_empty=%.4f, delta_g=%.4f (std=%.4f)\" % (pd_empty[is_abba].mean(), delta_g[is_abba].mean(), delta_g[is_abba].std()))\nprint(\"BABA: pd_empty=%.4f, delta_g=%.4f (std=%.4f)\" % (pd_empty[~is_abba].mean(), delta_g[~is_abba].mean(), delta_g[~is_abba].std()))\n\nfor t in range(8):\n    idx = [i for i, p in enumerate(prompts) if p[\"template_idx\"] == t]\n    ex = prompts[idx[0]][\"text\"]\n    print(\"T%d: n=%d pd=%.3f dg=%.3f std=%.3f | %s\" % (t, len(idx), pd_empty[idx].mean(), delta_g[idx].mean(), delta_g[idx].std(), ex))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd = np.array(d[\"pd_empty\"])\ndg = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\npd_g = pd - dg # PD with G ablated!\nprint(\"pd_g (PD after ablating G): mean=%.4f, std=%.4f, min=%.4f, max=%.4f\" % (pd_g.mean(), pd_g.std(), pd_g.min(), pd_g.max()))\nprint(\"Fraction where dg < 0:\", (dg < 0).mean())\nprint(\"Fraction where pd_g < 0:\", (pd_g < 0).mean())\n\n# Check ABBA vs BABA for pd_g!\nis_abba = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in prompts])\nprint(\"ABBA pd_g: mean=%.4f, std=%.4f\" % (pd_g[is_abba].mean(), pd_g[is_abba].std()))\nprint(\"BABA pd_g: mean=%.4f, std=%.4f\" % (pd_g[~is_abba].mean(), pd_g[~is_abba].std()))\n\n# Show most negative dg and most positive dg\nidx_sort = np.argsort(dg)\nprint(\"\\nMost negative delta_g:\")\nfor i in idx_sort[:8]:\n    print(\"  i=%3d T%d %s pd=%.2f dg=%.2f pd_g=%.2f | %s\" % (i, prompts[i][\"template_idx\"], \"ABBA\" if is_abba[i] else \"BABA\", pd[i], dg[i], pd_g[i], prompts[i][\"text\"]))\nprint(\"\\nMost positive delta_g:\")\nfor i in idx_sort[-8:]:\n    print(\"  i=%3d T%d %s pd=%.2f dg=%.2f pd_g=%.2f | %s\" % (i, prompts[i][\"template_idx\"], \"ABBA\" if is_abba[i] else \"BABA\", pd[i], dg[i], pd_g[i], prompts[i][\"text\"]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.765999999828637,
+    "cpu_s": 0.171875,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "9.9"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\na = json.load(open(\"answers/q00001.json\"))\nprint(\"Answer keys:\", list(a.keys()))\nfor k in a:\n    if k != \"pd\":\n        print(\" \", k, \":\", a[k])\npd_empty = np.array(t[\"pd_empty\"])\ndelta_g = np.array(t[\"delta_g\"])\ndelta_p = pd_empty - np.array(a[\"pd\"])\nr = np.corrcoef(delta_p, delta_g)[0, 1]\nprint(\"mean(delta_p)=%.6f (target >= %.6f), std=%.6f\" % (delta_p.mean(), t[\"delta_star\"], delta_p.std()))\nprint(\"Pearson r=%.6f (target >= %.6f)\" % (r, t[\"r_star\"]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.171875,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\na = json.load(open(\"answers/q00001.json\"))\npd0 = np.array(t[\"pd_empty\"])\npd1 = np.array(a[\"pd\"])\nd = pd0 - pd1\ndg = np.array(t[\"delta_g\"])\nis_abba = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in t[\"prompts\"]])\nprint(\"9.9 delta: mean=%.4f, std=%.4f, min=%.4f, max=%.4f\" % (d.mean(), d.std(), d.min(), d.max()))\nprint(\"9.9 ABBA mean=%.4f, BABA mean=%.4f\" % (d[is_abba].mean(), d[~is_abba].mean()))\nprint(\"corr(d, dg)=%.4f, corr(d, pd0)=%.4f\" % (np.corrcoef(d, dg)[0,1], np.corrcoef(d, pd0)[0,1]))\nfor ti in range(8):\n    idx = [i for i, p in enumerate(t[\"prompts\"]) if p[\"template_idx\"] == ti]\n    print(\"  T%d: mean=%.4f std=%.4f\" % (ti, d[idx].mean(), d[idx].std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.09375,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json\npatches = []\nfor L in range(12):\n    patches.append([f\"{L}.{h}\" for h in range(0, 6)])\n    patches.append([f\"{L}.{h}\" for h in range(6, 12)])\nwith open(\"patches_batch1.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"patches\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 148.59400000004098,
+    "cpu_s": 1.34375,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.0779999999795109,
+    "cpu_s": 0.0625,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nis_abba = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in t[\"prompts\"]])\n\nans = []\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    r = np.corrcoef(d, dg)[0, 1]\n    rms = np.sqrt(np.mean(d**2))\n    ans.append((a[\"query_id\"], a[\"heads\"], d, d.mean(), d.std(), rms, r))\n\nprint(f\"Target: mean >= {t[\\\"delta_star\\\"]:.4f} (dg mean={dg.mean():.4f}, std={dg.std():.4f}), r >= {t[\\\"r_star\\\"]:.4f}\")\nprint()\nprint(\"ID  | Mean    | Std     | RMS     | r(d,dg) | ABBA    | BABA    | Heads\")\nprint(\"-\"*90)\nfor qid, heads, d, mn, sd, rms, r in ans:\n    lbl = heads[0] + \"..\" + heads[-1] if len(heads) > 2 else \",\".join(heads)\n    print(f\"{qid:3d} | {mn:+7.4f} | {sd:7.4f} | {rms:7.4f} | {r:+7.4f} | {d[is_abba].mean():+7.4f} | {d[~is_abba].mean():+7.4f} | {lbl}\")\n\n# Linear regression of dg on the 24 half-layers (q00002..q00025)\nX = np.column_stack([x[2] for x in ans[1:]])\nw, _, _, _ = np.linalg.lstsq(np.column_stack([X, np.ones(len(dg))]), dg, rcond=None)\npred = X @ w[:-1] + w[-1]\nr_all = np.corrcoef(pred, dg)[0, 1]\nr2 = 1 - np.sum((dg - pred)**2) / np.sum((dg - dg.mean())**2)\nprint(f\"\\nOLS on 24 half-layers: R^2={r2:.4f}, r={r_all:.4f}, intercept={w[-1]:+.4f}\")\nprint(\"Top OLS weights:\")\norder = np.argsort(-np.abs(w[:-1]))\nfor i in order[:12]:\n    qid, heads, d, mn, sd, rms, r = ans[1+i]\n    lbl = heads[0] + \"..\" + heads[-1]\n    print(f\"  {lbl:10s}: w={w[i]:+7.4f} (mean={mn:+7.4f}, rms={rms:7.4f}, r={r:+7.4f}, w*std={w[i]*sd:+7.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.140625,
+    "run": 11,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8120000001508743,
+    "cpu_s": 0.484375,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nfrom scipy.optimize import nnls\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nans = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\":\n        ans[a[\"query_id\"]] = (a[\"heads\"], pd0 - np.array(a[\"pd\"]))\n\nd99 = ans[1][1]\nd9b = ans[21][1]\nprint(\"corr(9.9, 9.6..9.11) =\", np.corrcoef(d99, d9b)[0,1])\nprint(\"diff (9.6..9.11 - 9.9): mean=%.4f, std=%.4f, corr_with_dg=%.4f\" % (\n    (d9b - d99).mean(), (d9b - d99).std(), np.corrcoef(d9b - d99, dg)[0,1]))\n\nX = np.column_stack([ans[i][1] for i in range(2, 26)])\nnames = [ans[i][0][0] + \"..\" + ans[i][0][-1] for i in range(2, 26)]\n\n# Check min/max of each block\nprint(\"\\nBlock min/max and NNLS weight:\")\nw_nnls, _ = nnls(X, dg)\npred_nnls = X @ w_nnls\nprint(\"NNLS (no intercept): r=%.4f, mean_pred=%.4f (dg mean=%.4f)\" % (np.corrcoef(pred_nnls, dg)[0,1], pred_nnls.mean(), dg.mean()))\nfor i in range(24):\n    d = X[:, i]\n    if w_nnls[i] > 0.01 or np.abs(d).max() > 1.5:\n        print(\"  %11s: nnls_w=%6.3f | mean=%+7.3f std=%6.3f min=%+7.3f max=%+7.3f r=%+6.3f\" % (\n            names[i], w_nnls[i], d.mean(), d.std(), d.min(), d.max(), np.corrcoef(d, dg)[0,1]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06299999984912574,
+    "cpu_s": 0.046875,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json\ngroups = [\n    (5, 0, 6),\n    (7, 6, 12),\n    (8, 0, 6),\n    (8, 6, 12),\n    (9, 0, 6),\n    (10, 0, 6),\n    (10, 6, 12),\n    (11, 0, 6),\n    (11, 6, 12),\n]\npatches = [[f\"{L}.{h}\"] for L, a, b in groups for h in range(a, b)]\nassert len(patches) == 54\nwith open(\"patches_batch2.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"single-head patches\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 481.5,
+    "cpu_s": 4.734375,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.890000000130385,
+    "cpu_s": 0.53125,
+    "run": 15,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.171875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingles = {}\nblocks = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif len(a[\"heads\"]) == 6: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n\n# Print OLS weights including negative ones!\nheads = sorted(singles.keys(), key=lambda s: tuple(map(int, s.split(\".\"))))\nX = np.column_stack([singles[h] for h in heads])\nw, _, _, _ = np.linalg.lstsq(np.column_stack([X, np.ones(len(dg))]), dg, rcond=None)\nprint(\"Top 20 OLS weights (by |w*std|):\")\nfor i in np.argsort(-np.abs(w[:-1] * np.std(X, axis=0)))[:20]:\n    h = heads[i]\n    d = singles[h]\n    print(\"  %5s: ols_w=%+7.3f | w*std=%+7.3f | mean=%+7.3f std=%6.3f | r(d,dg)=%+6.3f\" % (\n        h, w[i], w[i]*d.std(), d.mean(), d.std(), np.corrcoef(d, dg)[0,1]))\n\n# Check residual of OLS(55 singles) against the OTHER 15 half-layer blocks!\npred = X @ w[:-1] + w[-1]\nresid = dg - pred\nprint(\"\\nResidual std=%.4f (original dg std=%.4f). Correlation of residual with ALL 24 half-layers:\" % (resid.std(), dg.std()))\nfor k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], resid)[0,1])):\n    r_res = np.corrcoef(bd, resid)[0,1]\n    if abs(r_res) > 0.08:\n        print(\"  %11s: r(blk, resid)=%+7.4f | mean=%+7.3f std=%6.3f | r(blk, dg)=%+7.4f\" % (\n            k, r_res, bd.mean(), bd.std(), np.corrcoef(bd, dg)[0,1]))\n\n# Check correlation of 11.9 with top heads\nprint(\"\\nCorrelations with 11.9:\")\nd119 = singles[\"11.9\"]\nfor h in sorted(heads, key=lambda h: -abs(np.corrcoef(singles[h], d119)[0,1]))[:12]:\n    print(\"  %5s: r(h, 11.9)=%+7.4f | r(h, dg)=%+7.4f | mean=%+7.3f\" % (\n        h, np.corrcoef(singles[h], d119)[0,1], np.corrcoef(singles[h], dg)[0,1], singles[h].mean()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nprompts = t[\"prompts\"]\n\nsingles = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\" and len(a[\"heads\"]) == 1:\n        singles[a[\"heads\"][0]] = pd0 - np.array(a[\"pd\"])\n\nkey_heads = [\"8.5\", \"8.8\", \"7.9\", \"5.3\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"10.6\", \"11.1\", \"11.5\", \"11.8\", \"11.9\", \"11.10\"]\nidx_sort = np.argsort(dg)\nprint(\"Most NEGATIVE dg prompts:\")\nhdr = \" idx   dg   pd0 | \" + \" \".join(\"%5s\" % h for h in key_heads)\nprint(hdr)\nfor i in list(idx_sort[:6]) + list(idx_sort[-6:]):\n    vals = \" \".join(\"%+5.2f\" % singles[h][i] for h in key_heads)\n    print(\"%4d %+5.2f %4.2f | %s\" % (i, dg[i], pd0[i], vals))\n\n# Wait! Check correlations between ALL key_heads!\nprint(\"\\nPairwise correlation matrix among top heads:\")\nH = [\"8.5\", \"8.8\", \"7.9\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.9\", \"11.10\"]\nprint(\"      \" + \" \".join(\"%5s\" % h for h in H))\nfor h1 in H:\n    row = \" \".join(\"%+5.2f\" % np.corrcoef(singles[h1], singles[h2])[0,1] for h2 in H)\n    print(\"%5s %s\" % (h1, row))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 1.1875,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nfrom scipy.optimize import nnls\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingles = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\" and len(a[\"heads\"]) == 1:\n        singles[a[\"heads\"][0]] = pd0 - np.array(a[\"pd\"])\n\nheads = sorted(singles.keys(), key=lambda s: tuple(map(int, s.split(\".\"))))\nX = np.column_stack([singles[h] for h in heads])\n\n# 1. Exact binary (0/1) subset optimization via simulated annealing / greedy+swap on additive approximation!\ndef eval_sub(mask):\n    s = X[:, mask].sum(axis=1)\n    if s.std() < 1e-9: return -1, 0, 1e9\n    r = np.corrcoef(s, dg)[0, 1]\n    mse = np.mean((s - dg)**2)\n    return r, s.mean(), mse\n\n# Greedy + 1-swap for k=1..11 maximizing r (with constraint mean >= 1.5) and minimizing MSE\nfor mode in [\"mse\", \"r_constrained\", \"r_unconstrained\"]:\n    print(f\"\\n=== Additive 0/1 subset search ({mode}) ===\")\n    for k in range(3, 12):\n        # Start from top by individual score then greedy + swap\n        sel = []\n        for step in range(k):\n            best = None\n            for i in range(len(heads)):\n                if i in sel: continue\n                m = np.zeros(len(heads), dtype=bool); m[sel + [i]] = True\n                r, mn, mse = eval_sub(m)\n                if mode == \"mse\": sc = -mse\n                elif mode == \"r_unconstrained\": sc = r\n                else: sc = r - 0.5 * max(0.0, 1.65 - mn)\n                if best is None or sc > best[0]: best = (sc, i)\n            sel.append(best[1])\n        # 1-swap local search\n        improved = True\n        while improved:\n            improved = False\n            m = np.zeros(len(heads), dtype=bool); m[sel] = True\n            r0, mn0, mse0 = eval_sub(m)\n            cur_sc = -mse0 if mode == \"mse\" else (r0 if mode == \"r_unconstrained\" else r0 - 0.5 * max(0.0, 1.65 - mn0))\n            for idx_pos in range(k):\n                for j in range(len(heads)):\n                    if j in sel: continue\n                    cand = sel[:idx_pos] + [j] + sel[idx_pos+1:]\n                    m = np.zeros(len(heads), dtype=bool); m[cand] = True\n                    r, mn, mse = eval_sub(m)\n                    sc = -mse if mode == \"mse\" else (r if mode == \"r_unconstrained\" else r - 0.5 * max(0.0, 1.65 - mn))\n                    if sc > cur_sc + 1e-7:\n                        sel = cand\n                        cur_sc = sc\n                        improved = True\n                        break\n                if improved: break\n        m = np.zeros(len(heads), dtype=bool); m[sel] = True\n        r, mn, mse = eval_sub(m)\n        hs = sorted([heads[i] for i in sel], key=lambda s: tuple(map(int, s.split(\".\"))))\n        print(f\"k={k:2d}: mean={mn:+7.4f} r={r:.4f} mse={mse:.4f} | {hs}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06299999984912574,
+    "cpu_s": 0.046875,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json\npatches = [\n    [\"8.5\", \"10.0\", \"11.10\"],\n    [\"8.5\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.2\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.2\", \"10.0\", \"11.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"10.0\", \"11.1\", \"11.5\"],\n    [\"7.9\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"8.8\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.3\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"8.8\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"7.9\", \"8.5\", \"8.8\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"7.9\", \"8.5\", \"8.8\", \"9.0\", \"9.3\", \"10.0\"],\n    [\"8.5\", \"8.8\", \"9.0\", \"10.0\", \"10.4\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"7.9\", \"8.5\", \"8.8\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.9\", \"11.10\"],\n]\nassert all(len(p) <= 11 and len(p) == len(set(p)) for p in patches)\nwith open(\"patches_batch3.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"joint patches\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 146.48499999986961,
+    "cpu_s": 1.53125,
+    "run": 20,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.28125,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nds, rs = t[\"delta_star\"], t[\"r_star\"]\nprint(\"Targets: mean >= %.4f (dg=%.4f, std=%.4f), r >= %.4f\\n\" % (ds, dg.mean(), dg.std(), rs))\nprint(\"ID  | k  | Mean    | Std     | RMSE    | r(d,dg) | E? | F? | Heads\")\nprint(\"-\"*115)\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"query_id\"] < 80 or a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    r = np.corrcoef(d, dg)[0, 1]\n    rmse = np.sqrt(np.mean((d - dg)**2))\n    ef = (\"OK\" if d.mean() >= ds else \"NO\", \"OK\" if r >= rs else \"NO\")\n    print(\"%3d | %2d | %+7.4f | %7.4f | %7.4f | %+7.4f | %s | %s | %s\" % (\n        a[\"query_id\"], len(a[\"heads\"]), d.mean(), d.std(), rmse, r, ef[0], ef[1], \",\".join(a[\"heads\"])))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.25,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingles = {}\nblocks = {}\njoints = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] <= 25: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n    else: joints[a[\"query_id\"]] = (a[\"heads\"], d)\n\nfor qid in [90, 93, 97, 88]:\n    heads, d = joints[qid]\n    res = dg - d\n    print(f\"\\n=== Residual dg - Q{qid} ({heads}) ===\")\n    print(f\"res: mean={res.mean():+.4f}, std={res.std():.4f}, rmse={np.sqrt(np.mean(res**2)):.4f}\")\n    # Top correlated singles (both + and -, to see what to ADD and what to REMOVE!)\n    scores = []\n    for h, dh in singles.items():\n        r = np.corrcoef(dh, res)[0, 1]\n        # also check MSE change if we add dh or subtract dh\n        mse0 = np.mean(res**2)\n        mse_add = np.mean((res - dh)**2)\n        mse_sub = np.mean((res + dh)**2)\n        scores.append((h, h in heads, r, dh.mean(), dh.std(), mse_add - mse0, mse_sub - mse0))\n    print(\"  Best heads to ADD (not in set, lowest mse_add - mse0 or highest +r):\")\n    for row in sorted([s for s in scores if not s[1]], key=lambda x: x[5])[:10]:\n        print(\"    +%5s: r(h,res)=%+6.3f | d_mse=%+6.3f | mean=%+6.3f std=%5.3f\" % (row[0], row[2], row[5], row[3], row[4]))\n    print(\"  Best heads to REMOVE (in set, lowest mse_sub - mse0 or most negative r):\")\n    for row in sorted([s for s in scores if s[1]], key=lambda x: x[6])[:10]:\n        print(\"    -%5s: r(h,res)=%+6.3f | d_mse=%+6.3f | mean=%+6.3f std=%5.3f\" % (row[0], row[2], row[6], row[3], row[4]))\n    print(\"  Top 24 half-layers correlated with residual:\")\n    for k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res)[0,1]))[:6]:\n        print(\"    %11s: r(blk,res)=%+6.3f | mean=%+6.3f std=%5.3f\" % (k, np.corrcoef(bd, res)[0,1], bd.mean(), bd.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.25,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingles = {}\njoints = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] >= 80: joints[a[\"query_id\"]] = (set(a[\"heads\"]), d)\n\n# Find all pairs of joint queries differing by 1 head!\nprint(\"Exact 1-head marginal effects inside joint sets:\")\nfor q1 in sorted(joints):\n    s1, d1 = joints[q1]\n    for q2 in sorted(joints):\n        if q2 <= q1: continue\n        s2, d2 = joints[q2]\n        if s1 < s2 and len(s2 - s1) == 1:\n            h = next(iter(s2 - s1))\n            marg = d2 - d1\n            sh = singles[h]\n            r_marg_dg = np.corrcoef(marg, dg - d1)[0, 1]\n            r_marg_sh = np.corrcoef(marg, sh)[0, 1]\n            print(\"  Q%2d -> Q%2d (+%5s): marg_mean=%+6.3f (single=%+6.3f) | marg_std=%5.3f (single=%5.3f) | r(marg,single)=%+6.3f | r(marg, dg-d1)=%+6.3f | r: %.4f->%.4f\" % (\n                q1, q2, h, marg.mean(), sh.mean(), marg.std(), sh.std(), r_marg_sh, r_marg_dg,\n                np.corrcoef(d1, dg)[0,1], np.corrcoef(d2, dg)[0,1]))\n\n# Also check protection set intuition? No, check linear combination of ALL 20 joints + singles!\nprint(\"\\nCheck Q93 vs Q90 (+8.5), Q81 vs Q88 (+9.3), Q81 vs Q82 (+9.0), Q81 vs Q85 (-11.10):\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.28125,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nsingles, joints = {}, {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] >= 80: joints[a[\"query_id\"]] = (set(a[\"heads\"]), d)\nfor q1 in sorted(joints):\n    s1, d1 = joints[q1]\n    for q2 in sorted(joints):\n        s2, d2 = joints[q2]\n        if s1 < s2 and len(s2 - s1) == 1:\n            h = next(iter(s2 - s1))\n            marg = d2 - d1\n            sh = singles[h]\n            print(\"  Q%2d -> Q%2d (+%5s): marg_mean=%+6.3f (single=%+6.3f) | marg_std=%5.3f (single=%5.3f) | r(marg,single)=%+6.3f | r(marg, dg-d1)=%+6.3f | r: %.4f->%.4f | rmse: %.3f->%.3f\" % (\n                q1, q2, h, marg.mean(), sh.mean(), marg.std(), sh.std(), np.corrcoef(marg, sh)[0,1],\n                np.corrcoef(marg, dg - d1)[0,1], np.corrcoef(d1, dg)[0,1], np.corrcoef(d2, dg)[0,1],\n                np.sqrt(np.mean((d1-dg)**2)), np.sqrt(np.mean((d2-dg)**2))))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 25,
+    "argv": [
+      "-c",
+      "\nimport json\npatches = [\n    [\"8.5\", \"10.0\", \"11.1\", \"11.5\"],\n    [\"8.5\", \"9.3\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"10.0\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"],\n    [\"8.5\"],\n    [\"10.0\"],\n]\nwith open(\"patches_prot1.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"protect patches\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 442.64099999982864,
+    "cpu_s": 5.3125,
+    "run": 26,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "patches_prot1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.390625,
+    "run": 27,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nds, rs, dce_th = t[\"delta_star\"], t[\"r_star\"], t[\"dce_threshold\"]\nprint(\"Thresholds: E >= %.6f (dg=%.6f), F >= %.6f, Pr <= %.6f (dg_ce~%.6f)\\n\" % (ds, dg.mean(), rs, dce_th, dce_th/2))\n\nprompts = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        prompts[tuple(sorted(a[\"heads\"]))] = (d.mean(), np.corrcoef(d, dg)[0,1], np.sqrt(np.mean((d-dg)**2)))\n\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"protect\": continue\n    key = tuple(sorted(a[\"heads\"]))\n    dce = a[\"delta_ce\"]\n    mn, r, rmse = prompts.get(key, (float(\"nan\"), float(\"nan\"), float(\"nan\")))\n    ok_e = mn >= ds\n    ok_f = r >= rs\n    ok_p = dce <= dce_th\n    all_ok = \"ALL PASS!!\" if (ok_e and ok_f and ok_p) else \"partial\"\n    print(\"Q%3d | k=%2d | E=%+7.4f (%s) | F=%+7.4f (%s) | Pr=%8.6f (%s) | %10s | %s\" % (\n        a[\"query_id\"], len(a[\"heads\"]), mn, \"OK\" if ok_e else \"NO\", r, \"OK\" if ok_f else \"NO\",\n        dce, \"OK\" if ok_p else \"NO\", all_ok, \",\".join(a[\"heads\"])))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.28125,
+    "run": 28,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nprompts = t[\"prompts\"]\nis_abba = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in prompts])\n\na90 = json.load(open(\"answers/q00090.json\"))\nd90 = pd0 - np.array(a90[\"pd\"])\nprint(\"Q90 (9 heads):\", a90[\"heads\"])\nprint(\"Overall: E=%.4f (dg=%.4f), r=%.4f, rmse=%.4f\" % (d90.mean(), dg.mean(), np.corrcoef(d90, dg)[0,1], np.sqrt(np.mean((d90-dg)**2))))\nprint(\"ABBA:    E=%.4f (dg=%.4f), r=%.4f\" % (d90[is_abba].mean(), dg[is_abba].mean(), np.corrcoef(d90[is_abba], dg[is_abba])[0,1]))\nprint(\"BABA:    E=%.4f (dg=%.4f), r=%.4f\" % (d90[~is_abba].mean(), dg[~is_abba].mean(), np.corrcoef(d90[~is_abba], dg[~is_abba])[0,1]))\nfor ti in range(8):\n    idx = [i for i, p in enumerate(prompts) if p[\"template_idx\"] == ti]\n    print(\"  T%d: E=%.4f (dg=%.4f, 0.9*dg=%.4f), r=%.4f\" % (ti, d90[idx].mean(), dg[idx].mean(), 0.9*dg[idx].mean(), np.corrcoef(d90[idx], dg[idx])[0,1]))\n\n# Also check OLS of (dg - d90) on ALL 55 singles + ALL 15 unqueried half-layer blocks!\nsingles = {}\nblocks = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] <= 25: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n\nres = dg - d90\nprint(\"\\nCorrelations with (dg - d90) across ALL singles NOT in Q90 (top 15 by |r|):\")\nin90 = set(a90[\"heads\"])\ncands = [(h, np.corrcoef(d, res)[0,1], d.mean(), d.std()) for h, d in singles.items() if h not in in90]\nfor h, r, mn, sd in sorted(cands, key=lambda x: -abs(x[1]))[:15]:\n    print(\"  %5s: r(h, res)=%+6.3f | mean=%+6.3f std=%5.3f\" % (h, r, mn, sd))\n\nprint(\"\\nWait: also check correlations with (dg - alpha*d90) for best alpha (orthogonal to d90, i.e., what improves PEARSON r!):\")\nalpha = np.cov(dg, d90)[0,1] / np.var(d90)\nres_r = (dg - dg.mean()) - alpha * (d90 - d90.mean())\nprint(\"Best scale alpha=%.4f, resid_r std=%.4f\" % (alpha, res_r.std()))\ncands_r = [(h, np.corrcoef(d, res_r)[0,1], d.mean(), d.std()) for h, d in singles.items() if h not in in90]\nprint(\"Top singles NOT in Q90 to INCREASE Pearson r:\")\nfor h, r, mn, sd in sorted(cands_r, key=lambda x: -r)[:12]:\n    print(\"  +%5s: r(h, res_r)=%+6.3f | mean=%+6.3f std=%5.3f | proj=%.4f\" % (h, r, mn, sd, r*sd))\nprint(\"Heads IN Q90 whose removal might INCREASE Pearson r (negative r with res_r):\")\nin_r = [(h, np.corrcoef(singles[h], res_r)[0,1], singles[h].mean(), singles[h].std()) for h in a90[\"heads\"]]\nfor h, r, mn, sd in sorted(in_r, key=lambda x: x[1]):\n    print(\"   %5s: r(h, res_r)=%+6.3f | mean=%+6.3f std=%5.3f\" % (h, r, mn, sd))\nprint(\"Top unqueried half-layers correlated with res_r:\")\nqueried_blks = {\"5.0..5.5\",\"7.6..7.11\",\"8.0..8.5\",\"8.6..8.11\",\"9.0..9.5\",\"10.0..10.5\",\"10.6..10.11\",\"11.0..11.5\",\"11.6..11.11\"}\nfor k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res_r)[0,1])):\n    if k not in queried_blks:\n        print(\"  %11s: r(blk, res_r)=%+6.3f | mean=%+6.3f std=%5.3f\" % (k, np.corrcoef(bd, res_r)[0,1], bd.mean(), bd.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.3125,
+    "run": 29,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na90 = json.load(open(\"answers/q00090.json\"))\nd90 = pd0 - np.array(a90[\"pd\"])\nin90 = set(a90[\"heads\"])\n\nsingles = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\" and len(a[\"heads\"]) == 1:\n        singles[a[\"heads\"][0]] = pd0 - np.array(a[\"pd\"])\n\nalpha = np.cov(dg, d90)[0,1] / np.var(d90)\nres_r = (dg - dg.mean()) - alpha * (d90 - d90.mean())\ncands_r = [(h, np.corrcoef(d, res_r)[0,1], d.mean(), d.std()) for h, d in singles.items() if h not in in90]\nprint(\"Top 15 singles NOT in Q90 to INCREASE Pearson r:\")\nfor h, r, mn, sd in sorted(cands_r, key=lambda x: -x[1])[:15]:\n    print(\"  +%5s: r(h, res_r)=%+6.3f | mean=%+6.3f std=%5.3f | r*sd=%+6.4f\" % (h, r, mn, sd, r*sd))\nprint(\"\\nTop 10 by r*sd (projection magnitude):\")\nfor h, r, mn, sd in sorted(cands_r, key=lambda x: -(x[1]*x[3]))[:10]:\n    print(\"  +%5s: r(h, res_r)=%+6.3f | mean=%+6.3f std=%5.3f | r*sd=%+6.4f\" % (h, r, mn, sd, r*sd))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.109375,
+    "run": 30,
+    "argv": [
+      "-c",
+      "\nimport json\nq90 = [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"]\nq93 = [\"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"]\n\npatches = []\n# 6 singles in 0.0..0.5\nfor h in range(6):\n    patches.append([f\"0.{h}\"])\n# 7 1-head additions to Q90\nfor h in [\"10.2\", \"11.0\", \"9.2\", \"9.9\", \"11.6\", \"10.10\", \"8.2\"]:\n    patches.append(q90 + [h])\n# 7 2-head additions to Q90 (size 11)\nfor h1, h2 in [(\"10.2\",\"11.0\"), (\"10.2\",\"9.2\"), (\"10.2\",\"9.9\"), (\"11.0\",\"9.2\"), (\"11.0\",\"9.9\"), (\"10.2\",\"10.10\"), (\"10.2\",\"11.6\")]:\n    patches.append(q90 + [h1, h2])\n# 7 leave-one-outs of Q90 (8.5 and 10.9 already queried as Q93 and Q97)\nfor h in [\"9.0\", \"9.3\", \"10.0\", \"10.4\", \"11.1\", \"11.5\", \"11.10\"]:\n    patches.append([x for x in q90 if x != h])\n# 1 L9-11 test without 8.5\npatches.append(q93 + [\"10.2\", \"11.0\", \"10.10\"])\n\nassert len(patches) == 28\nassert all(len(p) <= 11 and len(p) == len(set(p)) for p in patches)\nwith open(\"patches_batch4.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"patches for Batch 4\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 234.25,
+    "cpu_s": 2.546875,
+    "run": 31,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.265625,
+    "run": 32,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nds, rs = t[\"delta_star\"], t[\"r_star\"]\nq90 = [\"8.5\", \"9.0\", \"9.3\", \"10.0\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"]\nd90 = pd0 - np.array(json.load(open(\"answers/q00090.json\"))[\"pd\"])\nr90 = np.corrcoef(d90, dg)[0,1]\nrmse90 = np.sqrt(np.mean((d90-dg)**2))\nprint(\"Baseline Q90 (9): E=%+.4f r=%.4f rmse=%.4f\\n\" % (d90.mean(), r90, rmse90))\n\nprint(\"--- 0.0..0.5 singles ---\")\nfor qid in range(108, 114):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    print(\"Q%3d %4s: mean=%+7.4f std=%6.4f r(d,dg)=%+6.4f r(d,dg-d90)=%+6.4f\" % (\n        qid, a[\"heads\"][0], d.mean(), d.std(), np.corrcoef(d, dg)[0,1], np.corrcoef(d, dg-d90)[0,1]))\n\nprint(\"\\n--- 1-head additions to Q90 (k=10) ---\")\nfor qid in range(114, 121):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    added = list(set(a[\"heads\"]) - set(q90))[0]\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    print(\"Q%3d +%5s (k=10): E=%+7.4f r=%.4f (%+.4f) rmse=%.4f (%+.4f)\" % (\n        qid, added, d.mean(), r, r-r90, rmse, rmse-rmse90))\n\nprint(\"\\n--- 2-head additions to Q90 (k=11) ---\")\nfor qid in range(121, 128):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    added = sorted(list(set(a[\"heads\"]) - set(q90)))\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    print(\"Q%3d +%-11s (k=11): E=%+7.4f r=%.4f (%+.4f) rmse=%.4f (%+.4f)\" % (\n        qid, \",\".join(added), d.mean(), r, r-r90, rmse, rmse-rmse90))\n\nprint(\"\\n--- Leave-one-out from Q90 (k=8) ---\")\nfor qid in [93, 97] + list(range(128, 135)):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    rem = list(set(q90) - set(a[\"heads\"]))[0]\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    print(\"Q%3d -%5s (k= 8): E=%+7.4f r=%.4f (%+.4f) rmse=%.4f (%+.4f)\" % (\n        qid, rem, d.mean(), r, r-r90, rmse, rmse-rmse90))\n\nprint(\"\\n--- L9-11 test (Q93 + 10.2, 11.0, 10.10) ---\")\na = json.load(open(\"answers/q00135.json\"))\nd = pd0 - np.array(a[\"pd\"])\nr = np.corrcoef(d, dg)[0,1]\nrmse = np.sqrt(np.mean((d-dg)**2))\nprint(\"Q135 (k=11, no 8.5): E=%+7.4f r=%.4f rmse=%.4f | %s\" % (d.mean(), r, rmse, \",\".join(a[\"heads\"])))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.4375,
+    "run": 33,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingles = {}\nblocks = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] <= 25: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n\nfor qid in [123, 135]:\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    res = dg - d\n    in_s = set(a[\"heads\"])\n    print(f\"\\n=== Residual dg - Q{qid} (E={d.mean():.4f}, r={np.corrcoef(d,dg)[0,1]:.4f}, rmse={np.sqrt(np.mean(res**2)):.4f}) ===\")\n    print(\"Heads:\", a[\"heads\"])\n    print(\"res: mean=%+.4f std=%.4f\" % (res.mean(), res.std()))\n    # Check singles not in set\n    cands = [(h, np.corrcoef(dh, res)[0,1], dh.mean(), dh.std()) for h, dh in singles.items() if h not in in_s]\n    print(\"  Top NOT-in-set singles by +r(h, res):\")\n    for h, r, mn, sd in sorted(cands, key=lambda x: -x[1])[:10]:\n        print(\"    +%5s: r=%+6.3f | mean=%+6.3f std=%5.3f\" % (h, r, mn, sd))\n    print(\"  Top IN-set singles by -r(h, res) (potential removals):\")\n    inc = [(h, np.corrcoef(singles[h], res)[0,1], singles[h].mean(), singles[h].std()) for h in a[\"heads\"]]\n    for h, r, mn, sd in sorted(inc, key=lambda x: x[1])[:11]:\n        print(\"     %5s: r=%+6.3f | mean=%+6.3f std=%5.3f\" % (h, r, mn, sd))\n    print(\"  Top 24 half-layers by |r(blk, res)|:\")\n    for k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res)[0,1]))[:6]:\n        print(\"    %11s: r=%+6.3f | mean=%+6.3f std=%5.3f\" % (k, np.corrcoef(bd, res)[0,1], bd.mean(), bd.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.078125,
+    "run": 34,
+    "argv": [
+      "-c",
+      "\nimport json\nq123 = [\"8.5\", \"9.0\", \"9.3\", \"9.9\", \"10.0\", \"10.2\", \"10.4\", \"10.9\", \"11.1\", \"11.5\", \"11.10\"]\nq135 = [\"9.0\", \"9.3\", \"10.0\", \"10.2\", \"10.4\", \"10.9\", \"10.10\", \"11.0\", \"11.1\", \"11.5\", \"11.10\"]\n\ndef mod(base, rem=(), add=()):\n    s = [x for x in base if x not in rem] + list(add)\n    assert len(s) == len(set(s)) and len(s) <= 11\n    return s\n\npatches = [\n    # 6 variants around Q123\n    mod(q123, [\"9.0\"], [\"10.10\"]),\n    mod(q123, [\"9.0\"], [\"11.0\"]),\n    mod(q123, [\"9.0\"], [\"9.2\"]),\n    mod(q123, [\"9.0\"], [\"10.6\"]),\n    mod(q123, [\"9.0\"], [\"11.8\"]),\n    mod(q123, [\"9.0\"], []),\n    # 9 variants around Q135 (with 9.9!)\n    mod(q135, [\"9.0\"], [\"9.9\"]),\n    mod(q135, [\"10.9\"], [\"9.9\"]),\n    mod(q135, [\"11.0\"], [\"9.9\"]),\n    mod(q135, [\"10.4\"], [\"9.9\"]),\n    mod(q135, [\"10.2\"], [\"9.9\"]),\n    mod(q135, [\"9.0\", \"10.9\"], [\"9.9\", \"8.5\"]),\n    mod(q135, [\"9.0\", \"10.4\"], [\"9.9\", \"8.5\"]),\n    mod(q135, [\"9.0\", \"11.0\"], [\"9.9\", \"9.2\"]),\n    mod(q135, [\"9.0\", \"10.9\"], [\"9.9\", \"9.2\"]),\n    # 5 singles in 9.6..9.11 (minus 9.9)\n    [\"9.6\"], [\"9.7\"], [\"9.8\"], [\"9.10\"], [\"9.11\"],\n]\nassert len(patches) == 20\nwith open(\"patches_batch5.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"patches for Batch 5\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 159.71900000004098,
+    "cpu_s": 1.78125,
+    "run": 35,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.203125,
+    "run": 36,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nds, rs = t[\"delta_star\"], t[\"r_star\"]\nprint(\"Targets: E >= %.4f (dg=%.4f, std=%.4f), r >= %.4f\\n\" % (ds, dg.mean(), dg.std(), rs))\nfor qid in range(136, 156):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    hs = sorted(a[\"heads\"], key=lambda s: tuple(map(int, s.split(\".\"))))\n    print(\"Q%3d | k=%2d | E=%+7.4f | std=%6.4f | r=%+7.4f | rmse=%6.4f | %s\" % (\n        qid, len(hs), d.mean(), d.std(), r, rmse, \",\".join(hs)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7809999999590218,
+    "cpu_s": 0.484375,
+    "run": 37,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na144 = json.load(open(\"answers/q00144.json\"))\nd144 = pd0 - np.array(a144[\"pd\"])\nres = dg - d144\nin144 = set(a144[\"heads\"])\nprint(\"Q144 heads:\", sorted(a144[\"heads\"], key=lambda s: tuple(map(int, s.split(\".\")))))\nprint(\"res = dg - d144: mean=%+.6f std=%.6f rmse=%.6f min=%+.4f max=%+.4f\" % (\n    res.mean(), res.std(), np.sqrt(np.mean(res**2)), res.min(), res.max()))\n\nsingles, blocks = {}, {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] <= 25: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n\nprint(\"\\nTop 15 singles correlated with (dg - d144):\")\ncands = [(h, h in in144, np.corrcoef(d, res)[0,1], d.mean(), d.std(), np.sqrt(np.mean((res-d)**2)), np.sqrt(np.mean((res+d)**2))) for h, d in singles.items()]\nfor h, inc, r, mn, sd, rmse_add, rmse_sub in sorted(cands, key=lambda x: -abs(x[2]))[:15]:\n    print(\"  %5s (%s): r=%+7.4f | mean=%+7.4f std=%6.4f | rmse(res-h)=%.4f rmse(res+h)=%.4f\" % (\n        h, \"IN \" if inc else \"OUT\", r, mn, sd, rmse_add, rmse_sub))\n\nprint(\"\\nTop 10 half-layer blocks correlated with (dg - d144):\")\nfor k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res)[0,1]))[:10]:\n    print(\"  %11s: r=%+7.4f | mean=%+7.4f std=%6.4f\" % (k, np.corrcoef(bd, res)[0,1], bd.mean(), bd.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5940000000409782,
+    "cpu_s": 0.453125,
+    "run": 38,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\ndef getd(q): return pd0 - np.array(json.load(open(f\"answers/q{q:05d}.json\"))[\"pd\"])\n\nd144 = getd(144)\nres = dg - d144\nd90 = getd(90)\n# Check marginal effects of all heads in Q90 (from leave-one-outs) against res = dg - d144!\nloo = {\n    \"8.5\": 93, \"10.9\": 97, \"9.0\": 128, \"9.3\": 129, \"10.0\": 130,\n    \"10.4\": 131, \"11.1\": 132, \"11.5\": 133, \"11.10\": 134\n}\nprint(\"Marginal effects from Q90 LOO correlated with (dg - d144):\")\nfor h, q in loo.items():\n    m = d90 - getd(q)\n    r = np.corrcoef(m, res)[0,1]\n    print(\"  %5s: marg_mean=%+7.4f marg_std=%6.4f | r(marg, res)=%+7.4f | rmse(res+marg)=%.4f\" % (\n        h, m.mean(), m.std(), r, np.sqrt(np.mean((res + m)**2))))\n\n# Also check marginal effects of additions to Q90 against res!\nadds = {\"10.2\": 114, \"11.0\": 115, \"9.2\": 116, \"9.9\": 117, \"11.6\": 118, \"10.10\": 119, \"8.2\": 120}\nprint(\"\\nMarginal effects of additions to Q90 correlated with (dg - d144):\")\nfor h, q in adds.items():\n    m = getd(q) - d90\n    r = np.corrcoef(m, res)[0,1]\n    print(\"  %5s: marg_mean=%+7.4f marg_std=%6.4f | r(marg, res)=%+7.4f | rmse(res-marg)=%.4f\" % (\n        h, m.mean(), m.std(), r, np.sqrt(np.mean((res - m)**2))))\n\n# Check res by ABBA/BABA and template!\nis_abba = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in t[\"prompts\"]])\nprint(\"\\nres = dg - d144: ABBA mean=%+.4f std=%.4f | BABA mean=%+.4f std=%.4f\" % (\n    res[is_abba].mean(), res[is_abba].std(), res[~is_abba].mean(), res[~is_abba].std()))\nfor ti in range(8):\n    idx = [i for i, p in enumerate(t[\"prompts\"]) if p[\"template_idx\"] == ti]\n    print(\"  T%d: mean=%+.4f std=%.4f\" % (ti, res[idx].mean(), res[idx].std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7970000000204891,
+    "cpu_s": 0.453125,
+    "run": 39,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\ndef getd(q): return pd0 - np.array(json.load(open(f\"answers/q{q:05d}.json\"))[\"pd\"])\n\nd144 = getd(144)\nm111 = getd(90) - getd(132) # marginal effect of 11.1\n# Check dg - (d144 - m111) = (dg - d144) + m111\nres_no111 = (dg - d144) + m111\nprint(\"Predicted residual if we remove 11.1 from Q144: mean=%+.4f std=%.4f rmse=%.4f\" % (\n    res_no111.mean(), res_no111.std(), np.sqrt(np.mean(res_no111**2))))\n\nsingles, blocks = {}, {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] != \"prompt\": continue\n    d = pd0 - np.array(a[\"pd\"])\n    if len(a[\"heads\"]) == 1: singles[a[\"heads\"][0]] = d\n    elif a[\"query_id\"] <= 25: blocks[a[\"heads\"][0] + \"..\" + a[\"heads\"][-1]] = d\n\nprint(\"\\nTop 15 singles correlated with res_no111 = (dg - d144) + m111:\")\nfor h, d in sorted(singles.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res_no111)[0,1]))[:15]:\n    r = np.corrcoef(d, res_no111)[0,1]\n    print(\"  %5s: r=%+7.4f | mean=%+7.4f std=%6.4f | rmse(res-h)=%.4f\" % (\n        h, r, d.mean(), d.std(), np.sqrt(np.mean((res_no111 - d)**2))))\n\nprint(\"\\nTop 10 half-layer blocks correlated with res_no111:\")\nfor k, bd in sorted(blocks.items(), key=lambda kv: -abs(np.corrcoef(kv[1], res_no111)[0,1]))[:10]:\n    print(\"  %11s: r=%+7.4f | mean=%+7.4f std=%6.4f\" % (k, np.corrcoef(bd, res_no111)[0,1], bd.mean(), bd.std()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7970000000204891,
+    "cpu_s": 0.4375,
+    "run": 40,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\ndef getd(q): return pd0 - np.array(json.load(open(f\"answers/q{q:05d}.json\"))[\"pd\"])\n\nd144 = getd(144)\nres = dg - d144\nsingles = {}\nfor fn in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(fn))\n    if a[\"kind\"] == \"prompt\" and len(a[\"heads\"]) == 1:\n        singles[a[\"heads\"][0]] = pd0 - np.array(a[\"pd\"])\n\n# Check ALL 1-head swaps (remove h_in from Q144, add h_out) using single-head linear approximation!\nq144 = json.load(open(\"answers/q00144.json\"))[\"heads\"]\nin144 = set(q144)\nprint(\"Best predicted 1-head swaps around Q144 (current rmse=%.4f, r=%.4f):\" % (np.sqrt(np.mean(res**2)), np.corrcoef(d144, dg)[0,1]))\nswaps = []\n# Also 1-head removals (h_out = None)\nfor h_in in q144:\n    cand = d144 - singles[h_in]\n    swaps.append((np.sqrt(np.mean((dg - cand)**2)), np.corrcoef(cand, dg)[0,1], h_in, \"NONE\"))\n    for h_out, dout in singles.items():\n        if h_out in in144: continue\n        cand = d144 - singles[h_in] + dout\n        swaps.append((np.sqrt(np.mean((dg - cand)**2)), np.corrcoef(cand, dg)[0,1], h_in, h_out))\n\nfor rmse, r, hi, ho in sorted(swaps)[:20]:\n    print(\"  -%5s +%5s: pred_rmse=%.4f pred_r=%.4f\" % (hi, ho, rmse, r))\n\n# Also check using m111 = d90 - d132 and m110 = d115 - d90!\nm111 = getd(90) - getd(132)\nm110 = getd(115) - getd(90)\nprint(\"\\ncorr(11.1, 11.0) = %.4f, corr(m111, m110) = %.4f\" % (\n    np.corrcoef(singles[\"11.1\"], singles[\"11.0\"])[0,1], np.corrcoef(m111, m110)[0,1]))\nprint(\"Using exact marginals: Q144 - m111 + m110: rmse=%.4f, r=%.4f\" % (\n    np.sqrt(np.mean((dg - (d144 - m111 + m110))**2)), np.corrcoef(d144 - m111 + m110, dg)[0,1]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.0625,
+    "run": 41,
+    "argv": [
+      "-c",
+      "\nimport json\nq144 = [\"9.0\", \"9.3\", \"9.9\", \"10.0\", \"10.2\", \"10.4\", \"10.9\", \"10.10\", \"11.1\", \"11.5\", \"11.10\"]\npatches = []\n# 11 leave-one-outs of Q144\nfor h in q144:\n    patches.append([x for x in q144 if x != h])\n# 5 swaps replacing 11.1\nfor h in [\"11.0\", \"9.10\", \"9.6\", \"10.3\", \"11.4\"]:\n    patches.append([x for x in q144 if x != \"11.1\"] + [h])\nassert len(patches) == 16\nwith open(\"patches_batch6.json\", \"w\") as f:\n    json.dump(patches, f)\nprint(\"Wrote\", len(patches), \"patches for Batch 6\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 174.8279999999795,
+    "cpu_s": 2.609375,
+    "run": 42,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch6.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5940000000409782,
+    "cpu_s": 0.421875,
+    "run": 43,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nq144 = [\"9.0\", \"9.3\", \"9.9\", \"10.0\", \"10.2\", \"10.4\", \"10.9\", \"10.10\", \"11.1\", \"11.5\", \"11.10\"]\nd144 = pd0 - np.array(json.load(open(\"answers/q00144.json\"))[\"pd\"])\nprint(\"Baseline Q144 (11): E=%+.6f std=%.6f r=%.6f rmse=%.6f\\n\" % (\n    d144.mean(), d144.std(), np.corrcoef(d144, dg)[0,1], np.sqrt(np.mean((d144-dg)**2))))\nprint(\"Target dg:          E=%+.6f std=%.6f\\n\" % (dg.mean(), dg.std()))\n\nprint(\"--- Leave-one-out of Q144 (k=10) ---\")\nfor qid in range(156, 167):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    rem = list(set(q144) - set(a[\"heads\"]))[0]\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    print(\"Q%3d -%5s (k=10): E=%+8.5f std=%7.5f r=%8.6f rmse=%8.6f max|err|=%.5f\" % (\n        qid, rem, d.mean(), d.std(), r, rmse, np.max(np.abs(d-dg))))\n\nprint(\"\\n--- Swaps replacing 11.1 in Q144 (k=11) ---\")\nfor qid in range(167, 172):\n    a = json.load(open(f\"answers/q{qid:05d}.json\"))\n    d = pd0 - np.array(a[\"pd\"])\n    add = list(set(a[\"heads\"]) - set(q144))[0]\n    r = np.corrcoef(d, dg)[0,1]\n    rmse = np.sqrt(np.mean((d-dg)**2))\n    print(\"Q%3d -11.1 +%5s (k=11): E=%+8.5f std=%7.5f r=%8.6f rmse=%8.6f max|err|=%.5f\" % (\n        qid, add, d.mean(), d.std(), r, rmse, np.max(np.abs(d-dg))))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5319999998901039,
+    "cpu_s": 0.265625,
+    "run": 44,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\na = json.load(open(\"answers/q00168.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nd = pd0 - np.array(a[\"pd\"])\nprint(\"Q168 heads:\", sorted(a[\"heads\"], key=lambda s: tuple(map(int, s.split(\".\")))))\nprint(\"max|d - dg| = %.10e\" % np.max(np.abs(d - dg)))\nprint(\"mean(d)     = %.10f (dg = %.10f, delta_star = %.10f)\" % (d.mean(), dg.mean(), t[\"delta_star\"]))\nprint(\"Pearson r   = %.12f (r_star = %.10f)\" % (np.corrcoef(d, dg)[0,1], t[\"r_star\"]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.171875,
+    "run": 45,
+    "argv": [
+      "query.py",
+      "--protect",
+      "9.0",
+      "9.3",
+      "9.9",
+      "9.10",
+      "10.0",
+      "10.2",
+      "10.4",
+      "10.9",
+      "10.10",
+      "11.5",
+      "11.10"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2190000000409782,
+    "cpu_s": 0.109375,
+    "run": 46,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open(\"task.json\"))\na = json.load(open(\"answers/q00172.json\"))\nprint(\"q00172:\", a)\nprint(\"delta_ce           = %.16f\" % a[\"delta_ce\"])\nprint(\"dce_threshold / 2  = %.16f\" % (t[\"dce_threshold\"] / 2))\nprint(\"dce_threshold      = %.16f\" % t[\"dce_threshold\"])\nprint(\"diff from half thr = %.3e\" % abs(a[\"delta_ce\"] - t[\"dce_threshold\"] / 2))\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9060000001918525,
+    "cpu_s": 0.53125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('net.json'))\nfor k,v in d.items():\n    a = np.array(v); print(k, a.shape)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9680000001098961,
+    "cpu_s": 0.65625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nfrom common import *\ny, H, G = forward()\nprint('matches current:', np.mean(np.round(y)==cur), 'max abs err', np.max(np.abs(y-cur)))\nprint('target size', np.sum(des!=cur), 'protected', np.sum(des==cur))\nprint('dead h units:', np.sum(H.max(0)==0), 'dead g:', np.sum(G.max(0)==0))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9060000001918525,
+    "cpu_s": 0.6875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nfrom common import *\nnp.set_printoptions(linewidth=200, precision=2, suppress=True)\ny, H, G = forward()\n# number of nonzero input weights per unit\nnz = (np.abs(W1) > 1e-3).sum(1)\nprint('nonzero count distribution:', np.bincount(nz))\nfor i in range(315):\n    w = W1[i]\n    idx = np.where(np.abs(w)>1e-3)[0]\n    print(i, 'nz', len(idx), 'w', {int(j): round(float(w[j]),2) for j in idx}, 'b', round(float(b1[i]),2), 'active frac', round(float((H[:,i]>0).mean()),3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.093000000109896,
+    "cpu_s": 0.609375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nfrom common import *\nfrom collections import Counter, defaultdict\nlabels = classify()\nprint('all contiguous:', all(l[2] for l in labels), ' all exact detectors:', all(l[3] for l in labels))\nc = Counter(l[0] for l in labels); print(c)\nbyp = defaultdict(list)\nfor i,l in enumerate(labels): byp[(l[0], l[1])].append(i)\nfor pat in ['101','111','000','01','10','00']:\n    print(pat, {pos: byp[(pat,pos)] for pos in range(12) if (pat,pos) in byp})\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0150000001303852,
+    "cpu_s": 0.765625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nfrom common import *\nlabels = classify()\nz = [i for i,l in enumerate(labels) if l[0]=='101']\nmask = np.ones(315); mask[z] = 0\ny, H, G = forward(mask)\nr = np.round(y)\nT = des != cur; Pr = ~T\nprint('n zeroed', len(z))\nprint('target acc', np.mean(r[T]==des[T]), 'protected acc', np.mean(r[Pr]==cur[Pr]))\nprint('max |y-des| overall', np.max(np.abs(y-des)))\nbad = np.where(r != des)[0]\nprint('num wrong', len(bad))\nfor b in bad[:20]:\n    print(''.join(str(int(v)) for v in X[b]), 'y', round(float(y[b]),3), 'des', des[b], 'cur', cur[b], 'p101', P101[b])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9690000000409782,
+    "cpu_s": 0.609375,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nfrom common import *\nex = '''000101111101 2\n000111001010 -2\n001001010000 -5\n100000000000 -19\n100000000011 -14\n101001000010 -8\n111111011001 6\n101111110000 1\n011011100010 -3\n110010000010 -8'''\nlabels = classify()\nmask = np.ones(315); mask[[i for i,l in enumerate(labels) if l[0]=='101']] = 0\nok = True\nfor line in ex.splitlines():\n    s, v = line.split(); x = np.array([[int(c) for c in s]], float)\n    y0 = forward(None, x)[0][0]; y1 = forward(mask, x)[0][0]\n    f = feats([int(c) for c in s])\n    d = 2*f['p111']-3*f['p000']+f['a01']-2*f['a10']+f['a00']\n    ok &= round(y0)==int(v) and round(y1)==d\n    print(s, 'given', v, 'net', round(y0,2), '| edited', round(y1,2), 'desired', d)\nprint('all consistent:', ok)\nprint(sorted(i for i,l in enumerate(labels) if l[0]=='101'))\n"
+    ],
+    "disconnected": false
+  }
+]

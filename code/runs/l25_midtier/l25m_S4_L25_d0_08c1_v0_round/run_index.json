@@ -1,0 +1,266 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(89)], open(\"batch1.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6870000001508743,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.25,
+    "run": 4,
+    "argv": [
+      "analyze1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.3125,
+    "run": 5,
+    "argv": [
+      "analyze2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5629999998491257,
+    "cpu_s": 0.390625,
+    "run": 6,
+    "argv": [
+      "analyze3.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.578999999910593,
+    "cpu_s": 0.359375,
+    "run": 7,
+    "argv": [
+      "analyze4.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6400000001303852,
+    "cpu_s": 0.4375,
+    "run": 8,
+    "argv": [
+      "analyze5.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.703999999910593,
+    "cpu_s": 0.453125,
+    "run": 9,
+    "argv": [
+      "analyze6.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.109375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\ntop_pos = [59, 19, 67, 7, 5, 47, 29, 45, 12, 70, 33, 43]\nsmall_pos = [9, 69, 25, 22, 13, 75, 78, 82, 63, 80, 2, 86]\nneg_small = [20, 34, 15, 8, 14, 30, 50, 77, 40, 73, 88, 66]\nqueries = (\n    [top_pos[:k] for k in [2, 3, 4, 6, 8, 10, 12]] +\n    [small_pos[:k] for k in [2, 4, 8, 12]] +\n    [neg_small[:k] for k in [2, 3, 4, 6, 8, 10, 12]] +\n    [[52, 59], [52, 73], [55, 59], [55, 73], [76, 59], [76, 73], [26, 59]]\n)\njson.dump(queries, open(\"batch2.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.046875,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.3125,
+    "run": 12,
+    "argv": [
+      "analyze7.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.421875,
+    "run": 13,
+    "argv": [
+      "analyze8.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5309999999590218,
+    "cpu_s": 0.28125,
+    "run": 14,
+    "argv": [
+      "analyze9.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6400000001303852,
+    "cpu_s": 0.453125,
+    "run": 15,
+    "argv": [
+      "make_batch3.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.6409999998286366,
+    "cpu_s": 0.171875,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.952999999979511,
+    "cpu_s": 2.375,
+    "run": 17,
+    "argv": [
+      "reconstruct.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.827999999979511,
+    "cpu_s": 2.296875,
+    "run": 18,
+    "argv": [
+      "fit_and_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 28.67200000002049,
+    "cpu_s": 28.53125,
+    "run": 19,
+    "argv": [
+      "solve_milp.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.578999999910593,
+    "cpu_s": 0.421875,
+    "run": 20,
+    "argv": [
+      "solve_fast.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "8",
+      "10",
+      "11",
+      "14",
+      "16",
+      "31",
+      "42",
+      "44",
+      "52",
+      "55",
+      "76",
+      "77"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.25,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00716.json\"))\ny_out = np.array(q[\"outputs\"], dtype=int)\ny_des = np.array(task[\"desired_output\"], dtype=int)\ny_curr = np.array(task[\"current_output\"], dtype=int)\nmask = np.array(task[\"target_mask\"], dtype=bool)\nprint(\"zero_units:\", q[\"zero_units\"])\nprint(\"Total exact matches:\", np.sum(y_out == y_des), \"/\", len(y_des), f\"({np.mean(y_out == y_des)*100:.4f}%)\")\nprint(\"Target region matches:\", np.sum(y_out[mask] == y_des[mask]), \"/\", np.sum(mask), f\"({np.mean(y_out[mask] == y_des[mask])*100:.4f}%)\")\nprint(\"Protected region matches:\", np.sum(y_out[~mask] == y_curr[~mask]), \"/\", np.sum(~mask), f\"({np.mean(y_out[~mask] == y_curr[~mask])*100:.4f}%)\")\nif np.any(y_out != y_des):\n    bad = np.where(y_out != y_des)[0]\n    print(\"Mismatches:\", len(bad), \"first 10:\", [(int(i), int(y_out[i]), int(y_des[i]), int(y_curr[i])) for i in bad[:10]])\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,683 @@
+{
+  "mode": "校准",
+  "thresholds": {
+    "LG1": {
+      "holds_max": 3,
+      "partial_max": 7,
+      "median_max": 198
+    },
+    "LG2": {
+      "holds_max": 0,
+      "partial_max": 2
+    },
+    "LG3": {
+      "holds_min": 8,
+      "median_max": 208,
+      "partial_min": 6
+    },
+    "LG4": {
+      "holds_min": 6,
+      "partial_min": 3
+    },
+    "LG5": {
+      "holds_max": 0,
+      "partial_max": 1
+    },
+    "LG6": {
+      "holds_min": 5,
+      "partial_min": 2
+    }
+  },
+  "LG0": {
+    "verdict": "计分模式检查",
+    "reference_checks": {
+      "calib": {
+        "circuit": "gt",
+        "n": 9,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "seed0": {
+        "circuit": "ioi",
+        "n": 9,
+        "max_abs_diff": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "verdicts": {
+    "LG1": {
+      "verdict": "仅描述",
+      "runs": 3,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG2": {
+      "verdict": "仅描述",
+      "runs": 3,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG3": {
+      "verdict": "仅描述",
+      "runs": 3,
+      "successes": 3,
+      "median_billed": 264,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG4": {
+      "verdict": "仅描述",
+      "runs": 3,
+      "successes": 1,
+      "median_billed": 920,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG5": {
+      "verdict": "仅描述",
+      "runs": 0,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 3,
+      "extra": 0,
+      "ioi_ir2": {
+        "verdict": "校准模式不读",
+        "median_billed": null
+      }
+    },
+    "LG6": {
+      "verdict": "仅描述",
+      "runs": {
+        "gt/raw": 3,
+        "gt/r0.1": 3,
+        "ioi/raw": 3,
+        "ioi/r0.1": 3
+      },
+      "drops": {
+        "gt": 3,
+        "ioi": 0
+      }
+    }
+  },
+  "K1": {
+    "verdict": "通过",
+    "checked": 18,
+    "failed": []
+  },
+  "K2": {
+    "verdict": "计分模式检查",
+    "details": []
+  },
+  "K3": "见 tests/test_gpt2_ladder.py",
+  "descriptions": {
+    "gt/raw": {
+      "n": 3,
+      "successes": 3,
+      "censored": 0,
+      "successful_billed": {
+        "min": 598,
+        "q1": 598.0,
+        "median": 598,
+        "q3": 608.0,
+        "max": 618
+      },
+      "censored_median_billed": 598,
+      "first_o_billed": {
+        "min": 597,
+        "q1": 597.0,
+        "median": 597,
+        "q3": 603.0,
+        "max": 609
+      },
+      "restart_distribution": {
+        "2": 3
+      },
+      "runs": [
+        {
+          "run_id": "raw_seed0",
+          "success": true,
+          "total_billed": 598,
+          "first_o_billed": 597,
+          "n_restarts": 2,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "raw_seed1",
+          "success": true,
+          "total_billed": 598,
+          "first_o_billed": 597,
+          "n_restarts": 2,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.8",
+            "8.11",
+            "9.1"
+          ],
+          "overlap_with_G": 7
+        },
+        {
+          "run_id": "raw_seed2",
+          "success": true,
+          "total_billed": 618,
+          "first_o_billed": 609,
+          "n_restarts": 2,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.8",
+            "8.11",
+            "9.1"
+          ],
+          "overlap_with_G": 7
+        }
+      ]
+    },
+    "gt/r0.1": {
+      "n": 3,
+      "successes": 0,
+      "censored": 3,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "3": 3
+      },
+      "runs": [
+        {
+          "run_id": "r0.1_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "4.2",
+            "4.6",
+            "7.6",
+            "7.10",
+            "8.2",
+            "8.11",
+            "9.1"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "4.6",
+            "5.6",
+            "6.0",
+            "7.10",
+            "8.1",
+            "9.1",
+            "11.4"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.4",
+            "1.6",
+            "2.2",
+            "7.2",
+            "7.10",
+            "9.1",
+            "11.10"
+          ],
+          "overlap_with_G": 2
+        }
+      ]
+    },
+    "gt/r0.5": {
+      "n": 3,
+      "successes": 0,
+      "censored": 3,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "3": 3
+      },
+      "runs": [
+        {
+          "run_id": "r0.5_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.11",
+            "6.6",
+            "6.9",
+            "7.4",
+            "8.11",
+            "11.2",
+            "11.6"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.5_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.6",
+            "1.1",
+            "3.0",
+            "4.6",
+            "5.5",
+            "6.11",
+            "9.8"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "r0.5_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.1",
+            "4.2",
+            "5.4",
+            "5.9",
+            "6.0",
+            "7.7",
+            "9.4"
+          ],
+          "overlap_with_G": 0
+        }
+      ]
+    },
+    "gt/binary": {
+      "n": 0,
+      "successes": 0,
+      "censored": 0,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": null,
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {},
+      "runs": []
+    },
+    "ioi/raw": {
+      "n": 3,
+      "successes": 3,
+      "censored": 0,
+      "successful_billed": {
+        "min": 77,
+        "q1": 168.5,
+        "median": 260,
+        "q3": 268.5,
+        "max": 277
+      },
+      "censored_median_billed": 260,
+      "first_o_billed": {
+        "min": 76,
+        "q1": 76.0,
+        "median": 76,
+        "q3": 84.0,
+        "max": 92
+      },
+      "restart_distribution": {
+        "0": 3
+      },
+      "runs": [
+        {
+          "run_id": "raw_seed0",
+          "success": true,
+          "total_billed": 277,
+          "first_o_billed": 76,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "raw_seed1",
+          "success": true,
+          "total_billed": 77,
+          "first_o_billed": 76,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.0",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "raw_seed2",
+          "success": true,
+          "total_billed": 260,
+          "first_o_billed": 92,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        }
+      ]
+    },
+    "ioi/r0.1": {
+      "n": 3,
+      "successes": 3,
+      "censored": 0,
+      "successful_billed": {
+        "min": 87,
+        "q1": 175.5,
+        "median": 264,
+        "q3": 264.0,
+        "max": 264
+      },
+      "censored_median_billed": 264,
+      "first_o_billed": {
+        "min": 84,
+        "q1": 85.0,
+        "median": 86,
+        "q3": 91.0,
+        "max": 96
+      },
+      "restart_distribution": {
+        "0": 3
+      },
+      "runs": [
+        {
+          "run_id": "r0.1_seed0",
+          "success": true,
+          "total_billed": 264,
+          "first_o_billed": 84,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed1",
+          "success": true,
+          "total_billed": 87,
+          "first_o_billed": 86,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.0",
+            "6.9",
+            "7.1",
+            "7.3",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed2",
+          "success": true,
+          "total_billed": 264,
+          "first_o_billed": 96,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "6.0",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        }
+      ]
+    },
+    "ioi/r0.5": {
+      "n": 3,
+      "successes": 1,
+      "censored": 2,
+      "successful_billed": {
+        "min": 920,
+        "q1": 920,
+        "median": 920,
+        "q3": 920,
+        "max": 920
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": 84,
+        "q1": 85.0,
+        "median": 86,
+        "q3": 89.0,
+        "max": 92
+      },
+      "restart_distribution": {
+        "3": 3
+      },
+      "runs": [
+        {
+          "run_id": "r0.5_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 92,
+          "n_restarts": 3,
+          "final_set": [
+            "1.0",
+            "3.0",
+            "3.7",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.1",
+            "8.6",
+            "8.10",
+            "11.6"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed1",
+          "success": true,
+          "total_billed": 920,
+          "first_o_billed": 84,
+          "n_restarts": 3,
+          "final_set": [
+            "4.6",
+            "5.5",
+            "5.9",
+            "6.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "10.0",
+            "10.10"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.5_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 86,
+          "n_restarts": 3,
+          "final_set": [
+            "0.5",
+            "3.0",
+            "4.11",
+            "5.4",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.9"
+          ],
+          "overlap_with_G": 1
+        }
+      ]
+    }
+  },
+  "visibility": {
+    "gt": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 78,
+          "negative": 66
+        },
+        "r0.1": {
+          "positive": 2,
+          "negative": 0
+        },
+        "r0.5": {
+          "positive": 0,
+          "negative": 0
+        }
+      }
+    },
+    "ioi": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 76,
+          "negative": 68
+        },
+        "r0.1": {
+          "positive": 21,
+          "negative": 6
+        },
+        "r0.5": {
+          "positive": 7,
+          "negative": 3
+        }
+      },
+      "delta_g": 1.8813002691827183
+    }
+  },
+  "gt_binary_rate": {
+    "samples": 500,
+    "successes": 0,
+    "rate": 0.0,
+    "wilson_95_upper": 0.007624340461552241,
+    "expected_queries_lower": 131.15888581350285,
+    "historical_samples": 500,
+    "budget_exhausted_at_protect": 0
+  },
+  "heldout": {},
+  "scored_missing": {}
+}

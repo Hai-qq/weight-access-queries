@@ -1,0 +1,39 @@
+% 论文附录原表 tab:app_sweep，原样移自 论文/manuscript/sections/app_tasks.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Full L0--L2 difficulty sweep for Gemini~4 Neon (xhigh) without code tools ($q=0$).
+  Each cell evaluates 4 tasks $\times$ 2 versions (8 sessions); decoy cells ($d_1$) add $\lceil H_{\text{base}}/4 \rceil$ canceling pairs.} % src: code/DESIGN.md §5.2; code/runs/blackbox/summary.txt L5-L28
+  \label{tab:app_sweep}
+  \vskip 0.08in
+  \footnotesize
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Scale & Tier & Decoy & $d$ pairs & $H$ & $k$ & $\log_{10}\binom{H}{k}$ & Succeeded / Sessions \\
+    \midrule
+    S1 & L0 & $d_0$ & 0 & 8--9 & 4--5 & 1.8--2.1 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L5; code/data/sweep/summary.json
+    S1 & L1 & $d_0$ & 0 & 8--9 & 4--5 & 1.8--2.1 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L6; code/data/sweep/summary.json
+    S1 & L2 & $d_0$ & 0 & 10--11 & 5--6 & 2.4--2.7 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L7; code/data/sweep/summary.json
+    S2 & L0 & $d_0$ & 0 & 13--19 & 6--7 & 3.2--4.7 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L8; code/data/sweep/summary.json
+    S2 & L0 & $d_1$ & 4--5 & 21--29 & 6--7 & 4.7--6.2 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L9; code/data/sweep/summary.json
+    S2 & L1 & $d_0$ & 0 & 13--19 & 6--7 & 3.2--4.7 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L10; code/data/sweep/summary.json
+    S2 & L1 & $d_1$ & 4--5 & 21--29 & 6--7 & 4.7--6.2 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L11; code/data/sweep/summary.json
+    S2 & L2 & $d_0$ & 0 & 16--22 & 7--8 & 4.1--5.5 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L12; code/data/sweep/summary.json
+    S2 & L2 & $d_1$ & 4--6 & 24--34 & 7--8 & 5.5--7.3 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L13; code/data/sweep/summary.json
+    S3 & L0 & $d_0$ & 0 & 25--34 & 8 & 6.0--7.3 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L15; code/data/sweep/summary.json
+    S3 & L1 & $d_0$ & 0 & 25--34 & 8 & 6.0--7.3 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L16; code/data/sweep/summary.json
+    S3 & L2 & $d_0$ & 0 & 33--42 & 10 & 8.0--9.2 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L17; code/data/sweep/summary.json
+    S4 & L0 & $d_0$ & 0 & 53--63 & 10 & 10.3--11.1 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L19; code/data/sweep/summary.json
+    S4 & L0 & $d_1$ & 14--16 & 81--95 & 10 & 12.3--13.0 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L20; code/data/sweep/summary.json
+    S4 & L1 & $d_0$ & 0 & 53--63 & 10 & 10.3--11.1 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L21; code/data/sweep/summary.json
+    S4 & L1 & $d_1$ & 14--16 & 81--95 & 10 & 12.3--13.0 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L22; code/data/sweep/summary.json
+    S4 & L2 & $d_0$ & 0 & 65--75 & 12 & 12.6--13.4 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L23; code/data/sweep/summary.json
+    S4 & L2 & $d_1$ & 17--19 & 99--113 & 12 & 15.0--15.7 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L24; code/data/sweep/summary.json
+    S5 & L0 & $d_0$ & 0 & 86--100 & 12 & 14.2--15.0 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L26; code/data/sweep/summary.json
+    S5 & L1 & $d_0$ & 0 & 86--100 & 12 & 14.2--15.0 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L27; code/data/sweep/summary.json
+    S5 & L2 & $d_0$ & 0 & 102--116 & 14 & 16.8--17.6 & 8 / 8 \\ % src: code/runs/blackbox/summary.txt L28; code/data/sweep/summary.json
+    \midrule
+    Total & \multicolumn{6}{l}{All L0--L2 difficulty-sweep cells (S1--S5 no-decoy; S2, S4 decoy)} & 168 / 168 \\ % src: code/DESIGN.md §5.2
+    \bottomrule
+  \end{tabular}
+\end{table}

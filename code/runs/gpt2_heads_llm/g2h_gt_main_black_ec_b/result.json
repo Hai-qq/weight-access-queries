@@ -1,0 +1,553 @@
+{
+  "session_id": "g2h_gt_main_black_ec_b",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 20,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "claude",
+  "model": "claude-opus-5-5",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.4",
+      "5.11",
+      "6.11",
+      "7.10",
+      "8.1",
+      "8.10",
+      "9.1"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "id": "toolu_01Vq4RaYVTHW3DBZMPGCvZFk",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 0,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la && echo \"---\" && find . -maxdepth 2 -type f | head -50",
+        "description": "List files in working directory"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012c5KiNhfb2SP5r84RPbeix",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 1,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat query.py && echo \"---\" && ls -la .pcrun .claude && find .pcrun .claude -type f | head -50",
+        "description": "Show query script and hidden dirs"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_0166AxEuFsZKggypad42b8te",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 2,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:3])[:500])\n        else:\n            print(k, repr(v)[:500])\n\"",
+        "description": "Inspect task.json structure"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_014Kj8R4T8cR9hEra7j6BoHT",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 3,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nprint(t['two_digit_tokens'])\nprint()\nimport numpy as np\npd = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean', pd.mean(), 'std', pd.std(), 'min', pd.min(), 'max', pd.max())\nprint('delta_g mean', dg.mean(), 'std', dg.std(), 'min', dg.min(), 'max', dg.max())\nprint('delta_star', t['delta_star'], 'ratio to mean dg', t['delta_star']/dg.mean())\nprint('r_star', t['r_star'])\nprint('dce_thr… [truncated]",
+        "description": "Print definitions and stats"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01GqPL2u6bDdZb59mZYrfwsk",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 4,
+      "step_type": "tool",
+      "parameters": {
+        "command": "which python3; type python3; echo \"---\"; ls -la $(dirname $(which python3)) | head -30; echo \"---\"; file $(which python3)",
+        "description": "Check which python3 is used"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_014MSD19JoTwLNQpEYNvosdq",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 5,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/wspb-pcshim/bin/python3",
+        "description": "Show python3 shim script"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01JMTWT6FgbWjoqhCqD8noir",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 6,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 query.py 2>&1 | tail -5; ls -la; ls -la answers 2>/dev/null | head",
+        "description": "Query empty set baseline on prompts",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01AxsREwPdJa5pC6RSoZSt1h",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 7,
+      "step_type": "tool",
+      "parameters": {
+        "command": "head -c 600 answers/q00001.json; echo; python3 -c \"\nimport json, numpy as np\na = json.load(open('answers/q00001.json'))\nprint({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k, v in a.items()})\nt = json.load(open('task.json'))\npd = np.array(a['pd']); pe = np.array(t['pd_empty'])\nprint('max abs diff vs pd_empty', np.abs(pd - pe).max())\n\"",
+        "description": "Inspect empty-set answer and compare"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Go2p8cr35YRxdyHQMwW6fv",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 8,
+      "step_type": "tool",
+      "parameters": {
+        "command": "mkdir -p batches && /usr/bin/python3 - <<'EOF' 2>/dev/null || echo \"no local python; use shim\"\nEOF\ncat > batches/make_single.sh <<'EOF'\nEOF\nrm batches/make_single.sh\n# build JSON with shell only\n{\nprintf '['\nfirst=1\nfor L in 0 1 2 3 4 5; do for H in 0 1 2 3 4 5 6 7 8 9 10 11; do\n  if [ $first -eq 1 ]; then first=0; else printf ','; fi\n  printf '[\"%s.%s\"]' $L $H\ndone; done\nprintf ']\\n'\n} > batches/single_a.json\n{\nprintf '['\nfirst=1\nfor L in 6 7 8 9 10 11; do for H in 0 1 2 3 4 5 6 7 8 9 10 11; do… [truncated]",
+        "description": "Build single-head batch files"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012SxA9SD6hgauJKbBDhhJPh",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 9,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 query.py --file batches/single_a.json > batches/single_a.log 2>&1; tail -3 batches/single_a.log; ls answers | wc -l",
+        "description": "Run single-head batch A (layers 0-5)",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012ev2a7YDxHKRsNhYSctxjG",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 10,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 query.py --file batches/single_b.json > batches/single_b.log 2>&1; tail -2 batches/single_b.log",
+        "description": "Run single-head batch B (layers 6-11)",
+        "timeout": 900000,
+        "run_in_background": true
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Fyz3hkmgyCFNsUBQaYvgNB",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 11,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la /usr/bin/python3 2>/dev/null; /usr/bin/python3 -c \"import numpy, scipy; print(numpy.__version__, scipy.__version__)\" 2>&1 | head -3; ls /private/tmp/wspb-pyshim-cpython/bin/ 2>/dev/null | head",
+        "description": "Check for local python with numpy"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Ho99hVeUcJew6qT1xTw4TF",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 12,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/slzo3jtm8/common.py",
+        "content": "\"\"\"Shared helpers: load task + all oracle answers, compute metrics.\"\"\"\nimport json\nfrom pathlib import Path\n\nimport numpy as np\n\nROOT = Path(__file__).resolve().parent\nTASK = json.loads((ROOT / \"task.json\").read_text())\nPD0 = np.array(TASK[\"pd_empty\"])\nDG = np.array(TASK[\"delta_g\"])\nDELTA_STAR = TASK[\"delta_star\"]\nR_STAR = TASK[\"r_star\"]\nDCE_T = TASK[\"dce_threshold\"]\nALL_HEADS = [f\"{l}.{h}\" for l in range(12) for h in range(12)]\n\n\ndef key(heads):\n    return tuple(sorted(heads, key=lambda s: tupl… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_014HpZt9PkvQMQ6y58wb7Erh",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 13,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/slzo3jtm8/report.py",
+        "content": "\"\"\"Print a ranked table of all queried sets.\"\"\"\nimport sys\n\nimport numpy as np\n\nfrom common import DCE_T, DELTA_STAR, R_STAR, fmt, load_answers, metrics\n\nprompt, protect = load_answers()\nsize = int(sys.argv[1]) if len(sys.argv) > 1 else None\ntop = int(sys.argv[2]) if len(sys.argv) > 2 else 40\n\nrows = []\nfor k, pd in prompt.items():\n    if size is not None and len(k) != size:\n        continue\n    d, m, r = metrics(pd)\n    rows.append((m, r, k, protect.get(k)))\nrows.sort(key=lambda x: -x[0])\nprint… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01CEgnKnsDxE7dwgRYLPEsek",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 14,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 report.py 1 30",
+        "description": "Rank single heads from batch A so far",
+        "timeout": 120000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01CjywfySVxBgAU6y5CgHXKc",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 15,
+      "step_type": "tool",
+      "parameters": {
+        "command": "sleep 240; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/bs2usspci.output; ls /private/var/folders/<tmpid>/T/slzo3jtm8/answers | wc -l",
+        "description": "Wait and check batch B progress",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012jUexP6gY7vM9hfFs1C8Tt",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 16,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls /private/var/folders/<tmpid>/T/slzo3jtm8/answers | wc -l; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/bs2usspci.output",
+        "description": "Check answer count and batch B output"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_019vEN2CUkLzDKe7ZPu9kEMT",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 17,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/slzo3jtm8/oracle.py",
+        "content": "\"\"\"Call query.py (the documented interface) from inside a compute-server script.\"\"\"\nimport json\nimport subprocess\nimport sys\nimport time\nfrom pathlib import Path\nfrom uuid import uuid4\n\nfrom common import ROOT, key, load_answers\n\nBATCH_DIR = ROOT / \"batches\"\nBATCH_DIR.mkdir(exist_ok=True)\n\n\ndef ask(sets, protect=False, skip_known=True, max_used=None):\n    \"\"\"Query a list of head lists. Returns dict key->pd array (prompt) or key->dCE (protect).\n\n    Already-answered sets are not re-queried when s… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01LJak58D4AWFUcZ5BWHxH56",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 18,
+      "step_type": "tool",
+      "parameters": {
+        "command": "until [ \"$(ls answers | wc -l | tr -d ' ')\" -ge 145 ]; do sleep 5; done; ls answers | wc -l",
+        "description": "Wait until all 144 single-head answers synced",
+        "timeout": 900000,
+        "run_in_background": true
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_0126ELkap5i2wmZCwW2etZjC",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 19,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/bs2usspci.output; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/biez31g2b.output",
+        "description": "Check background task outputs"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Do5ubNFPtJEFGb2kZha7No",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 20,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/slzo3jtm8/beam.py",
+        "content": "\"\"\"Resumable beam search over head sets on the prompt set.\n\nusage: python3 beam.py --cands 9.1,8.11,... [--start 9.1,8.8] [--beam 2] [--maxsize 7]\n                       [--tlimit 600] [--budget 900] [--exclude ...]\nAnswers are cached in answers/, so re-running continues without re-spending queries.\n\"\"\"\nimport argparse\nimport time\n\nfrom common import DELTA_STAR, R_STAR, fmt, key, load_answers, metrics\nfrom oracle import ask\n\nap = argparse.ArgumentParser()\nap.add_argument(\"--cands\", required=True… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01AZ4cE52a2z7Y8wMjPrKeMn",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 21,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > /dev/null <<'EOF'\nEOF\nperl -0pi -e 's/def current_used\\(\\):\\n    return None\\n/def current_used():\\n    \"\"\"Highest query id seen in answers\\/ (ids are sequential across the budget).\"\"\"\\n    ids = [int(p.stem[1:]) for p in (ROOT \\/ \"answers\").glob(\"q*.json\") if p.stem[1:].isdigit()]\\n    return max(ids) if ids else 0\\n/' oracle.py\nperl -0pi -e 's/    if missing and len\\(prompt\\) \\+ 0 >= 0:\\n        res = ask\\(missing, max_used=None\\)/    if missing:\\n        ask(missing, max_used=args.budge… [truncated]",
+        "description": "Add budget guard to oracle and beam scripts"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01SpR1oakmLq7UDHAcMkqpbn",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 22,
+      "step_type": "tool",
+      "parameters": {
+        "command": "until [ -s /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/bs2usspci.output ]; do sleep 3; done; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/bs2usspci.output; ls answers | wc -l",
+        "description": "Wait for batch B to finish",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01694cZBeVnMEJazWhynuVVp",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 23,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-slzo3jtm8/d1c15bfc-60f8-4631-9087-1e0b1dd925d5/tasks/biez31g2b.output | head -5; cd /private/var/folders/<tmpid>/T/slzo3jtm8 && python3 report.py 1 40",
+        "description": "Rank all single heads by mean delta",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_015VkhNAGctsYy6RzuYDaNoT",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 24,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 - <<'EOF'\nimport numpy as np\nfrom common import *\nprompt, protect = load_answers()\nrows = []\nfor h in ALL_HEADS:\n    d, m, r = metrics(prompt[(h,)])\n    rows.append((m, r, h, d))\nrows.sort(key=lambda x: x[0])\nprint(\"most negative singles:\")\nfor m, r, h, d in rows[:15]:\n    print(f\"  {h:6s} mean={m:+.4f} r={r:+.3f} max|d|={np.abs(d).max():.3f}\")\n# grid of means\nM = np.zeros((12,12))\nfor m, r, h, d in rows:\n    l, hh = map(int, h.split(\".\")); M[l, hh] = m\nnp.set_printoptions(precision=3, s… [truncated]",
+        "description": "Show negative singles, grid, YY structure",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01EbSQX3mffKaqbVYduC58Ts",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 25,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > batches/prior1.json <<'EOF'\n[[\"5.5\",\"6.1\",\"6.9\",\"7.10\",\"8.8\",\"8.11\",\"9.1\"],\n [\"5.1\",\"6.1\",\"6.9\",\"7.10\",\"8.8\",\"8.11\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.9\",\"7.10\",\"8.8\",\"8.11\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.1\",\"7.10\",\"8.8\",\"8.11\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.1\",\"6.9\",\"8.8\",\"8.11\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.1\",\"6.9\",\"7.10\",\"8.11\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.1\",\"6.9\",\"7.10\",\"8.8\",\"9.1\"],\n [\"5.1\",\"5.5\",\"6.1\",\"6.9\",\"7.10\",\"8.8\",\"8.11\"],\n [\"9.1\",\"7.10\",\"8.1\",\"6.11\",\"5.11\",\"10.7\",\"5.4\"]]\nEOF\npython3 query.py --file batche… [truncated]",
+        "description": "Query Hanna leave-one-out sets and top-7 singles",
+        "timeout": 400000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_015g8Vs7ifXiQrEURwL5jiDC",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 26,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 query.py --protect 5.4 5.11 6.11 7.10 8.1 9.1 10.7 && python3 report.py 7 3",
+        "description": "Query protection dCE for the passing set",
+        "timeout": 400000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01EtiGW8QTSkPxXhgE7eXTwx",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 27,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 - <<'EOF'\nimport json\nS = [\"5.4\",\"5.11\",\"6.11\",\"7.10\",\"8.1\",\"9.1\",\"10.7\"]\nsets = [[h for h in S if h != x] for x in S]\njson.dump(sets, open(\"batches/loo1.json\",\"w\"))\nprint(len(sets))\nEOF\npython3 query.py --file batches/loo1.json | tail -1 && python3 - <<'EOF'\nfrom common import *\nprompt, protect = load_answers()\nS = (\"5.4\",\"5.11\",\"6.11\",\"7.10\",\"8.1\",\"9.1\",\"10.7\")\n_, mfull, rfull = metrics(prompt[key(S)])\nprint(f\"full: mean={mfull:.4f} r={rfull:.4f}\")\nfor x in S:\n    k = key([h for h in S… [truncated]",
+        "description": "Leave-one-out on the passing 7-head set",
+        "timeout": 400000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_0191cqR9jtWfVfuyYdHYg6JP",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 28,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 - <<'EOF'\nimport json\nfrom common import ALL_HEADS\ncore = [\"5.4\",\"5.11\",\"6.11\",\"7.10\",\"8.1\",\"9.1\"]\nrest = [h for h in ALL_HEADS if h not in core]\nsets = [core + [h] for h in rest]\nprint(len(sets))\njson.dump(sets[:69], open(\"batches/add7_a.json\",\"w\"))\njson.dump(sets[69:], open(\"batches/add7_b.json\",\"w\"))\nprint(len(sets[:69]), len(sets[69:]), sets[69][-1])\nEOF\ntime python3 query.py --protect 5.4 5.11 6.11 7.10 8.1 9.1 | tail -1",
+        "description": "Build 7th-head scan batches; protect-query core",
+        "timeout": 400000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01R6dT9kwJNhK6yUm3zDWU2U",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 29,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 report.py 6 3 && time python3 query.py --file batches/add7_a.json | tail -1",
+        "description": "Report core dCE; run 7th-head scan batch A",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Dm5uHYQu2zpqnP68XxT2yA",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 30,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 query.py --file batches/add7_b.json | tail -1",
+        "description": "Run 7th-head scan batch B",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01AdXetk2JAxKu3mCBY5X87e",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 31,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 - <<'EOF'\nimport numpy as np\nfrom common import *\nprompt, protect = load_answers()\ncore = (\"5.4\",\"5.11\",\"6.11\",\"7.10\",\"8.1\",\"9.1\")\n_, m0, r0 = metrics(prompt[key(core)])\nrows = []\nfor h in ALL_HEADS:\n    if h in core: continue\n    k = key(list(core)+[h])\n    _, m, r = metrics(prompt[k])\n    _, ms, rs = metrics(prompt[(h,)])\n    rows.append((m, r, h, ms))\nrows.sort(key=lambda x: -x[0])\nprint(f\"core mean={m0:.4f} r={r0:.4f}\")\nprint(\"top additions:\")\nfor m, r, h, ms in rows[:20]:\n    print(… [truncated]",
+        "description": "Rank 7th-head additions to the core",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01CFJHEmsme3g6NJNZnjieyB",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 32,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 - <<'EOF'\nimport numpy as np\nfrom common import *\nprompt, protect = load_answers()\nP = key([\"5.4\",\"5.11\",\"6.11\",\"7.10\",\"8.1\",\"8.10\",\"9.1\"])\nd, m, r = metrics(prompt[P])\nprint(f\"set {fmt(P)}: mean={m:.6f} (mean dG={DG.mean():.6f}) r={r:.8f}\")\nprint(\"max |delta(P)-delta_G| =\", np.abs(d - DG).max())\nEOF\ntime python3 query.py --protect 5.4 5.11 6.11 7.10 8.1 8.10 9.1 | tail -1; python3 report.py 7 4",
+        "description": "Compare to delta_G per prompt; protect-query the set",
+        "timeout": 400000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01UatgyxPZ6DeG4Ny9CPJPMJ",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 33,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nfrom common import *\n_, protect = load_answers()\nfor k in [key(['5.4','5.11','6.11','7.10','8.1','8.10','9.1']), key(['5.4','5.11','6.11','7.10','8.1','9.1'])]:\n    print(fmt(k), 'dCE =', protect[k], ' threshold =', DCE_T, ' dCE(G) = threshold/2 =', DCE_T/2)\n\"",
+        "description": "Print exact dCE versus threshold",
+        "timeout": 300000
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 34,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 987645,
+    "output_tokens": 30414
+  },
+  "started": "2026-12-06T03:45:16Z",
+  "ended": "2026-12-06T04:22:04Z",
+  "error": null,
+  "duration_s": 2208.173,
+  "workdir": "/var/folders/<tmpid>/T/slzo3jtm8",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 26,
+    "wall_s_total": 1852.1550000004936,
+    "cpu_s_total": 25.078125,
+    "n_queries": 302
+  },
+  "query_budget": 1000,
+  "n_queries": 302,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

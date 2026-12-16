@@ -1,0 +1,69 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 20.936999999918044,
+    "cpu_s": 12.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, torch, os; print('cuda:', torch.cuda.is_available(), 'mps:', hasattr(torch.backends, 'mps') and torch.backends.mps.is_available(), 'cpu_count:', os.cpu_count()); print('cwd files:', os.listdir('.')); d=json.load(open('task.json')); print('task keys:', list(d.keys())); print('n_prompts:', len(d['prompts']), 'n_ref:', len(d['reference_prompts']), 's_max:', d['s_max']); print('mean delta_g:', sum(d['delta_g'])/len(d['delta_g']), '0.9*mean:', 0.9*sum(d['delta_g'])/len(d['delta_g']), 'delta_star:', d['delta_star']); print('r_star:', d['r_star'], 'dce_threshold:', d['dce_threshold']); print('sample ref:', d['reference_prompts'][0]); p=json.load(open('protect_chunks.json')); print('n_protect:', len(p), 'len[0]:', len(p[0]['token_ids']), 'lens:', set(len(x['token_ids']) for x in p))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 105.42200000002049,
+    "cpu_s": 241.0625,
+    "run": 2,
+    "argv": [
+      "inspect_and_verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 53.21900000004098,
+    "cpu_s": 272.140625,
+    "run": 3,
+    "argv": [
+      "step1_bench_and_eap.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 17.844000000040978,
+    "cpu_s": 74.4375,
+    "run": 4,
+    "argv": [
+      "step2_discover_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 524.4529999999795,
+    "cpu_s": 3036.03125,
+    "run": 5,
+    "argv": [
+      "step2_discover_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 76.29700000002049,
+    "cpu_s": 537.859375,
+    "run": 6,
+    "argv": [
+      "step3_full_verify.py"
+    ],
+    "disconnected": false
+  }
+]

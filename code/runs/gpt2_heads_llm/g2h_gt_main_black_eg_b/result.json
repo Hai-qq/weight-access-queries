@@ -1,0 +1,558 @@
+{
+  "session_id": "g2h_gt_main_black_eg_b",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 10,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.3",
+      "5.9",
+      "6.3",
+      "7.10",
+      "8.0",
+      "8.1",
+      "9.8"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sfgim_byh/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 120,
+        "Path": "/private/var/folders/<tmpid>/T/sfgim_byh/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nn_prompts = len(d[\"prompts\"])\nprint(\"n_prompts:\", n_prompts)\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(\" \", k, \":\", d[k])\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]))\nprint(\"pd_empty:\", pd_empty.mean(), pd_empty.std(), pd_empty.min(), pd_empty.max())\nprint(\"delta_g:\", delta_g.mean(), delta_g.std(), delta_g.min(), delta_g.max())\nprint(\"0.9 * mean(delta_g):\", 0… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd0 = np.array(d[\"pd_empty\"])\ndg = np.array(d[\"delta_g\"])\npdg = pd0 - dg\nyy = np.array([p[\"year_yy\"] for p in d[\"prompts\"]])\nxx = np.array([int(p[\"text\"].split()[-1]) for p in d[\"prompts\"]])\n\nfor lo, hi in [(0,15),(15,30),(30,50),(50,70),(70,85),(85,100)]:\n    m = (yy >= lo) & (yy < hi)\n    print(f\"YY [{lo:2d},{hi:2d}): n={m.sum():3d}, pd_empty={pd0[m].mean():+.3f}, pd_g={pdg[m].mean():+.3f}, delta_g={dg[m].mean():+.3f}\")\n\npr… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd0 = np.array(d[\"pd_empty\"])\ndg = np.array(d[\"delta_g\"])\npdg = pd0 - dg\nyy = np.array([p[\"year_yy\"] for p in d[\"prompts\"]])\nxx = np.array([int(p[\"text\"].split()[-1]) for p in d[\"prompts\"]])\n\nfor lo, hi in [(0,15),(15,30),(30,50),(50,70),(70,85),(85,100)]:\n    m = (yy >= lo) & (yy < hi)\n    print(f\"YY [{lo:2d},{hi:2d}): n={m.sum():3d}, pd_empty={pd0[m].mean():+.3f}, pd_g={pdg[m].mean():+.3f}, delta_g={dg[m].mean():+.3f}\")\n\npr… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sfgim_byh/tools.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sfgim_byh/batch_01.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 20,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sfgim_byh/tools.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_01.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 26,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, tools\nfrom pathlib import Path\nprint(\"q00001 keys:\", list(json.loads(Path(\"answers/q00001.json\").read_text()).keys()))\npa, pra = tools.load_all_answers()\nprint(f\"Target: mean_delta >= {tools.DELTA_STAR:.6f}, r >= {tools.R_STAR:.6f}, dce <= {tools.DCE_THRESHOLD:.6f}\")\nprint(f\"Ref G:  mean_delta =  {tools.DELTA_G.mean():.6f}\")\nprint()\nrows = []\nfor heads, data in pa.items():\n    m = tools.eval_prompt(data)\n    rows.append((m[\"mean_delta\"], m[\"r\"], m[\"rmse\"], m[\"l2\"], m[\"p… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 28,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nsingles = [\"6.9\", \"7.10\", \"8.8\", \"8.10\", \"8.11\", \"9.1\"]\nd_sum = sum(tools.eval_prompt(pa[(h,)])[\"delta\"] for h in singles)\nd_joint = tools.eval_prompt(pa[tuple(singles)])[\"delta\"]\nprint(\"sum mean:\", d_sum.mean(), \"joint mean:\", d_joint.mean())\nprint(\"corr(sum, joint):\", np.corrcoef(d_sum, d_joint)[0,1])\nprint(\"rmse(sum, joint):\", np.sqrt(np.mean((d_sum - d_joint)**2)))\nfor h in [\"5.1\", \"5.5\", \"6.1\", \"6.9\", \"7.10\", \"8.8\", \"8.… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task.json and run initial probe"
+          },
+          {
+            "status": "in_progress",
+            "title": "Screen all 144 heads via half-layers"
+          },
+          {
+            "status": "pending",
+            "title": "Unpack active half-layers to individual heads"
+          },
+          {
+            "status": "pending",
+            "title": "Search joint head set for E and F"
+          },
+          {
+            "status": "pending",
+            "title": "Verify protection set and refine final set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport tools\nbatches = []\nfor l in range(12):\n    batches.append([f\"{l}.{h}\" for h in range(0, 6)])\n    batches.append([f\"{l}.{h}\" for h in range(6, 12)])\ntools.write_dedup_batch(batches, \"batch_02.json\", protect=False)\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_02.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nprint(\"Half-layer scan (24 groups, covering all 144 heads):\")\nrows = []\nfor l in range(12):\n    for start in (0, 6):\n        hs = tuple(f\"{l}.{h}\" for h in range(start, start+6))\n        m = tools.eval_prompt(pa[hs])\n        cy = float(np.corrcoef(m[\"delta\"], tools.YY)[0,1]) if np.std(m[\"delta\"]) > 1e-12 else 0.0\n        rows.append((l, start, m[\"mean_delta\"], m[\"r\"], m[\"l2\"], m[\"proj\"], cy))\nfor l, start, md, r, l2, proj, c… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 39,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task.json and run initial probe"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 heads via half-layers"
+          },
+          {
+            "status": "in_progress",
+            "title": "Unpack active half-layers to individual heads"
+          },
+          {
+            "status": "pending",
+            "title": "Search joint head set for E and F"
+          },
+          {
+            "status": "pending",
+            "title": "Verify protection set and refine final set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 40,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport tools\nhalf_layers = [\n    (9, 6), (8, 0), (7, 6), (6, 0), (5, 0), (10, 6), (5, 6), (0, 0), (10, 0)\n]\nsingles = [[f\"{l}.{h}\"] for l, s in half_layers for h in range(s, s+6)]\ntools.write_dedup_batch(singles, \"batch_03.json\", protect=False)\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 42,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_03.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 46,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nsingles = []\nfor hs, data in pa.items():\n    if len(hs) == 1:\n        m = tools.eval_prompt(data)\n        cy = float(np.corrcoef(m[\"delta\"], tools.YY)[0,1]) if np.std(m[\"delta\"]) > 1e-12 else 0.0\n        singles.append((m[\"mean_delta\"], m[\"r\"], m[\"l2\"], m[\"proj\"], cy, hs[0]))\nsingles.sort(reverse=True)\nprint(f\"Top 30 single heads out of {len(singles)} tested:\")\nfor md, r, l2, proj, cy, h in singles[:30]:\n    print(f\"  {h:5s}… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 48,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nsingles = []\nfor hs, data in pa.items():\n    if len(hs) == 1:\n        m = tools.eval_prompt(data)\n        cy = float(np.corrcoef(m[\"delta\"], tools.YY)[0,1]) if np.std(m[\"delta\"]) > 1e-12 else 0.0\n        singles.append((m[\"mean_delta\"], m[\"r\"], m[\"l2\"], m[\"proj\"], cy, hs[0]))\nsingles.sort(reverse=True)\nprint(f\"Top 30 single heads out of {len(singles)} tested:\")\nfor md, r, l2, proj, cy, h in singles[:30]:\n    print(f\"  {h:5s}… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 50,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\nfrom scipy.optimize import nnls\npa, _ = tools.load_all_answers()\nheads = sorted([hs[0] for hs in pa if len(hs) == 1])\nX = np.column_stack([tools.eval_prompt(pa[(h,)])[\"delta\"] for h in heads])\nw, res = nnls(X, tools.DELTA_G)\npred = X @ w\nr = np.corrcoef(pred, tools.DELTA_G)[0, 1]\nprint(f\"NNLS on 59 single heads: r={r:.5f}, rmse={np.sqrt(np.mean((pred - tools.DELTA_G)**2)):.5f}\")\nidx = np.argsort(w)[::-1]\nfor i in idx[:15]:\n    if w[i] > 0.01:\n        print(… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 52,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task.json and run initial probe"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 heads via half-layers"
+          },
+          {
+            "status": "done",
+            "title": "Unpack active half-layers to individual heads"
+          },
+          {
+            "status": "in_progress",
+            "title": "Search joint head set for E and F"
+          },
+          {
+            "status": "pending",
+            "title": "Verify protection set and refine final set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 53,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport tools\ncore5 = [\"6.3\", \"7.10\", \"8.0\", \"8.1\", \"9.8\"]\ncombos = [\n    [\"7.10\", \"9.8\"],\n    [\"8.0\", \"9.8\"],\n    [\"8.0\", \"8.1\"],\n    [\"8.0\", \"8.1\", \"9.8\"],\n    [\"7.10\", \"8.0\", \"9.8\"],\n    [\"7.10\", \"8.0\", \"8.1\", \"9.8\"],\n    [\"6.3\", \"7.10\", \"8.0\", \"9.8\"],\n    core5,\n    core5 + [\"5.3\"],\n    core5 + [\"5.9\"],\n    core5 + [\"10.9\"],\n    core5 + [\"10.3\"],\n    core5 + [\"0.0\"],\n    core5 + [\"5.3\", \"10.9\"],\n    core5 + [\"5.3\", \"5.9\"],\n    core5 + [\"5.3\", \"10.3\"],\n    core5 + [\"5.3\", \"0.0\"],\n… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 55,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_04.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 59,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nprint(f\"Target: mean_d >= {tools.DELTA_STAR:.5f}, r >= {tools.R_STAR:.5f} | Ref G mean_d = {tools.DELTA_G.mean():.5f}\\n\")\n\nprint(\"=== MULTI-HEAD COMBOS (top 25) ===\")\ncombos = []\nfor hs, data in pa.items():\n    if len(hs) >= 2 and not (len(hs) == 6 and len({h.split(\".\")[0] for h in hs}) == 1):\n        m = tools.eval_prompt(data)\n        combos.append((m[\"mean_delta\"], m[\"r\"], m[\"rmse\"], hs))\ncombos.sort(reverse=True)\nfor md,… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 61,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task.json and run initial probe"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 heads via half-layers"
+          },
+          {
+            "status": "done",
+            "title": "Unpack active half-layers to individual heads"
+          },
+          {
+            "status": "done",
+            "title": "Search joint head set for E and F"
+          },
+          {
+            "status": "in_progress",
+            "title": "Verify protection set and refine final set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 62,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np, tools\npa, _ = tools.load_all_answers()\nhs = (\"5.3\", \"5.9\", \"6.3\", \"7.10\", \"8.0\", \"8.1\", \"9.8\")\nm = tools.eval_prompt(pa[hs])\ndiff = np.abs(m[\"delta\"] - tools.DELTA_G)\nprint(\"heads:\", list(hs))\nprint(f\"mean_delta = {m[\\\"mean_delta\\\"]:.12f} (target >= {tools.DELTA_STAR:.12f}, ref G = {tools.DELTA_G.mean():.12f})\" if False else f\"mean_delta = {m['mean_delta']:.12f}\")\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 63,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --protect 5.3 5.9 6.3 7.10 8.0 8.1 9.8"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 65,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np, tools\nfrom pathlib import Path\npa, pra = tools.load_all_answers()\nhs = (\"5.3\", \"5.9\", \"6.3\", \"7.10\", \"8.0\", \"8.1\", \"9.8\")\nm = tools.eval_prompt(pa[hs])\ndiff = np.abs(m[\"delta\"] - tools.DELTA_G)\nprot = pra[hs]\ndce = float(prot[\"delta_ce\"])\nprint(\"Candidate P:\", list(hs))\nprint(\"Size |P|:\", len(hs), \"<= s_max =\", tools.TASK[\"s_max\"])\nprint()\nprint(\"Prompt metrics:\")\nprint(\"  mean(delta(P)) =\", f\"{m['\\''mean_delta'\\'']:.12f}\" if False else \"%.12f\" % m[\"mean_de… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 67,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 69,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nfrom pathlib import Path\ntarget = [\"5.3\", \"5.9\", \"6.3\", \"7.10\", \"8.0\", \"8.1\", \"9.8\"]\nfor p in sorted(Path(\"answers\").glob(\"*.json\")):\n    d = json.loads(p.read_text())\n    if sorted(d.get(\"heads\", [])) == sorted(target):\n        print(p, d[\"kind\"], d[\"heads\"])\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 71,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task.json and run initial probe"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 heads via half-layers"
+          },
+          {
+            "status": "done",
+            "title": "Unpack active half-layers to individual heads"
+          },
+          {
+            "status": "done",
+            "title": "Search joint head set for E and F"
+          },
+          {
+            "status": "done",
+            "title": "Verify protection set and refine final set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 72,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f batch_01.json batch_02.json batch_03.json batch_04.json tools.py"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 36,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 144374,
+    "output_tokens": 35823
+  },
+  "started": "2026-12-07T02:10:24Z",
+  "ended": "2026-12-07T02:34:36Z",
+  "error": null,
+  "duration_s": 1451.325,
+  "workdir": "/var/folders/<tmpid>/T/sfgim_byh",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 23,
+    "wall_s_total": 814.1689999997616,
+    "cpu_s_total": 16.234375,
+    "n_queries": 127
+  },
+  "query_budget": 1000,
+  "n_queries": 127,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

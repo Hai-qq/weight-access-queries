@@ -1,0 +1,212 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(89)], open('patches_single.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.28125,
+    "run": 4,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4379999998491257,
+    "cpu_s": 1.078125,
+    "run": 5,
+    "argv": [
+      "analyze2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.203125,
+    "run": 6,
+    "argv": [
+      "inspect_units.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.46875,
+    "run": 7,
+    "argv": [
+      "analyze3.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.125,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, random\nrandom.seed(42)\nqs = [\n    [24, 31, 49, 51, 68, 77, 81],\n    [1, 8, 56, 83],\n    [1, 56, 83],\n    [1, 8, 56],\n] + [sorted(random.sample(range(89), 12)) for _ in range(16)]\njson.dump(qs, open('patches_probe1.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.15625,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.40625,
+    "run": 10,
+    "argv": [
+      "check_probe1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.09375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, random\nrng = random.Random(12345)\nqs = []\n# Generate 300 balanced subsets of size 12 from 0..88\npool = []\nfor _ in range(300):\n    if len(pool) < 12:\n        extra = list(range(89))\n        rng.shuffle(extra)\n        pool.extend(extra)\n    # pick 12 distinct\n    s = []\n    used = set()\n    i = 0\n    while len(s) < 12:\n        if i >= len(pool):\n            extra = [u for u in range(89) if u not in used]\n            rng.shuffle(extra)\n            pool.extend(extra)\n        u = pool[i]\n        if u not in used:\n            used.add(u)\n            s.append(u)\n            pool.pop(i)\n        else:\n            i += 1\n    qs.append(sorted(s))\njson.dump(qs, open('patches_probe2.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5619999999180436,
+    "cpu_s": 0.109375,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_probe2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.015000000130385,
+    "cpu_s": 1.5625,
+    "run": 13,
+    "argv": [
+      "recover.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 28.843000000109896,
+    "cpu_s": 36.484375,
+    "run": 14,
+    "argv": [
+      "fit_relu_and_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 20.79700000002049,
+    "cpu_s": 25.890625,
+    "run": 15,
+    "argv": [
+      "solve_milp.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.09375,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "1",
+      "8",
+      "16",
+      "32",
+      "40",
+      "48",
+      "53",
+      "56",
+      "60",
+      "71",
+      "72",
+      "74"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.25,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open('task.json'))\nq = json.load(open('answers/q00411.json'))\nout = np.array(q['outputs'])\ndes = np.array(t['desired_output'])\ncurr = np.array(t['current_output'])\nmask = np.array(t['target_mask'], dtype=bool)\nprint('zero_units:', q['zero_units'])\nprint('total match:', np.sum(out == des), '/', len(des), f'({np.mean(out == des)*100:.4f}%)')\nprint('target match:', np.sum(out[mask] == des[mask]), '/', mask.sum(), f'({np.mean(out[mask] == des[mask])*100:.4f}%)')\nprint('protected match:', np.sum(out[~mask] == curr[~mask]), '/', (~mask).sum(), f'({np.mean(out[~mask] == curr[~mask])*100:.4f}%)')\nif np.any(out != des):\n    bad = np.where(out != des)[0]\n    print('mismatches:', len(bad), 'first 10:', [(int(i), int(out[i]), int(des[i]), int(curr[i])) for i in bad[:10]])\n"
+    ],
+    "disconnected": false
+  }
+]

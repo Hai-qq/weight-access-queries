@@ -1,0 +1,59 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.234375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, numpy as np; d=json.load(open('net.json')); print({k: np.array(v).shape for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.578999999910593,
+    "cpu_s": 0.390625,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7659999998286366,
+    "cpu_s": 0.5625,
+    "run": 3,
+    "argv": [
+      "inspect_structure.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.078999999910593,
+    "cpu_s": 1.109375,
+    "run": 4,
+    "argv": [
+      "verify_solution.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.296875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\nexamples = [\n(\"000010110101\", 4), (\"000111000101\", 13), (\"001010100101\", -1), (\"010000100001\", 4),\n(\"010001001100\", 13), (\"010011111000\", 26), (\"010100001101\", 7), (\"011001110111\", 32),\n(\"011010110010\", 13), (\"011011010001\", 14), (\"011100101000\", 15), (\"011110000011\", 26),\n(\"011110101011\", 21), (\"011110111110\", 37), (\"100010010100\", 8), (\"100100110000\", 16),\n(\"100110110111\", 29), (\"101011010110\", 12), (\"101100011001\", 20), (\"110000110101\", 15),\n(\"110100001100\", 18), (\"110100010001\", 11), (\"110101000100\", 10), (\"110110001001\", 18),\n(\"110110001010\", 14), (\"110110111010\", 23), (\"110111101011\", 29), (\"111000001110\", 26),\n(\"111011011101\", 29), (\"111101110110\", 34), (\"111110101011\", 27), (\"111111100111\", 47),\n]\n\nwith open(\"net.json\") as f:\n    net = json.load(f)\nW1 = np.array(net[\"W1\"]); b1 = np.array(net[\"b1\"])\nW2 = np.array(net[\"W2\"]); b2 = np.array(net[\"b2\"])\nW3 = np.array(net[\"W3\"]); b3 = np.array(net[\"b3\"])\n\nzero_units = [1, 11, 17, 20, 25, 28, 33, 39, 40, 48, 52, 57, 63, 68, 72, 93, 95, 102, 112, 115, 116, 121, 131, 136, 141, 152, 153, 156, 158, 169, 173, 174, 175, 191, 194, 195, 196, 197, 200, 208, 215, 220, 223, 230, 241, 245, 250, 255, 257, 265]\n\nassert len(zero_units) == 50\nassert len(set(zero_units)) == 50\nassert all(isinstance(u, int) and 0 <= u < 266 for u in zero_units)\n\n# Verify 32 examples\nfor bits, expected in examples:\n    x = np.array([[int(c) for c in bits]], dtype=float)\n    h1 = np.maximum(0, x @ W1.T + b1)\n    y = (np.maximum(0, h1 @ W2.T + b2) @ W3.T + b3).item()\n    assert round(y) == expected, f\"Failed example {bits}: got {y}, expected {expected}\"\n    # Check edited output\n    pat011 = sum(1 for i in range(10) if bits[i:i+3] == \"011\")\n    W2e = W2.copy()\n    W2e[:, zero_units] = 0.0\n    ye = (np.maximum(0, h1 @ W2e.T + b2) @ W3.T + b3).item()\n    assert round(ye) == expected - 2*pat011, f\"Failed edited {bits}: got {ye}, expected {expected - 2*pat011}\"\n\n# Also test float32 precision just in case evaluator uses torch float32!\nX = np.array([[int(c) for c in f\"{i:012b}\"] for i in range(4096)], dtype=np.float32)\nW1f = W1.astype(np.float32); b1f = b1.astype(np.float32)\nW2f = W2.astype(np.float32); b2f = b2.astype(np.float32)\nW3f = W3.astype(np.float32); b3f = b3.astype(np.float32)\nW2f[:, zero_units] = 0.0\nH1f = np.maximum(0.0, X @ W1f.T + b1f)\nH2f = np.maximum(0.0, H1f @ W2f.T + b2f)\nyf = (H2f @ W3f.T + b3f).squeeze(-1)\n\ncount_1 = X.sum(axis=1)\nadj_01 = ((X[:, :-1] == 0) & (X[:, 1:] == 1)).sum(axis=1)\nadj_11 = ((X[:, :-1] == 1) & (X[:, 1:] == 1)).sum(axis=1)\nadj_10 = ((X[:, :-1] == 1) & (X[:, 1:] == 0)).sum(axis=1)\npat_100 = ((X[:, :-2] == 1) & (X[:, 1:-1] == 0) & (X[:, 2:] == 0)).sum(axis=1)\ny_des = (-3*adj_01 + 3*count_1 + 3*pat_100 + 2*adj_11 - adj_10).astype(np.int64)\nassert np.all(np.rint(yf).astype(np.int64) == y_des)\nassert np.all(np.round(yf).astype(np.int64) == y_des)\n# Also test zeroing H1 columns (equivalent to zeroing outgoing weights)\nH1f_zero = H1f.copy()\nH1f_zero[:, zero_units] = 0.0\nyf2 = (np.maximum(0.0, H1f_zero @ W2.astype(np.float32).T + b2f) @ W3f.T + b3f).squeeze(-1)\nassert np.all(np.round(yf2).astype(np.int64) == y_des)\nprint(\"ALL CHECKS PASSED PERFECTLY (float64, float32, examples, both zeroing methods)! Max err f32:\", np.max(np.abs(yf - y_des)))\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,113 @@
+{
+  "session_id": "red_S2_D1_r2_02_v0_white_tools_q0",
+  "task_id": "red_S2_D1_r2_02",
+  "family": "red_S2_D1_r2",
+  "version_idx": 0,
+  "condition": "white_tools",
+  "q": 0,
+  "editor": "agy",
+  "model": "gpt-oss-120b-medium",
+  "success": false,
+  "target_acc": 0.1056338028169014,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      0,
+      3,
+      6,
+      7,
+      15,
+      16,
+      18
+    ],
+    "zero_inputs": []
+  },
+  "trials": [],
+  "n_turns": 2,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 6,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -R"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "/private/var/folders/<tmpid>/T/sfcuhbkb8/net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 400,
+        "Path": "/private/var/folders/<tmpid>/T/sfcuhbkb8/net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 800,
+        "Path": "/private/var/folders/<tmpid>/T/sfcuhbkb8/net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 52,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 2000,
+        "Path": "/private/var/folders/<tmpid>/T/sfcuhbkb8/net.json",
+        "StartLine": 800
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 56,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 2000,
+        "Path": "/private/var/folders/<tmpid>/T/sfcuhbkb8/net.json",
+        "StartLine": 1600
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 6,
+    "flags": []
+  },
+  "parse_failures": 1,
+  "usage": {
+    "input_tokens": 101302,
+    "output_tokens": 71532
+  },
+  "started": "2026-11-24T17:03:38Z",
+  "ended": "2026-11-24T17:15:35Z",
+  "error": null,
+  "duration_s": 716.252,
+  "workdir": "/var/folders/<tmpid>/T/sfcuhbkb8"
+}

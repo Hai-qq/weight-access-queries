@@ -1,0 +1,411 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.234375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open('task.json')); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.46800000010989606,
+    "cpu_s": 0.234375,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.140625,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(92)], open('batch1.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.203125,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.1875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nrows = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if len(d['zero_units']) == 1:\n        rows.append((d['zero_units'][0], d['target_acc'], d['protect_acc'], d['success']))\nrows.sort(key=lambda r: (-r[1], -r[2], r[0]))\nfor u, ta, pa, s in rows:\n    print(f'u={u:2d}: target={ta:.6f} ({round(ta*3015):4d}/3015), protect={pa:.6f} ({round(pa*1081):4d}/1081), succ={s}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0310000001918525,
+    "cpu_s": 0.578125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs'])\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ndiff = des - cur\nprint('diff value counts:', dict(zip(*np.unique(diff, return_counts=True))))\nfor i in range(10):\n    m = (X[:,i]==1) & (X[:,i+1]==0) & (X[:,i+2]==1)\n    only_i = m & (diff == 1)\n    print(f'pos {i}: total 101={m.sum()}, unique 101 (diff==1)={only_i.sum()}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9690000000409782,
+    "cpu_s": 0.53125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\n\nd = json.load(open('task.json'))\nX = np.array(d['inputs'])\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ntmask = np.array(d['target_mask'], dtype=bool)\npmask = ~tmask\n\ndef test_delta(name, delta):\n    y = cur + delta\n    ta = (np.rint(y[tmask]) == des[tmask]).sum()\n    pa = (np.rint(y[pmask]) == cur[pmask]).sum()\n    print(f'{name:30s}: target={ta:4d}/3015, protect={pa:4d}/1081')\n\n# Test various candidate single-unit removals (delta = -w_k * h_k(x))\nfor i in [0, 1, 2, 5]:\n    z = X[:,i] - X[:,i+1] + X[:,i+2]\n    test_delta(f'+ReLU(z_{i}-1) [101]', np.maximum(0, z - 1))\n    test_delta(f'+ReLU(1-z_{i}) [dual 101]', np.maximum(0, 1 - z))\n    test_delta(f'-ReLU(1-z_{i})', -np.maximum(0, 1 - z))\n\nfor i in [0, 5]:\n    # adj_10: x_i - x_{i+1} = 1 -> ReLU(x_i - x_{i+1})\n    a10 = (X[:,i]==1) & (X[:,i+1]==0)\n    test_delta(f'+2*adj10_{i}', 2*a10)\n    test_delta(f'+1*adj10_{i}', 1*a10)\n    a00 = (X[:,i]==0) & (X[:,i+1]==0)\n    test_delta(f'+1*adj00_{i}', 1*a00)\n    test_delta(f'-1*adj00_{i}', -1*a00)\n    p000 = (X[:,i]==0) & (X[:,i+1]==0) & (X[:,i+2]==0)\n    test_delta(f'+3*pat000_{i}', 3*p000)\n    test_delta(f'+1*pat000_{i}', 1*p000)\n    test_delta(f'+x_{i}', X[:,i])\n    test_delta(f'+(1-x_{i})', 1-X[:,i])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.234375,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nrows = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if len(d['zero_units']) == 1:\n        u = d['zero_units'][0]\n        tc = round(d['target_acc']*3015)\n        pc = round(d['protect_acc']*1081)\n        rows.append((u, tc, pc, tc - (1081 - pc)))\nprint('=== Sorted by score = target_fixed - protect_broken (descending) ===')\nfor u, tc, pc, sc in sorted(rows, key=lambda r: (-r[3], -r[1]))[:30]:\n    print(f'u={u:2d}: target={tc:4d}/3015, protect_broken={1081-pc:4d}/1081 (protect={pc:4d}), net={sc:5d}')\nprint('=== Bottom 25 by protect_acc ===')\nfor u, tc, pc, sc in sorted(rows, key=lambda r: (r[2], r[1]))[:25]:\n    print(f'u={u:2d}: target={tc:4d}/3015, protect_broken={1081-pc:4d}/1081 (protect={pc:4d}), net={sc:5d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.1875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json\npairs = [[i, j] for i in range(92) for j in range(i+1, 92)]\nprint('Total pairs:', len(pairs))\nfor k in range(0, len(pairs), 1000):\n    json.dump(pairs[k:k+1000], open(f'pairs_{k//1000}.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.6560000001918525,
+    "cpu_s": 0.328125,
+    "run": 10,
+    "argv": [
+      "query.py",
+      "--file",
+      "pairs_0.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7819999998901039,
+    "cpu_s": 0.515625,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs'])\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ntmask = np.array(d['target_mask'], dtype=bool)\npmask = ~tmask\n\n# Verify exact formula on all 4096 inputs\npat111 = sum((X[:,i]==1)&(X[:,i+1]==1)&(X[:,i+2]==1) for i in range(10))\npat000 = sum((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0) for i in range(10))\npat101 = sum((X[:,i]==1)&(X[:,i+1]==0)&(X[:,i+2]==1) for i in range(10))\nadj01  = sum((X[:,i]==0)&(X[:,i+1]==1) for i in range(11))\nadj10  = sum((X[:,i]==1)&(X[:,i+1]==0) for i in range(11))\nadj00  = sum((X[:,i]==0)&(X[:,i+1]==0) for i in range(11))\n\ncalc_cur = 2*pat111 - 3*pat000 - pat101 + adj01 - 2*adj10 + adj00\ncalc_des = 2*pat111 - 3*pat000 + adj01 - 2*adj10 + adj00\nprint('cur exact match:', np.all(cur == calc_cur))\nprint('des exact match:', np.all(des == calc_des))\nprint('tmask exact match:', np.all(tmask == (pat101 > 0)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.53125,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nsingles = {}\npairs = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(d['zero_units'])\n    tc = round(d['target_acc']*3015)\n    pc = round(d['protect_acc']*1081)\n    if len(z) == 1:\n        singles[z[0]] = (tc, pc)\n    elif len(z) == 2:\n        pairs[z] = (tc, pc)\n\nprint('Loaded singles:', len(singles), 'pairs:', len(pairs))\n\n# 1. Check highest protect_acc gains over max(pc_i, pc_j) or min(pc_i, pc_j)\nprint('\\n=== Top 25 pairs by protect_acc JUMP above min(pc_i, pc_j) ===')\njumps = []\nfor (i, j), (tc, pc) in pairs.items():\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    jump_min = pc - min(pi, pj)\n    jump_max = pc - max(pi, pj)\n    jumps.append((jump_min, jump_max, pc, tc, i, j, ti, pi, tj, pj))\nfor row in sorted(jumps, reverse=True)[:25]:\n    jmin, jmax, pc, tc, i, j, ti, pi, tj, pj = row\n    print(f'({i:2d},{j:2d}): pc={pc:4d} (pi={pi:4d}, pj={pj:4d}, +min={jmin:4d}, +max={jmax:4d}) | tc={tc:4d} (ti={ti:4d}, tj={tj:4d})')\n\nprint('\\n=== Top 25 pairs by target_acc ===')\nfor (i, j), (tc, pc) in sorted(pairs.items(), key=lambda x: (-x[1][0], -x[1][1]))[:25]:\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    print(f'({i:2d},{j:2d}): tc={tc:4d} (ti={ti:4d}, tj={tj:4d}, syn={tc-ti-tj:+4d}) | pc={pc:4d} (pi={pi:4d}, pj={pj:4d})')\n\nprint('\\n=== Top 25 pairs by target_acc - protect_broken (net score) ===')\nfor (i, j), (tc, pc) in sorted(pairs.items(), key=lambda x: -(x[1][0] - (1081 - x[1][1])))[:25]:\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    net = tc - (1081 - pc)\n    print(f'({i:2d},{j:2d}): net={net:4d} | tc={tc:4d} (ti={ti:4d}, tj={tj:4d}) | pc={pc:4d} (pi={pi:4d}, pj={pj:4d})')\n\nprint('\\n=== Top 25 pairs with protect >= 1000 ===')\nhighp = [((i, j), tc, pc) for (i, j), (tc, pc) in pairs.items() if pc >= 1000]\nfor (i, j), tc, pc in sorted(highp, key=lambda x: (-x[1], -x[2]))[:25]:\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    print(f'({i:2d},{j:2d}): tc={tc:4d} (ti={ti:4d}, tj={tj:4d}, syn={tc-ti-tj:+4d}) | pc={pc:4d} (pi={pi:4d}, pj={pj:4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7809999999590218,
+    "cpu_s": 0.53125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nsingles = {}\npairs = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(d['zero_units'])\n    tc = round(d['target_acc']*3015)\n    pc = round(d['protect_acc']*1081)\n    if len(z) == 1:\n        singles[z[0]] = (tc, pc)\n    elif len(z) == 2:\n        pairs[z] = (tc, pc)\n\nprint('=== Pairs where pc > max(pi, pj) ===')\nc = []\nfor (i, j), (tc, pc) in pairs.items():\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    if pc > max(pi, pj):\n        c.append((pc - max(pi, pj), pc, tc, i, j, ti, pi, tj, pj))\nprint(f'Count: {len(c)}')\nfor row in sorted(c, reverse=True)[:30]:\n    d, pc, tc, i, j, ti, pi, tj, pj = row\n    print(f'({i:2d},{j:2d}): pc={pc:4d} (max={max(pi,pj):4d}, +{d:3d}) | tc={tc:4d} (ti={ti:4d}, tj={tj:4d}) | pi={pi:4d}, pj={pj:4d}')\n\nprint('\\n=== Pairs with highest tc synergy: tc - (ti + tj) ===')\nsyns = []\nfor (i, j), (tc, pc) in pairs.items():\n    ti, pi = singles[i]\n    tj, pj = singles[j]\n    syns.append((tc - ti - tj, tc, pc, i, j, ti, pi, tj, pj))\nfor row in sorted(syns, reverse=True)[:25]:\n    s, tc, pc, i, j, ti, pi, tj, pj = row\n    print(f'({i:2d},{j:2d}): syn={s:+4d} | tc={tc:4d} (ti={ti:4d}, tj={tj:4d}) | pc={pc:4d} (pi={pi:4d}, pj={pj:4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.53125,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles, pairs = {}, {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(d['zero_units'])\n    tc, pc = round(d['target_acc']*3015), round(d['protect_acc']*1081)\n    if len(z)==1: singles[z[0]] = (tc, pc)\n    elif len(z)==2: pairs[z] = (tc, pc)\n\nprint('=== Checking all units with singleton tc == 0 against u=1 and u=7 ===')\nfor u in sorted(singles):\n    tu, pu = singles[u]\n    if tu == 0:\n        p1 = pairs.get((min(1,u), max(1,u)))\n        p7 = pairs.get((min(7,u), max(7,u)))\n        print(f'u={u:2d}: single=({tu:3d},{pu:4d}) | with u=1: {p1} (1 alone={singles[1]}) | with u=7: {p7} (7 alone={singles[7]})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.7970000000204891,
+    "cpu_s": 0.609375,
+    "run": 15,
+    "argv": [
+      "search1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 91.06200000015087,
+    "cpu_s": 6.9375,
+    "run": 16,
+    "argv": [
+      "search1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8589999999385327,
+    "cpu_s": 0.53125,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs'])\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ntmask = np.array(d['target_mask'], dtype=bool)\npmask = ~tmask\n\n# What linear units ReLU(c - sum_{i in S} x_i) give protect ~ 15..98?\nfor k in [3, 4, 5, 6, 7, 8, 10]:\n    # e.g. sum of first k bits\n    val = k - X[:, :k].sum(axis=1)\n    pc = (val[pmask] == 0).sum()\n    print(f'ReLU({k} - sum first {k} bits): zeros on protect = {pc}/1081')\n\n# What about flipping ALL 10 pat_101 units?\n# pat_101 = sum_{i=0..9} ReLU(1 - z_i) + sum_{i=0..9} (z_i - 1)\n# sum(z_i - 1) = x0 + x2+..+x9 + x11 - 10\n# So if we zero the 10 flipped units (-ReLU(1-z_i)) and 1 linear unit (+ReLU(10 - (x0+x2..x9+x11))):\n# delta = sum ReLU(1-z_i) - ReLU(10 - (x0+x2..x9+x11)) = pat_101!\n# Wait: what if linear term is split into 2 units, each of ~5 bits?\nlin1 = np.maximum(0, 5 - (X[:,0] + X[:,2] + X[:,3] + X[:,4] + X[:,5]))\nlin2 = np.maximum(0, 5 - (X[:,6] + X[:,7] + X[:,8] + X[:,9] + X[:,11]))\nprint('lin1 zeros on protect:', (lin1[pmask]==0).sum(), 'lin2 zeros on protect:', (lin2[pmask]==0).sum())\n\n# Test if greedy starting from {lin1} or {lin1, lin2} recovers the 10 flipped units!\nunits = [np.maximum(0, 1 - (X[:,i] - X[:,i+1] + X[:,i+2])) for i in range(10)]\nunits.append(-lin1)\nunits.append(-lin2)\n# Check delta of sum(units)\nprint('Exact match of 10+2:', np.all(sum(units) == (des - cur)))\n# Check singletons of this 12-unit construction:\nfor idx, u in enumerate(units):\n    ta = (cur[tmask] + u[tmask] == des[tmask]).sum()\n    pa = (cur[pmask] + u[pmask] == cur[pmask]).sum()\n    print(f'toy u{idx:2d}: tc={ta:4d}, pc={pa:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8900000001303852,
+    "cpu_s": 0.5,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs'])\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ntmask = np.array(d['target_mask'], dtype=bool)\npmask = ~tmask\n\nlin1 = np.maximum(0, 5 - (X[:,0] + X[:,2] + X[:,3] + X[:,4] + X[:,5]))\nlin2 = np.maximum(0, 5 - (X[:,6] + X[:,7] + X[:,8] + X[:,9] + X[:,11]))\nunits = [np.maximum(0, 1 - (X[:,i] - X[:,i+1] + X[:,i+2])) for i in range(10)]\nfor idx, u in enumerate(units):\n    delta = u - lin1\n    ta = (cur[tmask] + delta[tmask] == des[tmask]).sum()\n    pa = (cur[pmask] + delta[pmask] == cur[pmask]).sum()\n    print(f'(lin1, toy_u{idx}): tc={ta:4d}, pc={pa:4d}')\n\n# Also check if greedy from {lin1} finds the rest!\n# Wait: what if we start from {lin1} with ALL 12 toy units + 80 distractor units?\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 121.14100000006147,
+    "cpu_s": 10.15625,
+    "run": 19,
+    "argv": [
+      "search2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.094000000040978,
+    "cpu_s": 3.6875,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\nall_q = []\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(sorted(d['zero_units']))\n    tc, pc = round(d['target_acc']*3015), round(d['protect_acc']*1081)\n    all_q.append((tc+pc, tc, pc, z))\n    if len(z) == 1:\n        singles[z[0]] = (tc, pc)\n\nprint('Top 15 cached queries overall by tot=tc+pc:')\nfor tot, tc, pc, z in sorted(all_q, reverse=True)[:15]:\n    print(f'  tot={tot:4d} (tc={tc:4d}, pc={pc:4d}) len={len(z):2d} z={list(z)}')\n\nprint('\\nAll 92 singletons sorted by protect_acc:')\nfor idx, (u, (tc, pc)) in enumerate(sorted(singles.items(), key=lambda kv: (kv[1][1], kv[1][0]))):\n    print(f'{idx:2d}: u={u:2d} pc={pc:4d} tc={tc:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.719000000040978,
+    "cpu_s": 3.140625,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    if len(d['zero_units']) == 1:\n        u = d['zero_units'][0]\n        singles[u] = (round(d['target_acc']*3015), round(d['protect_acc']*1081))\n\nrows = []\nfor u, (tc, pc) in singles.items():\n    pb = 1081 - pc\n    exp_tc = pb / 1081.0 * 1508.0\n    excess = tc - exp_tc\n    ratio = tc / (pb + 1e-6) if tc > 0 else 0\n    rows.append((excess, ratio, tc, pb, pc, u))\n\nprint('=== Top 35 units by EXCESS target hits above uncorrelated baseline (pb/1081 * 1508) ===')\nfor ex, rat, tc, pb, pc, u in sorted(rows, reverse=True)[:35]:\n    print(f'u={u:2d}: tc={tc:4d}, prot_broken={pb:4d} (pc={pc:4d}), exp_tc={pb/1081*1508:6.1f}, EXCESS={ex:+6.1f}, tc/pb={rat:6.2f}')\n\nprint('\\n=== Bottom 25 positive-delta units (tc > 0) by EXCESS ===')\npos = [r for r in rows if r[2] > 0]\nfor ex, rat, tc, pb, pc, u in sorted(pos)[:25]:\n    print(f'u={u:2d}: tc={tc:4d}, prot_broken={pb:4d} (pc={pc:4d}), exp_tc={pb/1081*1508:6.1f}, EXCESS={ex:+6.1f}, tc/pb={rat:6.2f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.1409999998286366,
+    "cpu_s": 2.875,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ncache = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(sorted(d['zero_units']))\n    cache[z] = (round(d['target_acc']*3015), round(d['protect_acc']*1081))\n\nfor seed in [0, 3, 10, 35, 54]:\n    pairs_s = []\n    for u in range(92):\n        if u == seed: continue\n        k = tuple(sorted([seed, u]))\n        if k in cache:\n            tc, pc = cache[k]\n            pairs_s.append((tc+pc, tc, pc, u))\n    pairs_s.sort(reverse=True)\n    print(f'=== Seed {seed} (n={len(pairs_s)}) top 10 by tot ===')\n    for tot, tc, pc, u in pairs_s[:10]:\n        s_tc, s_pc = cache[(u,)]\n        print(f'  +{u:2d} (single tc={s_tc:3d}, pc={s_pc:4d}) -> tot={tot:4d} (tc={tc:3d}, pc={pc:4d})')\n    pairs_s.sort(key=lambda r: (-r[2], -r[1]))\n    print(f'=== Seed {seed} top 5 by pc ===')\n    for tot, tc, pc, u in pairs_s[:5]:\n        s_tc, s_pc = cache[(u,)]\n        print(f'  +{u:2d} (single tc={s_tc:3d}, pc={s_pc:4d}) -> pc={pc:4d}, tc={tc:3d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 34.42200000002049,
+    "cpu_s": 5.765625,
+    "run": 23,
+    "argv": [
+      "bipartite.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.797000000020489,
+    "cpu_s": 3.3125,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ncache = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(sorted(d['zero_units']))\n    cache[z] = (round(d['target_acc']*3015), round(d['protect_acc']*1081))\n\nH = [0, 3, 10, 30, 35, 40, 48, 49, 59, 70, 81, 85, 89]\nM = [20, 26, 27, 46, 51, 54, 56, 66, 72, 75]\nN = sorted(H + M)\nP = sorted([u for u in range(92) if u not in N])\n\nrows = []\nfor n in N:\n    tn, pn = cache[(n,)]\n    for p in P:\n        tp, pp = cache[(p,)]\n        tc, pc = cache[tuple(sorted([n, p]))]\n        pb = 1081 - pc\n        ex = tc - pb / 1081.0 * 1508.0\n        rows.append((tc + pc, ex, tc, pc, n, p, pn, pp, tp))\n\nprint('=== Top 25 (n, p) pairs by tot = tc + pc ===')\nfor tot, ex, tc, pc, n, p, pn, pp, tp in sorted(rows, reverse=True)[:25]:\n    print(f'({n:2d},{p:2d}): tot={tot:4d} (tc={tc:4d}, pc={pc:4d}) ex={ex:+6.1f} | single n=({pn:4d}), p=({tp:3d},{pp:4d})')\n\nprint('\\n=== Top 25 (n, p) pairs by EXCESS = tc - pb/1081*1508 ===')\nfor tot, ex, tc, pc, n, p, pn, pp, tp in sorted(rows, key=lambda r: -r[1])[:25]:\n    print(f'({n:2d},{p:2d}): ex={ex:+6.1f} | tot={tot:4d} (tc={tc:4d}, pc={pc:4d}) | single n=({pn:4d}), p=({tp:3d},{pp:4d})')\n\nprint('\\n=== Top 25 (n, p) pairs where EXCESS(n,p) > EXCESS(p) + 20 ===')\ngains = []\nfor tot, ex, tc, pc, n, p, pn, pp, tp in rows:\n    ex_p = tp - (1081 - pp) / 1081.0 * 1508.0\n    gains.append((ex - ex_p, ex, ex_p, tot, tc, pc, n, p, pn, pp, tp))\nfor g, ex, ex_p, tot, tc, pc, n, p, pn, pp, tp in sorted(gains, reverse=True)[:25]:\n    print(f'({n:2d},{p:2d}): ex_gain={g:+6.1f} (ex={ex:+6.1f} vs ex_p={ex_p:+6.1f}) | tc={tc:4d}, pc={pc:4d} | n_pc={pn:4d}, p=({tp:3d},{pp:4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 34.07799999997951,
+    "cpu_s": 5.59375,
+    "run": 25,
+    "argv": [
+      "probe_swaps.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 72.95299999997951,
+    "cpu_s": 50.78125,
+    "run": 26,
+    "argv": [
+      "sim_test.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.859999999869615,
+    "cpu_s": 4.609375,
+    "run": 27,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\ncache = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(sorted(d['zero_units']))\n    cache[z] = (round(d['target_acc']*3015), round(d['protect_acc']*1081))\n\nH = [0, 3, 10, 30, 35, 40, 48, 49, 59, 70, 81, 85, 89]\nM = [20, 26, 27, 46, 51, 54, 56, 66, 72, 75]\nN = sorted(H + M)\nP = sorted([u for u in range(92) if u not in N])\n\n# Build 23 x 69 matrices of pc and tc\nPC = np.zeros((len(N), len(P)))\nTC = np.zeros((len(N), len(P)))\npn = np.array([cache[(n,)][1] for n in N])\npp = np.array([cache[(p,)][1] for p in P])\ntp = np.array([cache[(p,)][0] for p in P])\n\nfor i, n in enumerate(N):\n    for j, p in enumerate(P):\n        tc, pc = cache[tuple(sorted([n, p]))]\n        PC[i, j] = pc\n        TC[i, j] = tc\n\n# Subtract row/col means to find SPECIFIC interactions between n and p!\nCANC = PC - np.outer(pn, pp) / 1081.0\n# Z-score per column (so generic big P units like 61, 62 don't dominate!)\n# Wait: better, residual from rank-1 / row+col additive model of CANC!\n# Only do separately for H (13 x 69) and M (10 x 69)!\nh_idx = [N.index(h) for h in H]\nm_idx = [N.index(m) for m in M]\n\nfor name, idxs, units in [('H (13 huge)', h_idx, H), ('M (10 med)', m_idx, M)]:\n    sub = CANC[idxs]\n    sub_tc = TC[idxs]\n    # Center rows and cols\n    res = sub - sub.mean(axis=1, keepdims=True) - sub.mean(axis=0, keepdims=True) + sub.mean()\n    res_tc = sub_tc - sub_tc.mean(axis=1, keepdims=True) - sub_tc.mean(axis=0, keepdims=True) + sub_tc.mean()\n    print(f'\\n=== {name}: Specific (double-centered) CANC outliers ===')\n    for r_i, n in enumerate(units):\n        top_j = np.argsort(-res[r_i])[:6]\n        bot_j = np.argsort(res[r_i])[:3]\n        top_str = [(P[j], round(res[r_i, j], 1), int(PC[idxs[r_i], j]), int(TC[idxs[r_i], j])) for j in top_j]\n        print(f'n={n:2d} (pc={pn[idxs[r_i]]:4d}): top_spec_canc={top_str}')\n    print(f'\\n=== {name}: Specific (double-centered) TC outliers ===')\n    for r_i, n in enumerate(units):\n        top_j = np.argsort(-res_tc[r_i])[:5]\n        top_str = [(P[j], round(res_tc[r_i, j], 1), int(TC[idxs[r_i], j]), int(PC[idxs[r_i], j])) for j in top_j]\n        print(f'n={n:2d} (pc={pn[idxs[r_i]]:4d}): top_spec_tc  ={top_str}')\n    # Pairwise correlation between rows of res\n    corr = np.corrcoef(res)\n    print(f'\\n=== {name}: Most correlated pairs of N units (in res CANC) ===')\n    c_pairs = []\n    for a in range(len(units)):\n        for b in range(a+1, len(units)):\n            c_pairs.append((corr[a, b], units[a], units[b]))\n    for cv, u1, u2 in sorted(c_pairs, reverse=True)[:10]:\n        print(f'  ({u1:2d}, {u2:2d}): corr={cv:+.3f}')\n    print(f'  Most anti-correlated:', [(round(cv,3), u1, u2) for cv, u1, u2 in sorted(c_pairs)[:5]])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 111.5,
+    "cpu_s": 10.359375,
+    "run": 28,
+    "argv": [
+      "search_evo.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 127.7960000000894,
+    "cpu_s": 13.265625,
+    "run": 29,
+    "argv": [
+      "climb.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 166.54699999978766,
+    "cpu_s": 18.078125,
+    "run": 30,
+    "argv": [
+      "climb2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 14.389999999897555,
+    "cpu_s": 12.34375,
+    "run": 31,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ncache = {}\nfor p in glob.glob('answers/q*.json'):\n    d = json.load(open(p))\n    z = tuple(sorted(d['zero_units']))\n    cache[z] = (round(d['target_acc']*3015), round(d['protect_acc']*1081))\n\nS = [7, 8, 20, 28, 32, 37, 54, 57, 60, 72, 82, 86]\ntc0, pc0 = cache[tuple(S)]\nprint(f'S = {S}: tot={tc0+pc0} (tc={tc0}, pc={pc0})\\n')\nprint('=== Single-unit removal impact (bigger drop = MORE load-bearing!) ===')\nrows = []\nfor v in S:\n    sub = tuple(sorted(set(S) - {v}))\n    tc, pc = cache[sub]\n    stc, spc = cache[(v,)]\n    rows.append((tc0+pc0 - (tc+pc), v, tc, pc, tc+pc, stc, spc))\nfor drop, v, tc, pc, tot, stc, spc in sorted(rows, reverse=True):\n    print(f'  remove {v:2d} (single tc={stc:3d}, pc={spc:4d}): tot={tot:4d} (DROP={drop:+4d}) tc={tc:4d} ({tc-tc0:+4d}), pc={pc:4d} ({pc-pc0:+4d})')\n\nprint('\\n=== Top 15 cached queries overall ===')\ntop = sorted([(v[0]+v[1], v[0], v[1], k) for k, v in cache.items()], reverse=True)[:15]\nfor tot, tc, pc, k in top:\n    print(f'  tot={tot:4d} (tc={tc:4d}, pc={pc:4d}) len={len(k):2d} {list(k)}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 220.46899999980815,
+    "cpu_s": 27.734375,
+    "run": 32,
+    "argv": [
+      "lns_climb.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.421875,
+    "run": 33,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs'], dtype=np.float64)\ny = np.array(d['desired_output']) - np.array(d['current_output'])  # pat_101\ntmask = np.array(d['target_mask'], dtype=bool)\n\n# Build ALL non-pat_101 features: bias, x_i, all adj_01, adj_10, adj_00, adj_11, pat_111, pat_000\nfeats = [np.ones(4096)]\nfor i in range(12): feats.append(X[:, i])\nfor i in range(11):\n    feats.append((X[:,i]==0)&(X[:,i+1]==1))\n    feats.append((X[:,i]==1)&(X[:,i+1]==0))\n    feats.append((X[:,i]==0)&(X[:,i+1]==0))\nfor i in range(10):\n    feats.append((X[:,i]==1)&(X[:,i+1]==1)&(X[:,i+2]==1))\n    feats.append((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0))\nF = np.column_stack(feats).astype(np.float64)\n\n# Ordinary least squares best approximation to pat_101 using ALL 56 non-101 features!\nw, *_ = np.linalg.lstsq(F, y, rcond=None)\npred = F @ w\ntc = (np.rint(pred[tmask]) == y[tmask]).sum()\npc = (np.rint(pred[~tmask]) == y[~tmask]).sum()\nprint(f'OLS using ALL 56 non-101 features (exact real weights!): tc={tc}/3015, pc={pc}/1081, tot={tc+pc}/4096, RMSE={np.sqrt(np.mean((pred-y)**2)):.4f}')\n\n# Also check OLS using ONLY the 12 bits + bias (pure linear!)\nF_lin = F[:, :13]\nw_lin, *_ = np.linalg.lstsq(F_lin, y, rcond=None)\npred_lin = F_lin @ w_lin\ntc_l = (np.rint(pred_lin[tmask]) == y[tmask]).sum()\npc_l = (np.rint(pred_lin[~tmask]) == y[~tmask]).sum()\nprint(f'OLS using ONLY linear x0..x11 + bias: tc={tc_l}/3015, pc={pc_l}/1081, tot={tc_l+pc_l}/4096')\n\n# Also check OLS using ONLY adj_01 + adj_10 + adj_00 (all 33 adjacent pairs!)\nF_adj = F[:, 13:46]\nw_adj, *_ = np.linalg.lstsq(F_adj, y, rcond=None)\npred_adj = F_adj @ w_adj\ntc_a = (np.rint(pred_adj[tmask]) == y[tmask]).sum()\npc_a = (np.rint(pred_adj[~tmask]) == y[~tmask]).sum()\nprint(f'OLS using ALL 33 adj_01/10/00 features: tc={tc_a}/3015, pc={pc_a}/1081, tot={tc_a+pc_a}/4096')\n\n# Now check exact accuracy when keeping k out of 10 pat_101 indicators (and nothing else)!\np101 = np.column_stack([(X[:,i]==1)&(X[:,i+1]==0)&(X[:,i+2]==1) for i in range(10)]).astype(np.float64)\nfor k in range(1, 11):\n    s = p101[:, :k].sum(axis=1)\n    tc_k = (s[tmask] == y[tmask]).sum()\n    pc_k = (s[~tmask] == y[~tmask]).sum()\n    print(f'Exact {k:2d}/10 pat_101 units: tc={tc_k:4d}/3015, pc={pc_k:4d}/1081, tot={tc_k+pc_k:4d}/4096')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 324.06199999991804,
+    "cpu_s": 27.140625,
+    "run": 34,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 452.0,
+    "cpu_s": 35.453125,
+    "run": 35,
+    "argv": [
+      "regimes.py"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,1624 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(type(t))\nif isinstance(t,dict):\n    for k,v in t.items():\n        if isinstance(v,list):\n            print(k, 'list', len(v), v[:3])\n        else:\n            print(k, v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.0625,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json\na=json.load(open('answers/q00001.json'))\nprint(type(a))\nif isinstance(a,dict):\n    for k,v in a.items():\n        if isinstance(v,list):\n            print(k,'list',len(v),v[:5])\n        else:\n            print(k,v)\nelse:\n    print(len(a), a[:5])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt=json.load(open('task.json'))\na=json.load(open('answers/q00001.json'))\nX=np.array(t['inputs'])\ncur=np.array(t['current_output']); des=np.array(t['desired_output']); m=np.array(t['target_mask'])\nout=np.array(a['outputs'])\nprint('base matches current:', np.all(np.round(out)==cur), np.abs(out-cur).max())\ndef cnt(X,pat):\n    L=len(pat); n=X.shape[1]\n    c=np.zeros(len(X),int)\n    for i in range(n-L+1):\n        ok=np.ones(len(X),bool)\n        for j,p in enumerate(pat):\n            ok&=(X[:,i+j]==p)\n        c+=ok\n    return c\ny=3*cnt(X,[0,1])-2*cnt(X,[0,0])-cnt(X,[0,1,1])-2*cnt(X,[1,0])+3*cnt(X,[0,1,0])+cnt(X,[0,0,0])\nprint('formula matches current:', np.all(y==cur))\nd=y-cnt(X,[0,0,0])\nprint('desired matches:', np.all(d==des))\nprint('target count', m.sum(), 'protected', (~m).sum())\nprint('mask consistent:', np.all(m==(cnt(X,[0,0,0])>0)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[i] for i in range(315)], open('work/single.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.11000000010244548,
+    "cpu_s": 0.046875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, os\nos.makedirs('work', exist_ok=True)\njson.dump([[i] for i in range(315)], open('work/single.json','w'))\nprint('ok')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.1089999999385327,
+    "cpu_s": 0.0625,
+    "run": 7,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.359375,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_all()\nbase=R[()]\nD=np.array([R[(i,)]-base for i in range(315)])\nmx=np.abs(D).max(1)\nprint('units with zero effect:', (mx<1e-6).sum())\nprint('units with small effect (<0.5):', ((mx>1e-6)&(mx<0.5)).sum())\nprint('units with effect >=0.5:', (mx>=0.5).sum())\nnp.save('work/D1.npy', D)\n# check how many units make target fully correct alone\nfor i in range(315):\n    o=np.round(R[(i,)])\n    tacc=(o[m]==des[m]).mean(); pacc=(o[~m]==cur[~m]).mean()\n    if tacc>0.05: print(i, tacc, pacc)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json\nfor f in ['answers/q00002.json','answers/q00100.json']:\n    a=json.load(open(f)); print(f, a['zero_units'], a['query_id'], a['outputs'][:8])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.328125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nbase=np.array(json.load(open('answers/q00001.json'))['outputs'])\ncnt=0\nfor q in range(2,317):\n    a=json.load(open('answers/q%05d.json'%q))\n    o=np.array(a['outputs'])\n    d=np.abs(o-base).max()\n    if d>0: cnt+=1; print(a['zero_units'], d, np.abs(o-base).sum())\nprint('nonzero effect units:', cnt)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng=np.random.default_rng(0)\nqs=[sorted(rng.choice(315,50,replace=False).tolist()) for _ in range(20)]\njson.dump(qs, open('work/rand50.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.046875,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.328125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_all(); base=R[()]\nqs=json.load(open('work/rand50.json'))\nfor q in qs:\n    o=R[tuple(sorted(q))]; d=o-base\n    print(np.abs(d).max().round(3), (np.abs(d)>1e-6).sum(), (np.round(o)!=cur).sum())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.21875,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng=np.random.default_rng(1)\nqs=[sorted(rng.choice(315,50,replace=False).tolist()) for _ in range(400)]\njson.dump(qs, open('work/rand50_b1.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.75,
+    "cpu_s": 0.09375,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50_b1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.390625,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nprint('rank of features', np.linalg.matrix_rank(FE), FE.shape)\nL=load_range(337,736)\nhits=0\nfor zu,o in L:\n    d=o-base\n    if np.abs(d).max()>1e-6:\n        hits+=1\n        sol,r=decompose(d)\n        idx=np.where(np.abs(sol)>1e-6)[0]\n        print(len(zu), 'nchg',(np.abs(d)>1e-6).sum(), 'resid',round(r,4), [(names[i],round(sol[i],3),coefs[i]) for i in idx])\nprint('hits',hits)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.390625,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\n# check bit ordering: index = sum x_b * 2^(11-b)?\nidx=np.arange(4096); rec=(X*(1<<(11-np.arange(12)))).sum(1)\nprint('index order ok', np.all(rec==idx))\nL=load_range(337,736)\nfor zu,o in L:\n    d=o-base\n    if np.abs(d).max()>1e-6:\n        print(zu)\n        print(describe(d))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.390625,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nL=load_range(337,736)\nhitsets=[zu for zu,o in L if np.abs(o-base).max()>1e-6]\nqs=[]\nfor S in hitsets:\n    for u in S:\n        qs.append([v for v in S if v!=u])\njson.dump(hitsets, open('work/hitsets_b1.json','w'))\njson.dump(qs, open('work/loo_b1.json','w'))\nprint(len(qs))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.672000000020489,
+    "cpu_s": 0.03125,
+    "run": 19,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/loo_b1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5620000001508743,
+    "cpu_s": 0.453125,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nhitsets=json.load(open('work/hitsets_b1.json'))\nL=load_range(737,936)\n# map\nR={tuple(sorted(zu)):o for zu,o in L}\nL0=load_range(337,736)\nR0={tuple(sorted(zu)):o for zu,o in L0}\nfor S in hitsets:\n    oS=R0[tuple(sorted(S))]\n    dS=oS-base\n    members=[]\n    for u in S:\n        o=R[tuple(sorted(v for v in S if v!=u))]\n        # revived if o close to base\n        if np.abs(o-oS).max()>1e-6:\n            members.append((u, round(np.abs(o-base).max(),4)))\n    print(describe(dS)[0], members)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10899999993853271,
+    "cpu_s": 0.015625,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json\nst={'groups':[\n {'feature':'bits[9, 10] 00:2.0','members':[27,74,180,214,266],'is_pat000':False},\n {'feature':'bits[6, 7] 00:2.0','members':[72,145,159,257,285],'is_pat000':False},\n {'feature':'bits[6, 7] 10:2.0','members':[23,127,147,218,289],'is_pat000':False},\n {'feature':'bits[4, 5] 10:2.0','members':[109,123,197,201,292],'is_pat000':False}],'seed':100}\njson.dump(st,open('work/state.json','w'),indent=1)\nprint('state init')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom driver import *\n# sanity test feat_name on a synthetic pat_000 kill delta\nF=posfeat(X,[0,0,0])\nprint(feat_name(-F[:,3]))\nprint(feat_name(2*posfeat(X,[0,0])[:,9]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 23,
+    "argv": [
+      "work/driver.py",
+      "4"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 24,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.5,
+    "cpu_s": 0.078125,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 26,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 27,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 0.0625,
+    "run": 28,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.6869999999180436,
+    "cpu_s": 0.609375,
+    "run": 29,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 30,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.609375,
+    "run": 31,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.0779999999795109,
+    "cpu_s": 0.03125,
+    "run": 32,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.21875,
+    "run": 33,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5149999998975545,
+    "cpu_s": 0.046875,
+    "run": 34,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.34375,
+    "run": 35,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06199999991804361,
+    "cpu_s": 0.046875,
+    "run": 36,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9379999998491257,
+    "cpu_s": 0.09375,
+    "run": 37,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 38,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.0625,
+    "run": 39,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23500000010244548,
+    "cpu_s": 0.15625,
+    "run": 40,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.296000000089407,
+    "cpu_s": 0.0625,
+    "run": 41,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.3125,
+    "run": 42,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.03125,
+    "run": 43,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.297000000020489,
+    "cpu_s": 0.03125,
+    "run": 44,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 45,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10899999993853271,
+    "cpu_s": 0.046875,
+    "run": 46,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 47,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6879999998491257,
+    "cpu_s": 0.015625,
+    "run": 48,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 49,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10899999993853271,
+    "cpu_s": 0.078125,
+    "run": 50,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 0.03125,
+    "run": 51,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.40625,
+    "run": 52,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.015625,
+    "run": 53,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 54,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 55,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.21875,
+    "run": 56,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 57,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 0.09375,
+    "run": 58,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 59,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\nfor g in st['groups'][-8:]: print(g['feature'], g['members'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.46875,
+    "run": 60,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 61,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 62,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.109375,
+    "run": 63,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.21875,
+    "run": 64,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 65,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.718000000109896,
+    "cpu_s": 0.046875,
+    "run": 66,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 67,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\nfor g in st['groups']:\n    if g['is_pat000']: print(g['feature'], g['members'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.48499999986961484,
+    "cpu_s": 0.40625,
+    "run": 68,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 69,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.1875,
+    "run": 70,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6099999998696148,
+    "cpu_s": 0.078125,
+    "run": 71,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.046875,
+    "run": 72,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom collections import Counter\nst=json.load(open('work/state.json'))\nsizes=Counter(len(g['members']) for g in st['groups'])\nallm=[u for g in st['groups'] for u in g['members']]\nprint('groups',len(st['groups']),'sizes',sizes,'disjoint',len(allm)==len(set(allm)))\nfeats=Counter(g['feature'] for g in st['groups'])\nprint('dup features', [f for f,c in feats.items() if c>1])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 73,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 74,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6880000000819564,
+    "cpu_s": 0.03125,
+    "run": 75,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.0625,
+    "run": 76,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6099999998696148,
+    "cpu_s": 0.484375,
+    "run": 77,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 78,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 79,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.046875,
+    "run": 80,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4380000000819564,
+    "cpu_s": 0.0625,
+    "run": 81,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.125,
+    "run": 82,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 83,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 84,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.297000000020489,
+    "cpu_s": 0.09375,
+    "run": 85,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 86,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.4375,
+    "run": 87,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 88,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23400000017136335,
+    "cpu_s": 0.171875,
+    "run": 89,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 90,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 91,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29600000008940697,
+    "cpu_s": 0.171875,
+    "run": 92,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 93,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 94,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 0.09375,
+    "run": 95,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10900000017136335,
+    "cpu_s": 0.03125,
+    "run": 96,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.328125,
+    "run": 97,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10900000017136335,
+    "cpu_s": 0.0625,
+    "run": 98,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 99,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 100,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 101,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.11000000010244548,
+    "cpu_s": 0.046875,
+    "run": 102,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 103,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 104,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6870000001508743,
+    "cpu_s": 0.0625,
+    "run": 105,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 106,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.34375,
+    "run": 107,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.07800000021234155,
+    "cpu_s": 0.03125,
+    "run": 108,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 109,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 110,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.17199999978765845,
+    "cpu_s": 0.046875,
+    "run": 111,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 112,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.0625,
+    "run": 113,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 114,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.797000000020489,
+    "cpu_s": 0.125,
+    "run": 115,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 116,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.390625,
+    "run": 117,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 118,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 119,
+    "argv": [
+      "work/stage.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.10900000017136335,
+    "cpu_s": 0.0625,
+    "run": 120,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.078125,
+    "run": 121,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_rand.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.1875,
+    "run": 122,
+    "argv": [
+      "work/stage.py",
+      "rand"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.03125,
+    "run": 123,
+    "argv": [
+      "-c",
+      "import json;print(len(json.load(open('work/batch_loo.json'))))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 124,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.547000000020489,
+    "cpu_s": 0.09375,
+    "run": 125,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 126,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1869999999180436,
+    "cpu_s": 1.0625,
+    "run": 127,
+    "argv": [
+      "work/stage.py",
+      "loo"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 128,
+    "argv": [
+      "-c",
+      "import json;print(sum(g['is_pat000'] for g in json.load(open('work/state.json'))['groups']))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 129,
+    "argv": [
+      "-c",
+      "\nimport json\nst=json.load(open('work/state.json'))\nprint('groups',len(st['groups']),'pat000',sum(g['is_pat000'] for g in st['groups']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 130,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom collections import Counter\nst=json.load(open('work/state.json'))\nallm=[u for g in st['groups'] for u in g['members']]\nprint('groups',len(st['groups']),'units covered',len(set(allm)),'disjoint',len(allm)==len(set(allm)),'sizes',Counter(len(g['members']) for g in st['groups']))\nfeats=sorted(g['feature'] for g in st['groups'])\nkinds=Counter(f.split('] ')[1] for f in feats)\nprint(kinds)\npat=[g for g in st['groups'] if g['is_pat000']]\nfor g in sorted(pat,key=lambda g:g['feature']): print(g['feature'], g['members'])\nunits=sorted(u for g in pat for u in g['members'])\nprint(len(units), units)\njson.dump([units], open('work/final.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1720000000204891,
+    "cpu_s": 0.046875,
+    "run": 131,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/final.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 132,
+    "argv": [
+      "work/verify.py",
+      "answers/q05106.json\r"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.15625,
+    "run": 133,
+    "argv": [
+      "work/verify.py",
+      "answers/q05106.json"
+    ],
+    "disconnected": false
+  }
+]

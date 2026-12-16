@@ -1,0 +1,375 @@
+{
+  "mode": "校准",
+  "thresholds": {
+    "LG1": {
+      "holds_max": 3,
+      "partial_max": 7,
+      "median_max": 198
+    },
+    "LG2": {
+      "holds_max": 0,
+      "partial_max": 2
+    },
+    "LG3": {
+      "holds_min": 8,
+      "median_max": 208,
+      "partial_min": 6
+    },
+    "LG4": {
+      "holds_min": 6,
+      "partial_min": 3
+    },
+    "LG5": {
+      "holds_max": 0,
+      "partial_max": 1
+    },
+    "LG6": {
+      "holds_min": 5,
+      "partial_min": 2
+    }
+  },
+  "LG0": {
+    "verdict": "计分模式检查",
+    "reference_checks": {
+      "calib": {
+        "circuit": "gt",
+        "n": 3,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "seed0": {
+        "circuit": "ioi",
+        "n": 1,
+        "max_abs_diff": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "verdicts": {
+    "LG1": {
+      "verdict": "缺数据",
+      "runs": 1,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 2,
+      "extra": 0
+    },
+    "LG2": {
+      "verdict": "缺数据",
+      "runs": 0,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 3,
+      "extra": 0
+    },
+    "LG3": {
+      "verdict": "缺数据",
+      "runs": 0,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 3,
+      "extra": 0
+    },
+    "LG4": {
+      "verdict": "缺数据",
+      "runs": 1,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 2,
+      "extra": 0
+    },
+    "LG5": {
+      "verdict": "成立",
+      "runs": 1,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 2,
+      "extra": 0,
+      "ioi_ir2": {
+        "verdict": "待 (a)",
+        "median_billed": null
+      }
+    },
+    "LG6": {
+      "verdict": "缺数据",
+      "runs": {
+        "gt/raw": 1,
+        "gt/r0.1": 1,
+        "ioi/raw": 0,
+        "ioi/r0.1": 0
+      },
+      "drops": {}
+    }
+  },
+  "K1": {
+    "verdict": "通过",
+    "checked": 4,
+    "failed": []
+  },
+  "K2": {
+    "verdict": "计分模式检查",
+    "details": []
+  },
+  "K3": "见 tests/test_gpt2_ladder.py",
+  "descriptions": {
+    "gt/raw": {
+      "n": 1,
+      "successes": 0,
+      "censored": 1,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "0": 1
+      },
+      "runs": [
+        {
+          "run_id": "raw_seed0",
+          "success": false,
+          "total_billed": 25,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [],
+          "overlap_with_G": null
+        }
+      ]
+    },
+    "gt/r0.1": {
+      "n": 1,
+      "successes": 0,
+      "censored": 1,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "0": 1
+      },
+      "runs": [
+        {
+          "run_id": "r0.1_seed0",
+          "success": false,
+          "total_billed": 25,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [],
+          "overlap_with_G": null
+        }
+      ]
+    },
+    "gt/r0.5": {
+      "n": 0,
+      "successes": 0,
+      "censored": 0,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": null,
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {},
+      "runs": []
+    },
+    "gt/binary": {
+      "n": 1,
+      "successes": 0,
+      "censored": 1,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "0": 1
+      },
+      "runs": [
+        {
+          "run_id": "binary_seed0",
+          "success": false,
+          "total_billed": 25,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "1.0",
+            "2.10",
+            "7.2",
+            "7.10",
+            "8.9",
+            "10.5",
+            "11.7"
+          ],
+          "overlap_with_G": 1
+        }
+      ]
+    },
+    "ioi/raw": {
+      "n": 0,
+      "successes": 0,
+      "censored": 0,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": null,
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {},
+      "runs": []
+    },
+    "ioi/r0.1": {
+      "n": 0,
+      "successes": 0,
+      "censored": 0,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": null,
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {},
+      "runs": []
+    },
+    "ioi/r0.5": {
+      "n": 1,
+      "successes": 0,
+      "censored": 1,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "0": 1
+      },
+      "runs": [
+        {
+          "run_id": "r0.5_seed0",
+          "success": false,
+          "total_billed": 25,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [],
+          "overlap_with_G": null
+        }
+      ]
+    }
+  },
+  "visibility": {
+    "gt": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 78,
+          "negative": 66
+        },
+        "r0.1": {
+          "positive": 2,
+          "negative": 0
+        },
+        "r0.5": {
+          "positive": 0,
+          "negative": 0
+        }
+      }
+    },
+    "ioi": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 76,
+          "negative": 68
+        },
+        "r0.1": {
+          "positive": 21,
+          "negative": 6
+        },
+        "r0.5": {
+          "positive": 7,
+          "negative": 3
+        }
+      },
+      "delta_g": 1.8813002691827183
+    }
+  },
+  "gt_binary_rate": {
+    "samples": 500,
+    "successes": 0,
+    "rate": 0.0,
+    "wilson_95_upper": 0.007624340461552241,
+    "expected_queries_lower": 131.15888581350285,
+    "historical_samples": 500,
+    "budget_exhausted_at_protect": 0
+  },
+  "heldout": {}
+}

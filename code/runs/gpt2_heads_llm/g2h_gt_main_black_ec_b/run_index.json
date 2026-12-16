@@ -1,0 +1,339 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06300000008195639,
+    "cpu_s": 0.046875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:3])[:500])\n        else:\n            print(k, repr(v)[:500])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.15625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nprint(t['two_digit_tokens'])\nprint()\nimport numpy as np\npd = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean', pd.mean(), 'std', pd.std(), 'min', pd.min(), 'max', pd.max())\nprint('delta_g mean', dg.mean(), 'std', dg.std(), 'min', dg.min(), 'max', dg.max())\nprint('delta_star', t['delta_star'], 'ratio to mean dg', t['delta_star']/dg.mean())\nprint('r_star', t['r_star'])\nprint('dce_threshold', t['dce_threshold'], 'implied dCE(G)', t['dce_threshold']/2)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 3,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na = json.load(open('answers/q00001.json'))\nprint({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k, v in a.items()})\nt = json.load(open('task.json'))\npd = np.array(a['pd']); pe = np.array(t['pd_empty'])\nprint('max abs diff vs pd_empty', np.abs(pd - pe).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 434.39100000006147,
+    "cpu_s": 5.40625,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_a.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 318.7180000001099,
+    "cpu_s": 3.5,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_b.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.265625,
+    "run": 7,
+    "argv": [
+      "report.py",
+      "1",
+      "30"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.328125,
+    "run": 8,
+    "argv": [
+      "report.py",
+      "1",
+      "40"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.28125,
+    "run": 9,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 72.46900000004098,
+    "cpu_s": 0.984375,
+    "run": 10,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/prior1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.34375,
+    "run": 11,
+    "argv": [
+      "report.py",
+      "7",
+      "20"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 68.32799999997951,
+    "cpu_s": 1.03125,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.4",
+      "5.11",
+      "6.11",
+      "7.10",
+      "8.1",
+      "9.1",
+      "10.7"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.28125,
+    "run": 13,
+    "argv": [
+      "report.py",
+      "7",
+      "3"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 14,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 50.15600000019185,
+    "cpu_s": 0.765625,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/loo1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.265625,
+    "run": 16,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.21875,
+    "run": 17,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 49.57899999991059,
+    "cpu_s": 0.78125,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.4",
+      "5.11",
+      "6.11",
+      "7.10",
+      "8.1",
+      "9.1"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.15625,
+    "run": 19,
+    "argv": [
+      "report.py",
+      "6",
+      "3"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 397.68699999991804,
+    "cpu_s": 3.75,
+    "run": 20,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/add7_a.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 454.655999999959,
+    "cpu_s": 4.6875,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/add7_b.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.328125,
+    "run": 22,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.328125,
+    "run": 23,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.140625,
+    "run": 24,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.4",
+      "5.11",
+      "6.11",
+      "7.10",
+      "8.1",
+      "8.10",
+      "9.1"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.328125,
+    "run": 25,
+    "argv": [
+      "report.py",
+      "7",
+      "4"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5309999999590218,
+    "cpu_s": 0.421875,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nfrom common import *\n_, protect = load_answers()\nfor k in [key(['5.4','5.11','6.11','7.10','8.1','8.10','9.1']), key(['5.4','5.11','6.11','7.10','8.1','9.1'])]:\n    print(fmt(k), 'dCE =', protect[k], ' threshold =', DCE_T, ' dCE(G) = threshold/2 =', DCE_T/2)\n"
+    ],
+    "disconnected": false
+  }
+]

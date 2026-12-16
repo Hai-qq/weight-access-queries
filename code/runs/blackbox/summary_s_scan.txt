@@ -1,0 +1,83 @@
+查询大小扫描 | 89 个任务 | 634 条扫描记录 | 178 条 s=k 基线 | 78 个版本档因 s≥H 跳过
+k、2k、4k 使用 raw_group_test，两种补集方法各取 s=H−1。
+每档依次为成功数/版本数、查询数中位(最大)、log10[C(H,r)/C(s,r)] 中位、作废查询数中位。
+查询数含失败版本，4k 按实际运行的版本汇总。s=k 的 S4 R1 r5 取 10 万预算重跑。
+
+        cell         H        k                           k                          2k                          4k             complement_scan             complement_pair
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    D1_S2_r1     19-26      6-7         8/8 73(118) 0.59 65        8/8 79(95) 0.28 66.5          2/2 76(77) 0.02 68      0/8 26.5(28) 0.02 24.5           0/8 36(39) 0.02 3
+    D1_S2_r2     37-52    12-14      8/8 180.5(248) 1.20 63      8/8 244(292) 0.58 91.5      2/2 188.5(209) 0.04 64          0/8 51(54) 0.02 49           0/8 70(81) 0.02 6
+    D1_S3_r1     33-42        8      8/8 109(316) 0.71 97.5   8/8 119.5(179) 0.41 109.5   8/8 133.5(174) 0.11 120.5      0/8 43.5(44) 0.01 41.5           6/8 59(62) 0.01 0
+    D1_S3_r2     65-84       16       8/8 326(707) 1.45 116     8/8 361(454) 0.84 141.5     8/8 478(615) 0.23 172.5          0/8 85(86) 0.01 83       6/8 120.5(126) 0.01 0
+    R1_S2_r1     13-19      6-7           8/8 37(49) 0.46 0           8/8 51(87) 0.15 0                           -         6/8 20.5(21) 0.02 0         8/8 20.5(21) 0.02 0
+    R1_S2_r2     25-38    12-14          8/8 88(108) 0.93 0       8/8 104.5(121) 0.31 0                           -           6/8 39(40) 0.02 0           8/8 39(40) 0.02 0
+    R1_S2_r3     37-57    18-21         8/8 148(185) 1.41 0         8/8 149(212) 0.47 0                           -         6/8 57.5(59) 0.02 0         8/8 57.5(59) 0.02 0
+    R1_S2_r4     49-76    24-28       8/8 218.5(271) 1.89 0         8/8 205(239) 0.63 0                           -           6/8 76(78) 0.02 0           8/8 76(78) 0.02 0
+    R1_S2_r5     61-95    30-35         8/8 325(582) 2.37 0         8/8 252(288) 0.79 0                           -         6/8 94.5(97) 0.02 0         8/8 94.5(97) 0.02 0
+    R1_S3_r1     25-34        8         8/8 58.5(65) 0.62 0           8/8 71(81) 0.32 0           6/6 84(84) 0.03 0         6/8 35.5(36) 0.01 0         8/8 35.5(36) 0.01 0
+    R1_S3_r2     49-68       16         8/8 139(151) 1.27 0       8/8 142.5(167) 0.65 0       6/6 162.5(178) 0.05 0           6/8 69(70) 0.01 0           8/8 69(70) 0.01 0
+    R1_S3_r3    73-102       24         8/8 272(359) 1.91 0       8/8 223.5(246) 0.98 0       6/6 245.5(262) 0.08 0       6/8 102.5(104) 0.01 0       8/8 102.5(104) 0.01 0
+    R1_S3_r4    97-136       32      8/8 738.5(1163) 2.55 0       8/8 297.5(305) 1.31 0       6/6 332.5(342) 0.11 0         6/8 136(138) 0.01 0         8/8 136(138) 0.01 0
+    R1_S3_r5   121-170       40     8/8 1668.5(3384) 3.20 0       8/8 397.5(476) 1.63 0         6/6 411(422) 0.13 0       6/8 169.5(172) 0.01 0       8/8 169.5(172) 0.01 0
+    R1_S4_r1     53-63       10         8/8 84.5(99) 0.79 0          8/8 99(106) 0.49 0       8/8 112.5(125) 0.19 0         6/8 63.5(65) 0.01 0         8/8 63.5(65) 0.01 0
+    R1_S4_r2   105-126       20       8/8 238.5(281) 1.60 0         8/8 207(219) 0.98 0       8/8 235.5(240) 0.38 0         6/8 125(128) 0.01 0         8/8 125(128) 0.01 0
+    R1_S4_r3   157-189       30        8/8 744(1371) 2.40 0       8/8 346.5(390) 1.48 0       8/8 338.5(350) 0.56 0       6/8 186.5(191) 0.01 0       8/8 186.5(191) 0.01 0
+    R1_S4_r4   209-252       40     8/8 3228.5(5202) 3.21 0       8/8 516.5(564) 1.97 0       8/8 463.5(520) 0.75 0         6/8 248(254) 0.01 0         8/8 248(254) 0.01 0
+    R1_S4_r5   261-315       50   8/8 15818.5(29906) 4.02 0      8/8 856.5(1180) 2.47 0         8/8 575(589) 0.94 0       6/8 309.5(317) 0.01 0       8/8 309.5(317) 0.01 0
+    RT_S2_r1     13-19      6-7        8/8 65.5(78) 0.46 45         8/8 64(107) 0.15 52                           -      0/8 20.5(21) 0.02 18.5         0/8 19.5(20) 0.02 0
+    RT_S2_r2     25-38       12        6/6 105(147) 0.98 20        6/6 103(155) 0.36 30                           -          0/6 38(40) 0.02 36           0/6 37(39) 0.02 0
+    RT_S3_r1     25-34        8      8/8 104(180) 0.62 59.5      8/8 111(183) 0.32 74.5  6/6 568.5(4383) 0.03 478.5      0/8 35.5(36) 0.01 33.5         0/8 34.5(35) 0.01 0
+    RT_S3_r2     66-68       16      4/4 165.5(238) 1.27 42    4/4 182.5(249) 0.65 49.5        4/4 185(228) 0.04 65          0/4 69(70) 0.01 67           0/4 68(69) 0.01 0
+
+补集配对失败版本（undecided 含未归入候选类的单元及尚未定型的候选单元）
+red_S2_D1_r1_01 v0 q=37 s=23;undecided=16;ambiguous=4;first_pair_queries=1;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r1_01 v1 q=39 s=23;undecided=16;ambiguous=4;first_pair_queries=3;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r1_02 v0 q=38 s=24;undecided=15;ambiguous=2;first_pair_queries=1;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=2;verify_failed
+red_S2_D1_r1_02 v1 q=38 s=24;undecided=15;ambiguous=2;first_pair_queries=1;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=2;verify_failed
+red_S2_D1_r1_03 v0 q=35 s=18;undecided=11;ambiguous=4;first_pair_queries=4;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r1_03 v1 q=32 s=18;undecided=11;ambiguous=4;first_pair_queries=1;candidate_counts=2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r1_04 v0 q=27 s=25;undecided=26;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=1;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_D1_r1_04 v1 q=27 s=25;undecided=26;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=1;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_D1_r2_01 v0 q=74 s=47;undecided=32;ambiguous=8;first_pair_queries=2;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S2_D1_r2_01 v1 q=77 s=47;undecided=32;ambiguous=8;first_pair_queries=5;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S2_D1_r2_02 v0 q=75 s=49;undecided=30;ambiguous=4;first_pair_queries=1;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r2_02 v1 q=81 s=49;undecided=30;ambiguous=4;first_pair_queries=7;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S2_D1_r2_03 v0 q=62 s=36;undecided=21;ambiguous=8;first_pair_queries=1;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S2_D1_r2_03 v1 q=66 s=36;undecided=21;ambiguous=8;first_pair_queries=5;candidate_counts=4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S2_D1_r2_04 v0 q=53 s=51;undecided=52;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=1;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_D1_r2_04 v1 q=53 s=51;undecided=52;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=1;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_01 v0 q=19 s=17;undecided=18;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=48;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_01 v1 q=19 s=17;undecided=18;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=39;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_02 v0 q=20 s=18;undecided=19;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_02 v1 q=20 s=18;undecided=19;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_03 v0 q=14 s=12;undecided=13;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=99;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_03 v1 q=14 s=12;undecided=13;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=169;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_04 v0 q=20 s=18;undecided=19;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=43;nonoverlap=0;insufficient_candidates
+red_S2_RT_r1_04 v1 q=20 s=18;undecided=19;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=24;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_01 v0 q=37 s=35;undecided=36;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_01 v1 q=37 s=35;undecided=36;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_02 v0 q=39 s=37;undecided=38;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_02 v1 q=39 s=37;undecided=38;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_03 v0 q=26 s=24;undecided=25;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S2_RT_r2_03 v1 q=26 s=24;undecided=25;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0;mode_nonzero=256;mode_no_majority=1;nonoverlap=0;insufficient_candidates
+red_S3_D1_r1_02 v0 q=59 s=41;undecided=30;ambiguous=4;first_pair_queries=1;candidate_counts=2,2,2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S3_D1_r1_02 v1 q=59 s=41;undecided=30;ambiguous=4;first_pair_queries=1;candidate_counts=2,2,2,2,2,2,2,2;mode_nonzero=0;mode_no_majority=0;nonoverlap=4;verify_failed
+red_S3_D1_r2_02 v0 q=121 s=83;undecided=60;ambiguous=8;first_pair_queries=5;candidate_counts=4,4,4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S3_D1_r2_02 v1 q=121 s=83;undecided=60;ambiguous=8;first_pair_queries=5;candidate_counts=4,4,4,4,4,4,4,4;mode_nonzero=0;mode_no_majority=0;nonoverlap=8;verify_failed
+red_S3_RT_r1_01 v0 q=26 s=24;undecided=25;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=2;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_01 v1 q=26 s=24;undecided=25;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=4;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_02 v0 q=35 s=33;undecided=34;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=1;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_02 v1 q=35 s=33;undecided=34;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=1;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_03 v0 q=35 s=33;undecided=34;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=1;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_03 v1 q=35 s=33;undecided=33;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,1;mode_nonzero=1024;mode_no_majority=1;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_04 v0 q=34 s=32;undecided=33;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=2;nonoverlap=0;insufficient_candidates
+red_S3_RT_r1_04 v1 q=34 s=32;undecided=33;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S3_RT_r2_03 v0 q=69 s=67;undecided=68;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S3_RT_r2_03 v1 q=69 s=67;undecided=68;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S3_RT_r2_04 v0 q=67 s=65;undecided=66;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+red_S3_RT_r2_04 v1 q=67 s=65;undecided=66;ambiguous=0;first_pair_queries=0;candidate_counts=0,0,0,0,0,0,0,0;mode_nonzero=1024;mode_no_majority=0;nonoverlap=0;insufficient_candidates
+
+P1 不成立（5/12 格严格下降，不满足 S2 r2（k=88、2k=104.5）、S2 r3（k=148、2k=149）、S3 r2（k=139、2k=142.5、4k=162.5）、S3 r3（k=272、2k=223.5、4k=245.5）、S3 r4（k=738.5、2k=297.5、4k=332.5）、S3 r5（k=1668.5、2k=397.5、4k=411）、S4 r2（k=238.5、2k=207、4k=235.5））
+P2 不成立（成功且查询为 H+2 的版本 90/120，成功 90/120，H+2 120/120，例外 30）
+P3 部分成立（complement_scan 成功 0/16，complement_pair 成功 6/16，成功查询中位 117.5，同批 2H 中位 164）
+P4 RT r2（complement_scan 成功 0/10，complement_pair 成功 0/10）。raw_group_test 作废查询中位与合计，r2 k=29（n=10，合计 326），2k=34（n=10，合计 461），4k=65（n=4，合计 263），RT 全部 k=45.5（n=26，合计 1203），2k=58（n=26，合计 1505），4k=93（n=10，合计 6062）。

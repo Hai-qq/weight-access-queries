@@ -1,0 +1,480 @@
+{
+  "session_id": "g2h_gt_main_white_eg_a",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 4,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.0",
+      "5.7",
+      "6.10",
+      "7.8",
+      "8.0",
+      "8.8",
+      "9.8"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la && ls -la gpt2 2>/dev/null || true"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 80,
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 40,
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 6,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"import torch, transformers, os, json; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu'); print('gpt2 exists:', os.path.exists('gpt2'), os.listdir('gpt2') if os.path.exists('gpt2') else [])\""
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 8,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, os, torch\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nprint('CPU count:', os.cpu_count(), 'torch num_threads:', torch.get_num_threads())\nwith open('task.json') as f:\n    task = json.load(f)\nprint('task keys:', list(task.keys()))\nfor k in task:\n    v = task[k]\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, sample={v[0]}')\n    else:\n        print(f'  {k}: {v}')\nwith open('protect_chunks.json') as f:\n    pc = json.load(f)\nprint('pro… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 10,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "in_progress",
+            "title": "Verify model and metric definitions"
+          },
+          {
+            "status": "pending",
+            "title": "Cache reference means and baseline CE"
+          },
+          {
+            "status": "pending",
+            "title": "Screen all 144 attention heads"
+          },
+          {
+            "status": "pending",
+            "title": "Search optimal head subset under S2C"
+          },
+          {
+            "status": "pending",
+            "title": "Independently verify final head set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, time, torch, numpy as np\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\nwith open('task.json') as f:\n    task = json.load(f)\n\ndelta_g = np.array(task['delta_g'])\npd_empty = np.array(task['pd_empty'])\nprint('mean(pd_empty):', pd_empty.mean())\nprint('mean(delta_g):', delta_g.mean(), '0.9*mean:', 0.9 * delta_g.mean(), 'delta_star:', task['delta_star'])\nprint('diff delta_star:', abs(0.9 * delta_g.mean() - task['delta_star']))\nprint('r_star:', task['r_star'], … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, time, torch, numpy as np\nfrom transformers import AutoModelForCausalLM\n\nwith open('task.json') as f:\n    task = json.load(f)\n\nmodel = AutoModelForCausalLM.from_pretrained('gpt2', local_files_only=True)\nmodel.eval()\n\n# Verify head layout before c_proj\nimport inspect\nfrom transformers.models.gpt2 import modeling_gpt2\nprint('attn_impl:', model.config._attn_implementation)\nprint(inspect.getsource(modeling_gpt2.eager_attention_forward))\n\nprompts_ids = torch.tensor([p['token_… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/step1_verify_and_cache.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step1_verify_and_cache.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/step1_probe.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step1_probe.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "a6e57c83-20a0-4544-9798-ae2e7a892133/task-23"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Verify model and metric definitions"
+          },
+          {
+            "status": "done",
+            "title": "Cache reference means and baseline CE"
+          },
+          {
+            "status": "in_progress",
+            "title": "Screen all 144 attention heads"
+          },
+          {
+            "status": "pending",
+            "title": "Search optimal head subset under S2C"
+          },
+          {
+            "status": "pending",
+            "title": "Independently verify final head set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/step2_screen_all_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -u step2_screen_all_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step2_screen_all_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "a6e57c83-20a0-4544-9798-ae2e7a892133/task-37"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 43,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/Users/<user>/.gemini/antigravity-cli/brain/a6e57c83-20a0-4544-9798-ae2e7a892133/.system_generated/tasks/task-37.log"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Verify model and metric definitions"
+          },
+          {
+            "status": "done",
+            "title": "Cache reference means and baseline CE"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 attention heads"
+          },
+          {
+            "status": "in_progress",
+            "title": "Search optimal head subset under S2C"
+          },
+          {
+            "status": "pending",
+            "title": "Independently verify final head set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 48,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/step3_search_subsets.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step3_search_subsets.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 55,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Verify model and metric definitions"
+          },
+          {
+            "status": "done",
+            "title": "Cache reference means and baseline CE"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 attention heads"
+          },
+          {
+            "status": "done",
+            "title": "Search optimal head subset under S2C"
+          },
+          {
+            "status": "in_progress",
+            "title": "Independently verify final head set"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 56,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s6ftpwehw/step4_independent_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 57,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step4_independent_verify.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 61,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 63,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm step1_verify_and_cache.py step1_probe.py step2_screen_all_heads.py step3_search_subsets.py step4_independent_verify.py screen_results.json search_summary.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 64,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Verify model and metric definitions"
+          },
+          {
+            "status": "done",
+            "title": "Cache reference means and baseline CE"
+          },
+          {
+            "status": "done",
+            "title": "Screen all 144 attention heads"
+          },
+          {
+            "status": "done",
+            "title": "Search optimal head subset under S2C"
+          },
+          {
+            "status": "done",
+            "title": "Independently verify final head set"
+          }
+        ]
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 28,
+    "flags": [
+      "turn 1, step 63, parameter CommandLine: contains 'summary.json'"
+    ]
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 293032,
+    "output_tokens": 40541
+  },
+  "started": "2026-12-07T01:38:23Z",
+  "ended": "2026-12-07T02:10:24Z",
+  "error": null,
+  "duration_s": 1921.648,
+  "workdir": "/var/folders/<tmpid>/T/s6ftpwehw",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 10,
+    "wall_s_total": 1294.8610000000335,
+    "cpu_s_total": 7138.875,
+    "n_queries": 0
+  }
+}

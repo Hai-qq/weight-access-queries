@@ -1,0 +1,647 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06300000008195639,
+    "cpu_s": 0.046875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:3])[:500])\n        elif isinstance(v, dict):\n            print(k, 'dict', list(v.keys())[:20])\n        else:\n            print(k, repr(v)[:500])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nfor k in t:\n    if k not in ('prompts','pd_empty','delta_g','definitions'):\n        print(k, t[k])\nimport collections\nc = collections.Counter(p['template_idx'] for p in t['prompts'])\nprint(sorted(c.items()))\nprint(t['prompts'][0].keys())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1720000000204891,
+    "cpu_s": 0.140625,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open('task.json'))\nP = t['prompts']\nseen = set()\nfor p in P:\n    if p['template_idx'] not in seen:\n        seen.add(p['template_idx'])\n        print(p['template_idx'], len(p['token_ids']), p['text'])\npd = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean', pd.mean(), 'std', pd.std(), 'min', pd.min(), 'max', pd.max())\nprint('delta_g mean', dg.mean(), 'std', dg.std(), 'min', dg.min(), 'max', dg.max())\nprint('0.9*mean dg', 0.9*dg.mean(), 'delta_star', t['delta_star'])\ntid = np.array([p['template_idx'] for p in P])\nfor k in range(8):\n    m = tid==k\n    print(k, 'pd', pd[m].mean().round(3), 'dg', dg[m].mean().round(3), dg[m].std().round(3))\nprint('corr pd, dg', np.corrcoef(pd, dg)[0,1])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.06199999991804361,
+    "cpu_s": 0.046875,
+    "run": 4,
+    "argv": [
+      "--version"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.952999999979511,
+    "cpu_s": 1.640625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "import numpy, scipy, torch; print(numpy.__version__, scipy.__version__, torch.__version__)"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 6,
+    "argv": [
+      "-c",
+      "print('hello from compute'); import os; print(os.getcwd()); print(sorted(os.listdir('.')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\nsets = [[]] + [[f'{l}.{h}'] for l in range(12) for h in range(12)]\nopen('work/singles.json','w').write(json.dumps(sets))\nprint(len(sets))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 830.1409999998286,
+    "cpu_s": 8.921875,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.0625,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport os\nfor d in ['answers', '.oracle', '.oracle/requests', '.oracle/responses']:\n    if os.path.isdir(d):\n        L = sorted(os.listdir(d))\n        print(d, len(L), L[:10])\n    else:\n        print(d, 'missing')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.15699999989010394,
+    "cpu_s": 0.09375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\na = json.load(open('answers/q00001.json'))\nprint({k: (v if not isinstance(v, list) else ('list', len(v), v[:3])) for k, v in a.items()})\na = json.load(open('answers/q00002.json'))\nprint({k: (v if not isinstance(v, list) else ('list', len(v), v[:3])) for k, v in a.items()})\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.34375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\npdb, cdb = load_all()\nprint(len(pdb), len(cdb))\nd0 = pdb[()]\nprint('empty delta max abs', abs(d0).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.109375,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport os\nprint(len(os.listdir('answers')), os.listdir('.oracle/requests'), os.listdir('.oracle/responses'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.09375,
+    "run": 13,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.046875,
+    "run": 14,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 15,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.03125,
+    "run": 16,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 17,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.11000000010244548,
+    "cpu_s": 0.015625,
+    "run": 18,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 19,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 20,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 21,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 22,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 23,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.09375,
+    "run": 24,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 25,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 26,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.109375,
+    "run": 27,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 28,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 29,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 30,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 31,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 32,
+    "argv": [
+      "-c",
+      "import os; print(len(os.listdir('answers')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 33,
+    "argv": [
+      "-c",
+      "import os; print(os.listdir('.oracle/requests'), os.listdir('.oracle/responses'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.109375,
+    "run": 34,
+    "argv": [
+      "-c",
+      "\nimport json, os\np = '.oracle/responses/f6cd80be996f45eebec36db2ef2ef01d.json'\na = json.load(open(p))\nprint('used', a['used'], 'budget', a['budget'], 'n results', len(a['results']), set(r['status'] for r in a['results']))\nos.remove(p)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5940000000409782,
+    "cpu_s": 1.171875,
+    "run": 35,
+    "argv": [
+      "work/an_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.375,
+    "run": 36,
+    "argv": [
+      "work/an_subset.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 227.56300000008196,
+    "cpu_s": 2.578125,
+    "run": 37,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.328125,
+    "run": 38,
+    "argv": [
+      "work/an_batch.py",
+      "work/batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 498.0779999999795,
+    "cpu_s": 4.890625,
+    "run": 39,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/prot1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23499999986961484,
+    "cpu_s": 0.140625,
+    "run": 40,
+    "argv": [
+      "-c",
+      "\nimport sys, json; sys.path.insert(0,'work')\nfrom common import *\npdb, cdb = load_all()\nprint('DCE threshold', DCE_T)\nfor hs in json.load(open('work/prot1.json')):\n    print(f'{cdb.get(key(hs)):.5f}', hs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.6719999997876585,
+    "cpu_s": 5.5625,
+    "run": 41,
+    "argv": [
+      "work/search_add.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 49.26599999982864,
+    "cpu_s": 0.359375,
+    "run": 42,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.171875,
+    "run": 43,
+    "argv": [
+      "work/an_batch.py",
+      "work/batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 139.76499999989755,
+    "cpu_s": 1.125,
+    "run": 44,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/prot2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 45,
+    "argv": [
+      "work/an_batch.py",
+      "work/prot2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 35.0,
+    "cpu_s": 0.34375,
+    "run": 46,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 47,
+    "argv": [
+      "work/an_batch.py",
+      "work/batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 55.92200000002049,
+    "cpu_s": 0.390625,
+    "run": 48,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/prot3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 49,
+    "argv": [
+      "work/an_batch.py",
+      "work/prot3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.078999999910593,
+    "cpu_s": 0.09375,
+    "run": 50,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 27.953999999910593,
+    "cpu_s": 0.234375,
+    "run": 51,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "work/batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 52,
+    "argv": [
+      "work/an_batch.py",
+      "work/batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 53,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom common import *\npdb, cdb = load_all()\nrows = []\nfor k, ce in cdb.items():\n    if k in pdb and len(k) > 1:\n        m, r = stats(pdb[k])\n        mE = m/DSTAR - 1; mF = (r-RSTAR)/(1-RSTAR); mP = 1 - ce/DCE_T\n        rows.append((min(mE,mF,mP), m, r, ce, k))\nrows.sort(reverse=True)\nprint(f'thresholds: mean>={DSTAR:.3f} corr>={RSTAR:.3f} dce<={DCE_T:.4f}')\nfor mn, m, r, ce, k in rows:\n    print(f'minmargin={mn:.3f} mean={m:.3f} corr={r:.3f} dce={ce:.4f} pass={m>=DSTAR and r>=RSTAR and ce<=DCE_T} n={len(k)} {list(k)}')\n"
+    ],
+    "disconnected": false
+  }
+]

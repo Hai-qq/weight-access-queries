@@ -1,0 +1,363 @@
+{
+  "session_id": "g2h_gt_main_black_eg_a",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 0,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.2",
+      "5.11",
+      "6.9",
+      "7.4",
+      "8.2",
+      "8.6",
+      "9.9"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, 0.9*mean={0.9*delta_g.mean():.6f}, delta_star={… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(\" \", k, \":\", d[k])\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\nprint(\"n_prompts:\", len(prompts))\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(\" \", k, \":\", d[k])\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\nprint(\"n_prompts:\", len(prompts))\nprint(\"pd_empty: mean=%.6f, min=%.6f, max=%.6f\" % (pd_empty.mean(), pd_empty.min(), pd_empty.max()))\nprint(\"delta_g: mean=%.6f, 0.9*mean=%.6f… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nfrom collections import Counter\nd = json.load(open(\"task.json\"))\nprompts = d[\"prompts\"]\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\npd_g = pd_empty - delta_g\n\nnouns = Counter(p[\"text\"].split()[1] for p in prompts)\nprint(\"Nouns:\", nouns)\ncenturies = Counter(p[\"text\"].split()[5][:2] for p in prompts)\nprint(\"Centuries:\", centuries)\nlengths = Counter(len(p[\"token_ids\"]) for p in prompts)\nprint(\"Token lengths:\", lengths)\n\nyys = np.array([p… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --file batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 21,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nprint(\"Thresholds: delta_star=%.6f, r_star=%.6f, dce_threshold=%.6f\" % (task[\"delta_star\"], task[\"r_star\"], task[\"dce_threshold\"]))\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(p))\n    if p.endswith(\"q00001.json\"):\n        print(\"Answer keys:\", list(d.keys()))\n    pd = np.array(d[\"pd\"])\n    delta = pd_empty - pd\n    r =… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/batch2_halflayers.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --file batch2_halflayers.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport glob, json\nfrom pathlib import Path\n\ndone = set()\nfor p in glob.glob(\"answers/q*.json\"):\n    d = json.loads(Path(p).read_text())\n    if d.get(\"kind\") == \"prompt\" and len(d[\"heads\"]) == 1:\n        done.add(d[\"heads\"][0])\n\ngroups = [\n    (9, range(6, 12)),\n    (7, range(0, 6)),\n    (8, range(0, 6)),\n    (10, range(0, 6)),\n    (5, range(6, 12)),\n    (0, range(6, 12)),\n    (6, range(6, 12)),\n    (5, range(0, 6)),\n    (8, range(6, 12)),\n]\nbatch = []\nfor L, hs in groups:\n    for h … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --file batch3_singletons.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport glob, json, numpy as np\nfrom pathlib import Path\nfrom analyze import load_task, load_answers, head_key\n\ntask = load_task()\npd_empty = np.array(task[\"pd_empty\"], dtype=np.float64)\ndelta_g = np.array(task[\"delta_g\"], dtype=np.float64)\n\nsingles = {}\ngroups = {}\nfor a in load_answers():\n    if \"pd\" not in a: continue\n    k = head_key(a[\"heads\"])\n    d = pd_empty - np.array(a[\"pd\"], dtype=np.float64)\n    r = float(np.corrcoef(d, delta_g)[0,1]) if d.std() > 1e-12 else 0.0\n    info … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 43,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np\nfrom analyze import load_task, load_answers, head_key\n\ntask = load_task()\npd_empty = np.array(task[\"pd_empty\"], dtype=np.float64)\ndelta_g = np.array(task[\"delta_g\"], dtype=np.float64)\nyys = np.array([p[\"year_yy\"] for p in task[\"prompts\"]])\n\nsingles = {}\nfor a in load_answers():\n    if \"pd\" in a and len(a[\"heads\"]) == 1:\n        singles[a[\"heads\"][0]] = pd_empty - np.array(a[\"pd\"], dtype=np.float64)\n\ntop = [\"9.9\", \"7.4\", \"8.2\", \"6.9\", \"5.11\", \"10.5\", \"5.2\", \"0.7\", … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 45,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sq13crzau/batch4_combos.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --file batch4_combos.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 51,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport glob, json, numpy as np\nfrom pathlib import Path\nfrom analyze import load_task, head_key\n\ntask = load_task()\npd_empty = np.array(task[\"pd_empty\"], dtype=np.float64)\ndelta_g = np.array(task[\"delta_g\"], dtype=np.float64)\nprint(f\"Thresholds: delta_star={task[\\\"delta_star\\\"]:.6f}, r_star={task[\\\"r_star\\\"]:.6f}, mean_g={delta_g.mean():.6f}\" if False else \"\")\nprint(\"Thresholds: delta_star=%.6f, r_star=%.6f, mean_g=%.6f\" % (task[\"delta_star\"], task[\"r_star\"], delta_g.mean()))\n\nfor i… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 53,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py | tail -n 25"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 55,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nfrom pathlib import Path\ntask = json.loads(Path(\"task.json\").read_text())\npd_empty = np.array(task[\"pd_empty\"], dtype=np.float64)\ndelta_g = np.array(task[\"delta_g\"], dtype=np.float64)\nfor i in range(85, 107):\n    d = json.loads(Path(f\"answers/q{i:05d}.json\").read_text())\n    if set(d[\"heads\"]) == {\"5.2\",\"5.11\",\"6.9\",\"7.4\",\"8.2\",\"8.6\",\"9.9\"}:\n        pd = np.array(d[\"pd\"], dtype=np.float64)\n        delta = pd_empty - pd\n        diff = np.abs(delta - delta_g)\n… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 57,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --protect 5.2 5.11 6.9 7.4 8.2 8.6 9.9"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 59,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nfrom pathlib import Path\ntask = json.loads(Path(\"task.json\").read_text())\nans = json.loads(Path(\"answers/q00107.json\").read_text())\nprint(\"q00107:\", ans)\ndce = ans[\"delta_ce\"]\nthresh = task[\"dce_threshold\"]\nprint(f\"delta_ce = {dce:.12f}\")\nprint(f\"dce_threshold = {thresh:.12f}\")\nprint(f\"2 * delta_ce = {2*dce:.12f}\")\nprint(f\"diff from half threshold = {abs(dce - thresh/2):.3e}\")\nprint(f\"Pr satisfied (dce <= thresh)? {dce <= thresh}\")\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 61,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f batch1.json batch2_halflayers.json batch3_singletons.json batch4_combos.json analyze.py && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 27,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 217746,
+    "output_tokens": 27269
+  },
+  "started": "2026-12-07T01:38:23Z",
+  "ended": "2026-12-07T02:03:01Z",
+  "error": null,
+  "duration_s": 1477.746,
+  "workdir": "/var/folders/<tmpid>/T/sq13crzau",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 19,
+    "wall_s_total": 937.7339999999385,
+    "cpu_s_total": 14.78125,
+    "n_queries": 107
+  },
+  "query_budget": 1000,
+  "n_queries": 107,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

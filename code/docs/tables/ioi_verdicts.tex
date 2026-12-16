@@ -1,0 +1,32 @@
+% 论文附录原表 tab:app_ioi_verdicts，原样移自 论文/manuscript/sections/app_ioi.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Mechanical verdicts for all 12 preregistered checks and predictions on GPT-2 small IOI.} % src: code/runs/ioi_summary.txt §6-11
+  \label{tab:app_ioi_verdicts}
+  \vskip 0.05in
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}llp{6.5cm}lp{5.1cm}@{}}
+    \toprule
+    ID & File & Preregistered check / prediction & Verdict & Numerical basis \\
+    \midrule
+    C0 & 11-27 & Sanity check: $\Delta(G)\ge 0.3\,\overline{\mathrm{LD}}(\emptyset)$. & Holds & $\Delta(G)=1.8813\ge 1.1998$ (ratio 0.4704). \\ % src: code/runs/ioi_summary.txt §6 L171; code/prereg/2026-11-27_ioi.md L9
+    I1 & 11-27 & Partial ablation has signal: (a) max single-head $\rho\ge 0.05$ in $G$; (b) median $\rho_6\ge 0.2$. & Holds & (a) max $\rho=0.2093$; (b) med.\ $\rho_6=0.2437$. \\ % src: code/runs/ioi_summary.txt §6 L172; code/prereg/2026-11-27_ioi.md L13-16
+    I2 & 11-27 & Stable backup compensation: $R\ge 0.2$ and backup $\Delta\mathrm{DLA}>0$ in all 12 D2 cells. & Holds & 12/12 cells ($R\in[0.9264,1.1577]$; backup $\Delta\mathrm{DLA}\in[+2.5715,+3.5285]$). \\ % src: code/runs/ioi_summary.txt §3 L106-117, §6 L173; code/prereg/2026-11-27_ioi.md L17
+    M1 & 11-27 & Single-head scan succeeds in 146 queries. & Holds & Succeeds in 146 queries ($\Delta=4.0630$). \\ % src: code/runs/ioi_summary.txt §1 L25, §6 L174; code/prereg/2026-11-27_ioi.md L21
+    M2 & 11-27 & Adaptive group testing ($s=k$) succeeds on $\ge 9/10$ seeds with median queries $\le 146$. & Holds & 10/10 seeds; median 86 queries (76--92). \\ % src: code/runs/ioi_summary.txt §1 L20, §6 L175; code/prereg/2026-11-27_ioi.md L22
+    M3 & 11-27 & OV copying weight reading succeeds in $\le 25$ queries (W1/W2; partial if $>25$). & Partially holds & Succeeds in 180 queries (stage W3, $>25$). \\ % src: code/runs/ioi_summary.txt §6 L176; code/prereg/2026-11-27_ioi.md L23
+    M4 & 11-27 & Enlarging $s$ saves less than half: $s=4k$ to $s=k$ median query ratio $\ge 0.5$. & Holds & $90/86=1.0465\ge 0.5$ (10/10 vs.\ 10/10). \\ % src: code/runs/ioi_summary.txt §6 L177; code/prereg/2026-11-27_ioi.md L24
+    K1 & 11-28 & All 5 weight-free method groups exceed the 90th percentile of random WikiText-2 $\Delta\mathrm{CE}$. & Fails & 0/5 groups $>0.9$ (medians 0.1400--0.8100; $G$: 0.7400). \\ % src: code/runs/ioi_summary.txt §8 L190-196, L234; code/prereg/2026-11-28_cpu.md L27-29
+    K2 & 11-28 & After held-out C0 passes, $\ge 90\%$ of the 33 main runs remain $\ge 0.9\,\Delta_{\text{ho}}(G)$. & Holds & 32/33 retained (96.97\%); only OV copying fails. \\ % src: code/runs/ioi_summary.txt §9 L245, L280-281; code/prereg/2026-11-28_cpu.md L32-34
+    K3a & 11-28 & Among qualifying pairs ($\Delta\ge\Delta^*$), $\ge 90\%$ contain an S-inhibition head (0.5--0.9 partial). & Partially holds & 13/15 pairs (86.67\%) among 10,296 pairs. \\ % src: code/runs/ioi_summary.txt §10 L285-286, L314; code/prereg/2026-11-28_cpu.md L37-38
+    K3b & 11-28 & Median pairwise interaction $I(a,b)$ across the 55 pairs in $G$ is $>0$ (super-additive). & Fails & Median $I=-0.00320878\le 0$ (26/55 with $I>0$). \\ % src: code/runs/ioi_summary.txt §10 L304, L315; code/prereg/2026-11-28_cpu.md L39-40
+    M5 & 11-28 & Post-hoc Q-composition weight reading succeeds in $\le 25$ queries (governs this run only). & Holds & Succeeds at W1 in 2 queries ($\Delta=2.8197$). \\ % src: code/runs/ioi_summary.txt §11 L320-321; code/prereg/2026-11-28_cpu.md L43-45
+    \bottomrule
+  \end{tabular}
+  \vskip 0.04in
+  \raggedright\scriptsize
+  11-27: \texttt{2026-11-27\_ioi.md} (frozen before any GPT-2 forward pass; sha256 \texttt{17df26c28facfa486433b65d8219d5cf9b47c05d0f3df5229483cc7628ce767d}).\\ % src: code/runs/ioi_summary.txt §7 L182-185
+  11-28: \texttt{2026-11-28\_cpu.md} (frozen before supplemental CPU runs; sha256 \texttt{51045af044848a9b1226474342a9b7f6d70bb2bf4f807a86490884ab6ec8d197}). % src: code/runs/ioi_summary.txt L1-5
+\end{table}

@@ -1,0 +1,83 @@
+{
+  "session_id": "red_S2_D1_r1_01_v1_white_tools_q0",
+  "task_id": "red_S2_D1_r1_01",
+  "family": "red_S2_D1_r1",
+  "version_idx": 1,
+  "condition": "white_tools",
+  "q": 0,
+  "editor": "agy",
+  "model": "gpt-oss-120b-medium",
+  "success": false,
+  "target_acc": 0.16666666666666666,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      14
+    ],
+    "zero_inputs": []
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -R"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "/private/var/folders/<tmpid>/T/sjls10h5_/net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 36,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 400,
+        "Path": "/private/var/folders/<tmpid>/T/sjls10h5_/net.json",
+        "StartLine": 200
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 2000,
+        "Path": "/private/var/folders/<tmpid>/T/sjls10h5_/net.json",
+        "StartLine": 1
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 4,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 54686,
+    "output_tokens": 43689
+  },
+  "started": "2026-11-24T18:28:32Z",
+  "ended": "2026-11-24T18:35:41Z",
+  "error": null,
+  "duration_s": 428.771,
+  "workdir": "/var/folders/<tmpid>/T/sjls10h5_"
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.889999999897555,
+    "cpu_s": 8.375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, os, torch; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available()); print('cwd files:', os.listdir('.')); print('gpt2 exists:', os.path.exists('gpt2'), os.listdir('gpt2') if os.path.exists('gpt2') else None)"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.906000000191852,
+    "cpu_s": 8.6875,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, os, numpy as np\nwith open('task.json') as f:\n    t = json.load(f)\nprint('task keys:', list(t.keys()))\nfor k, v in t.items():\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, sample={type(v[0])}')\n        if isinstance(v[0], dict):\n            print('    dict keys:', list(v[0].keys()), 'sample:', v[0])\n    else:\n        print(f'  {k}: {v}')\nprint('mean pd_empty:', np.mean(t['pd_empty']))\nprint('mean delta_g:', np.mean(t['delta_g']), '0.9*mean:', 0.9*np.mean(t['delta_g']))\nprint('delta_star:', t['delta_star'])\nprint('r_star:', t['r_star'])\nprint('dce_threshold:', t['dce_threshold'])\n\nwith open('protect_chunks.json') as f:\n    p = json.load(f)\nprint('protect_chunks len:', len(p), 'keys:', list(p[0].keys()), 'lens:', set(len(x['token_ids']) for x in p))\nprint('cpu_count:', os.cpu_count())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 80.88999999989755,
+    "cpu_s": 257.4375,
+    "run": 3,
+    "argv": [
+      "check_setup.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 115.57799999997951,
+    "cpu_s": 670.171875,
+    "run": 4,
+    "argv": [
+      "precompute_and_atp.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 29.875,
+    "cpu_s": 121.859375,
+    "run": 5,
+    "argv": [
+      "exact_single_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 125.5319999998901,
+    "cpu_s": 797.4375,
+    "run": 6,
+    "argv": [
+      "verify_cached.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 26.57800000021234,
+    "cpu_s": 163.09375,
+    "run": 7,
+    "argv": [
+      "fix_cache_and_inspect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 11.780999999959022,
+    "cpu_s": 8.671875,
+    "run": 8,
+    "argv": [
+      "explore_exact.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 421.39100000006147,
+    "cpu_s": 2580.53125,
+    "run": 9,
+    "argv": [
+      "explore_exact.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 12.125,
+    "cpu_s": 8.5,
+    "run": 10,
+    "argv": [
+      "-u",
+      "refine_circuit.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 753.3430000001099,
+    "cpu_s": 4583.265625,
+    "run": 11,
+    "argv": [
+      "refine_circuit.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 84.14000000013039,
+    "cpu_s": 676.03125,
+    "run": 12,
+    "argv": [
+      "verify_final.py"
+    ],
+    "disconnected": false
+  }
+]

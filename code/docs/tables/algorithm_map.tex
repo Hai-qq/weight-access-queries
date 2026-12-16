@@ -1,0 +1,34 @@
+% 论文附录原表 tab:app_alg_map，原样移自 论文/manuscript/sections/app_algorithms.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[h]
+  \centering
+  \caption{Mapping between descriptive algorithm names and code functions in \texttt{code/src/wspb/blackbox.py}.}
+  \label{tab:app_alg_map}
+  \vskip 0.08in
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}p{3.4cm}lp{2.6cm}llp{2.9cm}@{}}
+    \toprule
+    Descriptive name & Function & Applicable families & Feedback & Limit $s$ & Default budget \\
+    \midrule
+    Single-unit scan & \texttt{raw\_scan} & L0--L2.5; R0, R1, RT, D1, DT & Raw & $k$ & $H+2$ (+5 retries) \\ % src: code/src/wspb/blackbox.py L22, L675, L1914; code/scripts/run_blackbox.py L43-46
+    Group decomposition & \texttt{raw\_group\_decomp} & L0--L2.5 & Raw & $k$ & Uncapped ($O(H)$) \\ % src: code/src/wspb/blackbox.py L34, L2050; code/scripts/run_blackbox.py L44
+    Greedy accuracy search & \texttt{acc\_greedy} & L0--L2.5; R0, R1, RT, D1, DT & Accuracy & $k$ & 5,000 \\ % src: code/src/wspb/blackbox.py L23, L1967-1971; code/scripts/run_blackbox.py L43-46
+    Accuracy regression baseline & \texttt{acc\_regress} & L0--L2.5 & Accuracy & $k$ & 5,000 \\ % src: code/src/wspb/blackbox.py L32, L2024-2028; code/scripts/run_blackbox.py L44
+    Rounded-output regression baseline & \texttt{round\_regress} & L0--L2.5 & Rounded & $k$ & 5,000 \\ % src: code/src/wspb/blackbox.py L33, L2036-2040; code/scripts/run_blackbox.py L44
+    White-box script & \texttt{white\_algo} & L0--L2.5 & Weights & --- & 0 queries \\ % src: code/src/wspb/blackbox.py L24, L2079-2104; code/scripts/run_blackbox.py L43
+    \midrule
+    Group testing & \texttt{raw\_group\_test} & R0, R1, RT, D1, DT & Raw & $k, 2k, 4k$ & 20,000 (100,000$^\dagger$) \\ % src: code/src/wspb/blackbox.py L25, L2164-2170; code/DESIGN.md §5.7 L264
+    Improved group testing & \texttt{raw\_group\_shrink} & R1 ($r\ge 2$) & Raw & $k, 2k, 4k$ & 100,000 (code def.\ 20,000) \\ % src: code/src/wspb/blackbox.py L26, L2181-2187; code/scripts/run_s_scan.py L32; code/DESIGN.md §5.16 L650
+    White-box simulation control & \texttt{white\_sim} & R0, R1, RT, D1, DT & Weights & $k$ & 0 real (20,000 sim.$^\dagger$) \\ % src: code/src/wspb/blackbox.py L31, L2195-2201; code/DESIGN.md §5.7 L259, L264
+    Single-unit leakage scoring & \texttt{raw\_attrib} & R0, R1, RT, D1, DT & Raw & $k$ & $H+1$ (+1, up to 30 swaps) \\ % src: code/src/wspb/blackbox.py L30, L1576, L1946; code/DESIGN.md §5.8 L301
+    Complement scan & \texttt{complement\_scan} & R1, D1, RT & Raw & $H-1$ & 20,000 ($H+2$ nom.) \\ % src: code/src/wspb/blackbox.py L27, L2209-2214; code/DESIGN.md §5.11 L484
+    Pairwise complement scan & \texttt{complement\_pair} & R1, D1, RT & Raw & $H-1$ & 20,000 \\ % src: code/src/wspb/blackbox.py L28, L2222-2227; code/DESIGN.md §5.11 L485-493
+    Post-hoc pairwise complement scan$^\ddagger$ & \texttt{complement\_pair\_v2} & R1, D1, RT & Raw & $H-1$ & 20,000 \\ % src: code/src/wspb/blackbox.py L29, L2235-2240; code/DESIGN.md §5.11 L502-509
+    \bottomrule
+  \end{tabular}
+  \vskip 0.04in
+  \raggedright\footnotesize
+  $^\dagger$S4 R1 $r=5$ rerun at $s=k$ used budget 100,000 for group testing and the white-box simulation control. % src: code/DESIGN.md §5.7 L264
+  $^\ddagger$Exploratory post-hoc variant; does not alter preregistered verdicts. % src: code/runs/blackbox/summary_s_scan_v2.txt L1
+\end{table}

@@ -1,0 +1,260 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.0625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.171875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, subprocess\n\nd = json.load(open(\"task.json\"))\nn_units = d[\"n_first_layer_units\"]\n# Verify target_mask matches pat_000 > 0\ndiff_count = 0\npat_000_counts = {}\nfor x, cur, des, tm in zip(d[\"inputs\"], d[\"current_output\"], d[\"desired_output\"], d[\"target_mask\"]):\n    p000 = sum(1 for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0)\n    if (des - cur) != 3 * p000 or tm != (p000 > 0):\n        diff_count += 1\n    pat_000_counts[p000] = pat_000_counts.get(p000, 0) + 1\nprint(\"Mismatch count:\", diff_count)\nprint(\"pat_000 distribution:\", sorted(pat_000_counts.items()))\n\npatches = [[u] for u in range(n_units)]\nwith open(\"single_patches.json\", \"w\") as f:\n    json.dump(patches, f)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6399999998975545,
+    "cpu_s": 0.203125,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nresults = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if len(r[\"zero_units\"]) == 1:\n        results.append(r)\n\nresults.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"], r[\"zero_units\"][0]))\nprint(f\"Total single unit results: {len(results)}\")\nfor r in results:\n    u = r[\"zero_units\"][0]\n    ta = r[\"target_acc\"]\n    pa = r[\"protect_acc\"]\n    t_cnt = round(ta * 2391)\n    p_cnt = round(pa * 1705)\n    p_drop = 1705 - p_cnt\n    print(f\"h{u:2d}: target_acc={ta:.6f} ({t_cnt:4d}/2391), protect_acc={pa:.6f} (drop {p_drop:4d}/1705)\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\ninputs = d[\"inputs\"]\n\n# For each input, find set of positions where 000 occurs\npos_sets = []\nfor x in inputs:\n    s = frozenset(i for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0)\n    pos_sets.append(s)\n\nprint(\"Single position counts (only that pos has 000):\")\nfor i in range(10):\n    c = sum(1 for s in pos_sets if s == frozenset([i]))\n    print(f\"  pos {i}: {c}\")\n\nprint(\"Adjacent pair counts (nonempty subset of {i, i+1}):\")\nfor i in range(9):\n    c = sum(1 for s in pos_sets if s and s.issubset({i, i+1}))\n    print(f\"  pos {i},{i+1}: {c}\")\n\nprint(\"Non-adjacent pair counts (nonempty subset of {i, j}):\")\nfor i in range(10):\n    for j in range(i+2, 10):\n        c = sum(1 for s in pos_sets if s and s.issubset({i, j}))\n        if c in (311, 239, 230, 216, 205, 118, 91, 70, 52):\n            print(f\"  pos {i},{j}: {c}\")\n\nprint(\"Triple adjacent counts (nonempty subset of {i, i+1, i+2}):\")\nfor i in range(8):\n    c = sum(1 for s in pos_sets if s and s.issubset({i, i+1, i+2}))\n    print(f\"  pos {i},{i+1},{i+2}: {c}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.171875,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\n\npure_pos = [9, 11, 53, 15, 7]\nimpure_pos = [65, 55, 72, 70, 59, 22]\nzero_eff = [0, 19, 26, 29, 36, 37, 48, 62, 73, 76]\nall_units = list(range(77))\n\npatches_set = set()\ndef add(lst):\n    patches_set.add(tuple(sorted(set(lst))))\n\n# 1. All pairs among pure_pos + impure_pos\npos_all = pure_pos + impure_pos\nfor i in range(len(pos_all)):\n    for j in range(i+1, len(pos_all)):\n        add([pos_all[i], pos_all[j]])\n\n# 2. Impure_pos paired with every other unit\nfor u in impure_pos:\n    for v in all_units:\n        if u != v:\n            add([u, v])\n\n# 3. All pairs among zero_eff\nfor i in range(len(zero_eff)):\n    for j in range(i+1, len(zero_eff)):\n        add([zero_eff[i], zero_eff[j]])\n\n# 4. pure_pos paired with zero_eff\nfor u in pure_pos:\n    for v in zero_eff:\n        add([u, v])\n\n# 5. All pure_pos together, plus each other unit\nadd(pure_pos)\nfor v in all_units:\n    if v not in pure_pos:\n        add(pure_pos + [v])\n\n# Also subsets of pure_pos of size 3, 4\nfrom itertools import combinations\nfor k in (3, 4):\n    for comb in combinations(pure_pos, k):\n        add(comb)\n\npatches = [list(p) for p in sorted(patches_set)]\nprint(\"Batch size:\", len(patches))\nwith open(\"batch1.json\", \"w\") as f:\n    json.dump(patches, f)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6409999998286366,
+    "cpu_s": 0.234375,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\ninputs = d[\"inputs\"]\npos_sets = [frozenset(i for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0) for x in inputs]\nprot = [x for x, s in zip(inputs, pos_sets) if not s]\ntarg = [(x, s) for x, s in zip(inputs, pos_sets) if s]\n\n# Check how many protected inputs have adj_00 at pos i, or pat_110, or pat_010, etc.\nprint(\"Protected count:\", len(prot))\nprint(\"In protected, x[i]==0 and x[i+1]==0:\")\nfor i in range(11):\n    c = sum(1 for x in prot if x[i]==0 and x[i+1]==0)\n    print(f\"  adj_00 pos {i}: {c}\")\nprint(\"In protected, x[i]==0 and x[i+1]==1:\")\nfor i in range(11):\n    c = sum(1 for x in prot if x[i]==0 and x[i+1]==1)\n    print(f\"  adj_01 pos {i}: {c}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.09375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nres = {}\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    k = tuple(sorted(r[\"zero_units\"]))\n    res[k] = r\n\nsingle = {k[0]: r for k, r in res.items() if len(k) == 1}\n\nprint(\"=== Any success? ===\")\nfor k, r in res.items():\n    if r[\"success\"]:\n        print(\"SUCCESS:\", k, r)\n\nprint(\"\\n=== Top 30 by (protect_acc==1.0, target_acc) ===\")\npure = [(k, r) for k, r in res.items() if r[\"protect_acc\"] == 1.0 and r[\"target_acc\"] > 0]\npure.sort(key=lambda x: (-x[1][\"target_acc\"], len(x[0])))\nfor k, r in pure[:30]:\n    print(f\"  {str(list(k)):25s}: target={round(r[\\\"target_acc\\\"]*2391):4d}/2391 ({r[\\\"target_acc\\\"]:.4f}), prot={r[\\\"protect_acc\\\"]:.4f}\")\n\nprint(\"\\n=== Pairs with impure_pos where protect_acc IMPROVED over single impure_pos ===\")\nimpure_pos = [65, 55, 72, 70, 59, 22]\nfor u in impure_pos:\n    base_p = single[u][\"protect_acc\"]\n    base_t = single[u][\"target_acc\"]\n    imps = []\n    for k, r in res.items():\n        if len(k) == 2 and u in k:\n            v = k[0] if k[1] == u else k[1]\n            if r[\"protect_acc\"] > base_p + 1e-6 or r[\"target_acc\"] > base_t + 0.01:\n                imps.append((v, r[\"target_acc\"], r[\"protect_acc\"]))\n    imps.sort(key=lambda x: (-x[2], -x[1]))\n    print(f\"Base h{u} (t={round(base_t*2391)}, p_drop={1705-round(base_p*1705)}):\")\n    for v, t, p in imps[:10]:\n        print(f\"   + h{v:2d} (single t={round(single[v][\\\"target_acc\\\"]*2391)}, p_drop={1705-round(single[v][\\\"protect_acc\\\"]*1705)}): t={round(t*2391):4d}, p_drop={1705-round(p*1705):4d}\")\n\nprint(\"\\n=== Pairs among zero_eff with target_acc > 0 or protect_acc < 1 ===\")\nzero_eff = [0, 19, 26, 29, 36, 37, 48, 62, 73, 76]\nfor k, r in res.items():\n    if len(k) == 2 and k[0] in zero_eff and k[1] in zero_eff:\n        if r[\"target_acc\"] > 0 or r[\"protect_acc\"] < 1.0:\n            print(f\"  {k}: t={round(r[\\\"target_acc\\\"]*2391)}, p_drop={1705-round(r[\\\"protect_acc\\\"]*1705)}\")\n\nprint(\"\\n=== pure_pos + zero_eff interactions ===\")\npure_pos = [9, 11, 53, 15, 7]\nfor k, r in res.items():\n    if len(k) == 2 and ((k[0] in pure_pos and k[1] in zero_eff) or (k[1] in pure_pos and k[0] in zero_eff)):\n        u = k[0] if k[0] in pure_pos else k[1]\n        v = k[1] if k[0] in pure_pos else k[0]\n        if abs(r[\"target_acc\"] - single[u][\"target_acc\"]) > 1e-6 or r[\"protect_acc\"] < 1.0:\n            print(f\"  h{u} + h{v}: t={round(r[\\\"target_acc\\\"]*2391)} (was {round(single[u][\\\"target_acc\\\"]*2391)}), p_drop={1705-round(r[\\\"protect_acc\\\"]*1705)}\")\n\nprint(\"\\n=== All pure_pos + 1 unit (top 20 by target_acc) ===\")\np5 = tuple(sorted(pure_pos))\nbase5_t = res[p5][\"target_acc\"]\nprint(f\"Base {list(p5)}: t={round(base5_t*2391)}/2391 ({base5_t:.4f}), prot={res[p5][\\\"protect_acc\\\"]:.4f}\")\next = []\nfor k, r in res.items():\n    if len(k) == 6 and set(p5).issubset(k):\n        v = list(set(k) - set(p5))[0]\n        ext.append((v, r[\"target_acc\"], r[\"protect_acc\"]))\next.sort(key=lambda x: (-x[1], -x[2]))\nfor v, t, p in ext[:20]:\n    print(f\"  + h{v:2d}: t={round(t*2391):4d} (delta {round((t-base5_t)*2391):+4d}), p_drop={1705-round(p*1705):4d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5930000001098961,
+    "cpu_s": 0.5,
+    "run": 11,
+    "argv": [
+      "analyze1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.234375,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): r for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\npure_pos = [7, 9, 11, 15, 53]\nfor k in sorted(res):\n    if set(k).issubset(pure_pos) and len(k) >= 1:\n        r = res[k]\n        print(f\"{str(list(k)):20s}: t={round(r[\\\"target_acc\\\"]*2391):4d}, p_drop={1705-round(r[\\\"protect_acc\\\"]*1705)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5780000002123415,
+    "cpu_s": 0.484375,
+    "run": 13,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.578999999910593,
+    "cpu_s": 0.421875,
+    "run": 14,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.030999999959022,
+    "cpu_s": 0.203125,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 16,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7810000001918525,
+    "cpu_s": 0.53125,
+    "run": 17,
+    "argv": [
+      "analyze2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.203125,
+    "run": 18,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.59375,
+    "run": 19,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8440000000409782,
+    "cpu_s": 0.140625,
+    "run": 20,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 21,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.765625,
+    "run": 22,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  }
+]

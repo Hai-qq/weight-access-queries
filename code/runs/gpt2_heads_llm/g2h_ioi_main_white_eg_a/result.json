@@ -1,0 +1,384 @@
+{
+  "session_id": "g2h_ioi_main_white_eg_a",
+  "task_id": "ioi_eval",
+  "family": "gpt2_heads",
+  "version_idx": 7,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.1",
+      "9.3",
+      "9.7",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.7",
+      "10.8",
+      "11.1",
+      "11.3"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, os, torch\nprint('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', hasattr(torch.backends, 'mps') and torch.backends.mps.is_available())\nif torch.cuda.is_available():\n    print('device:', torch.cuda.get_device_name(0))\nprint('cwd:', os.getcwd(), 'ls:', sorted(os.listdir('.')))\nif os.path.exists('gpt2'):\n    print('gpt2:', sorted(os.listdir('gpt2')))\nwith open('task.json') as f:\n    t = json.load(f)\nprint('task keys:', list(t.keys()))\nfor k, v in t.… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 6,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "ByteOffset": 200000,
+        "EndLine": 1,
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/inspect_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 14,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 inspect_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "52caed6b-b3fe-4215-8216-ef9c7cd123a6/task-14"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 20,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/Users/<user>/.gemini/antigravity-cli/brain/52caed6b-b3fe-4215-8216-ef9c7cd123a6/.system_generated/tasks/task-14.log"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 24,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/bench_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 26,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 bench_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/bench_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 bench_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 36,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/Users/<user>/.gemini/antigravity-cli/brain/52caed6b-b3fe-4215-8216-ef9c7cd123a6/.system_generated/steps/32/output.txt"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 38,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 40,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/phase1_analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 42,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/phase1_analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 44,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 phase1_analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 48,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "52caed6b-b3fe-4215-8216-ef9c7cd123a6/task-44"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 52,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/Users/<user>/.gemini/antigravity-cli/brain/52caed6b-b3fe-4215-8216-ef9c7cd123a6/.system_generated/steps/44/output.txt"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 54,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/phase2_find_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 56,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/phase2_find_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 58,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 phase2_find_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 60,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/phase2_find_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 62,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 phase2_find_g.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 66,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/skd5xga01/verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 68,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 72,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f inspect_setup.py bench_and_atp.py phase1_analyze.py phase2_find_g.py verify_final.py cache_atp_delta.npy cache_exact_single_ioi.npy cache_ref_means_ioi.pt cache_ref_means_prot.pt && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 28,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 400217,
+    "output_tokens": 51490
+  },
+  "started": "2026-12-07T01:45:41Z",
+  "ended": "2026-12-07T02:26:14Z",
+  "error": null,
+  "duration_s": 2432.631,
+  "workdir": "/var/folders/<tmpid>/T/skd5xga01",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 8,
+    "wall_s_total": 1578.0939999998081,
+    "cpu_s_total": 8229.0,
+    "n_queries": 0
+  }
+}

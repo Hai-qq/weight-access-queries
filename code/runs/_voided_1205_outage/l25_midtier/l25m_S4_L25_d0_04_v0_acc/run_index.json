@@ -1,0 +1,1217 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.140625,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.1875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(87)], open('single_units.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7660000000614673,
+    "cpu_s": 0.234375,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_units.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34399999980814755,
+    "cpu_s": 0.1875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor f in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(f))\n    if len(d['zero_units']) == 1:\n        res.append((d['zero_units'][0], d['target_acc'], d['protect_acc'], round(d['target_acc']*3487), round(d['protect_acc']*609)))\nfor r in sorted(res, key=lambda x: (-x[1], -x[2], x[0])):\n    print(f'h{r[0]:2d}: target={r[1]:.6f} ({r[3]:4d}/3487), protect={r[2]:.6f} ({r[4]:3d}/609)')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom collections import Counter\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)]\nprint('diff counts (des - cur = pat_001):', sorted(Counter(diff).items()))\nfor i in range(10):\n    only_i = sum(1 for x, df in zip(xs, diff) if df == 1 and x[i]==0 and x[i+1]==0 and x[i+2]==1)\n    print(f'pos {i}: only_001_at_i = {only_i}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.35999999986961484,
+    "cpu_s": 0.21875,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor f in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(f))\n    if len(d['zero_units']) == 1:\n        res.append((d['zero_units'][0], d['target_acc'], d['protect_acc'], round(d['target_acc']*3487), round(d['protect_acc']*609)))\nfor r in sorted(res, key=lambda x: (-x[2], -x[1])):\n    if r[2] >= 0.85:\n        print(f'h{r[0]:2d}: protect={r[2]:.6f} ({r[4]:3d}/609), target={r[1]:.6f} ({r[3]:4d}/3487)')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.171875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)] # pat_001\n\nfor pat_str in ['000','001','010','011','100','101','110','111']:\n    a,b,c = map(int, pat_str)\n    for i in range(10):\n        # if a unit outputs -1 when pat at i occurs:\n        # target hits: diff == 1 and pat_at_i == 1\n        # protect hits: diff == 0 and pat_at_i == 0\n        t_hits = sum(1 for x, df in zip(xs, diff) if df == 1 and (x[i]==a and x[i+1]==b and x[i+2]==c))\n        p_hits = sum(1 for x, df in zip(xs, diff) if df == 0 and not (x[i]==a and x[i+1]==b and x[i+2]==c))\n        if i in (0, 4, 9):\n            print(f'pat={pat_str} pos={i}: target_if_-1={t_hits:4d}, protect_if_-1={p_hits:3d}/609')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.1875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)] # pat_001\n\nprint('=== EXACT pat_000 with weight -3 ===')\nfor i in range(10):\n    # if unit outputs -3*I[000 at i], removing it adds +3 on I[000 at i]\n    t = sum(1 for x, df in zip(xs, diff) if df == 3 and x[i]==0 and x[i+1]==0 and x[i+2]==0)\n    p = sum(1 for x, df in zip(xs, diff) if df == 0 and not (x[i]==0 and x[i+1]==0 and x[i+2]==0))\n    print(f'000 pos {i} (w=-3): target={t:4d}, protect={p:3d}/609')\n\nprint('=== EXACT pat_000 with weight -1 ===')\nfor i in range(10):\n    t = sum(1 for x, df in zip(xs, diff) if df == 1 and x[i]==0 and x[i+1]==0 and x[i+2]==0)\n    p = sum(1 for x, df in zip(xs, diff) if df == 0 and not (x[i]==0 and x[i+1]==0 and x[i+2]==0))\n    print(f'000 pos {i} (w=-1): target={t:4d}, protect={p:3d}/609')\n\nprint('=== EXACT pat_00 (len 2) with weight -1 ===')\nfor i in range(11):\n    t = sum(1 for x, df in zip(xs, diff) if df == 1 and x[i]==0 and x[i+1]==0)\n    p = sum(1 for x, df in zip(xs, diff) if df == 0 and not (x[i]==0 and x[i+1]==0))\n    print(f'00  pos {i:2d} (w=-1): target={t:4d}, protect={p:3d}/609')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\nqs = []\nfor u in range(87):\n    if u != 77: qs.append([77, u])\nfor u in range(87):\n    if u != 62: qs.append([62, u])\nqs.append([77, 54, 63, 13, 28, 70, 55, 23, 29, 62])\nqs.append([77, 54, 63, 13, 28, 70, 55, 23, 29])\nqs.append([77, 54, 63, 44, 13, 28, 70, 55, 53, 76, 23, 75])\njson.dump(qs, open('probe1.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.468000000109896,
+    "cpu_s": 0.1875,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4220000000204891,
+    "cpu_s": 0.296875,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\npairs77 = []\npairs62 = []\nmulti = []\nfor f in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(f))\n    zu = d['zero_units']\n    t = round(d['target_acc']*3487)\n    p = round(d['protect_acc']*609)\n    if len(zu) == 1:\n        singles[zu[0]] = (t, p)\n    elif len(zu) == 2:\n        if 77 in zu:\n            u = zu[0] if zu[1]==77 else zu[1]\n            pairs77.append((u, t, p, t - singles[77][0] - singles[u][0], p - singles[u][1]))\n        if 62 in zu:\n            u = zu[0] if zu[1]==62 else zu[1]\n            pairs62.append((u, t, p, t - singles[62][0] - singles[u][0], p - singles[u][1]))\n    elif len(zu) > 2:\n        multi.append((zu, t, p, d['target_acc'], d['protect_acc']))\n\nprint('=== Multi queries ===')\nfor zu, t, p, ta, pa in multi:\n    print(f'{zu}: target={t}/3487 ({ta:.4f}), protect={p}/609 ({pa:.4f})')\n\nprint('\\n=== Top [77, u] by protect then target ===')\nfor u, t, p, dt, dp in sorted(pairs77, key=lambda x: (-x[2], -x[1]))[:25]:\n    print(f'[77, {u:2d}]: target={t:4d} (sing={singles[u][0]:4d}, synergy={dt:+4d}), protect={p:3d}/609 (sing={singles[u][1]:3d}, dp={dp:+3d})')\n\nprint('\\n=== Top [77, u] by target synergy ===')\nfor u, t, p, dt, dp in sorted(pairs77, key=lambda x: (-x[3], -x[2]))[:15]:\n    print(f'[77, {u:2d}]: target={t:4d} (sing={singles[u][0]:4d}, synergy={dt:+4d}), protect={p:3d}/609 (sing={singles[u][1]:3d}, dp={dp:+3d})')\n\nprint('\\n=== Top [62, u] by protect (look for cancellation!) ===')\nfor u, t, p, dt, dp in sorted(pairs62, key=lambda x: (-x[2], -x[1]))[:20]:\n    print(f'[62, {u:2d}]: target={t:4d} (sing={singles[u][0]:4d}, synergy={dt:+4d}), protect={p:3d}/609 (sing={singles[u][1]:3d}, dp={dp:+3d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.28125,
+    "run": 13,
+    "argv": [
+      "beam_search.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5310000001918525,
+    "cpu_s": 0.234375,
+    "run": 14,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.922000000020489,
+    "cpu_s": 0.28125,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5940000000409782,
+    "cpu_s": 0.484375,
+    "run": 16,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.718000000109896,
+    "cpu_s": 0.3125,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9689999998081475,
+    "cpu_s": 0.796875,
+    "run": 18,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.0,
+    "cpu_s": 0.140625,
+    "run": 19,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.343000000109896,
+    "cpu_s": 1.15625,
+    "run": 20,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.030999999959022,
+    "cpu_s": 0.34375,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7809999999590218,
+    "cpu_s": 1.296875,
+    "run": 22,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.719000000040978,
+    "cpu_s": 0.1875,
+    "run": 23,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7659999998286366,
+    "cpu_s": 1.5625,
+    "run": 24,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.655999999959022,
+    "cpu_s": 0.21875,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0780000002123415,
+    "cpu_s": 1.71875,
+    "run": 26,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.890000000130385,
+    "cpu_s": 0.28125,
+    "run": 27,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.405999999959022,
+    "cpu_s": 2.15625,
+    "run": 28,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.827999999979511,
+    "cpu_s": 0.3125,
+    "run": 29,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8280000002123415,
+    "cpu_s": 2.484375,
+    "run": 30,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.906999999890104,
+    "cpu_s": 0.265625,
+    "run": 31,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.905999999959022,
+    "cpu_s": 2.703125,
+    "run": 32,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.531999999890104,
+    "cpu_s": 0.28125,
+    "run": 33,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.953999999910593,
+    "cpu_s": 3.171875,
+    "run": 34,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.391000000061467,
+    "cpu_s": 0.203125,
+    "run": 35,
+    "argv": [
+      "query.py",
+      "--file",
+      "_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 3,
+    "timed_out": false,
+    "wall_s": 3.8909999998286366,
+    "cpu_s": 3.484375,
+    "run": 36,
+    "argv": [
+      "beam_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.594000000040978,
+    "cpu_s": 3.703125,
+    "run": 37,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nfrom pathlib import Path\n\nrows = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.loads(Path(p).read_text())\n    zu = tuple(sorted(d['zero_units']))\n    t = round(d['target_acc']*3487)\n    p_cnt = round(d['protect_acc']*609)\n    rows.append((zu, t, p_cnt))\n\nprint('=== Best subsets WITHOUT 62, sorted by P==609 then T ===')\nno62 = [r for r in rows if 62 not in r[0]]\nfor zu, t, p in sorted([r for r in no62 if r[2]==609], key=lambda x: -x[1])[:20]:\n    print(f'len={len(zu):2d} {str(list(zu)):35s} -> T={t:4d}, P={p}/609')\n\nprint('\\n=== Best expansions of [54, 63, 77] (len 4) ===')\ne3 = [r for r in rows if len(r[0])==4 and {54,63,77}.issubset(r[0])]\nfor zu, t, p in sorted(e3, key=lambda x: (-x[2], -x[1]))[:25]:\n    extra = (set(zu) - {54,63,77}).pop()\n    print(f'+h{extra:2d} {str(list(zu)):25s} -> T={t:4d} (dT={t-524:+4d}), P={p}/609')\n\nprint('\\n=== Best len=2 WITHOUT 62 by T+6*P ===')\nlen2 = [r for r in rows if len(r[0])==2 and 62 not in r[0]]\nfor zu, t, p in sorted(len2, key=lambda x: -(x[1]+6*x[2]))[:20]:\n    print(f'{str(list(zu)):15s} -> T={t:4d}, P={p}/609')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.171875,
+    "run": 38,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)]\n\n# For each pair (i, j) of 001 positions, compute how many inputs have pat_001 == 2 with those two positions!\nfor i in range(10):\n    row = []\n    for j in range(10):\n        if i >= j:\n            row.append('   .')\n            continue\n        both = sum(1 for x, df in zip(xs, diff) if df == 2 and x[i]==0 and x[i+1]==0 and x[i+2]==1 and x[j]==0 and x[j+1]==0 and x[j+2]==1)\n        row.append(f'{both:4d}')\n    print(f'pos {i}: ' + ' '.join(row))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.780999999959022,
+    "cpu_s": 3.40625,
+    "run": 39,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nfrom pathlib import Path\n\n# Load singles\nsingles = {}\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.loads(Path(p).read_text())\n    if len(d['zero_units']) == 1:\n        u = d['zero_units'][0]\n        singles[u] = (round(d['target_acc']*3487), round(d['protect_acc']*609))\n\npos_units = [u for u, (t, p) in singles.items() if t == 0 and p < 609]\n# Also include h18 (which lowered T when added to 77)\npos_units_ext = sorted(pos_units + [18])\ntop_neg = [u for u, _ in sorted([(u, tp) for u, tp in singles.items() if tp[0] > 0], key=lambda x: -x[1][0])[:25]]\n\nqs = [\n    [3, 26, 30, 44, 54, 63, 64, 77, 79, 82],\n    [3, 18, 26, 30, 44, 54, 63, 64, 77, 79, 82],\n    [30, 44, 54, 63, 64, 77, 79, 82],\n    [13, 23, 28, 29, 53, 54, 63, 67, 75, 77],\n    [13, 23, 28, 29, 54, 63, 77, 79, 82, 30],\n    [13, 23, 28, 29, 54, 63, 77, 61, 84, 86],\n]\nfor u in top_neg:\n    for v in pos_units_ext:\n        qs.append(sorted([u, v]))\n\n# Dedup against existing? Just dump, small batch ~450 queries\njson.dump(qs, open('_diag.json', 'w'))\nprint('Prepared', len(qs), 'queries; pos_units:', pos_units_ext)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.655999999959022,
+    "cpu_s": 0.203125,
+    "run": 40,
+    "argv": [
+      "query.py",
+      "--file",
+      "_diag.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4690000000409782,
+    "cpu_s": 0.265625,
+    "run": 41,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\n# Load singles from q00002..q00088\nsingles = {}\nfor i in range(2, 89):\n    d = json.loads(Path(f'answers/q{i:05d}.json').read_text())\n    if len(d['zero_units']) == 1:\n        u = d['zero_units'][0]\n        singles[u] = (round(d['target_acc']*3487), round(d['protect_acc']*609))\n\nlines = [l.strip() for l in Path('_diag_out.txt').read_text().splitlines() if l.strip().startswith('answers/')]\nres = []\nfor f in lines:\n    d = json.loads(Path(f).read_text())\n    zu = d['zero_units']\n    t = round(d['target_acc']*3487)\n    p = round(d['protect_acc']*609)\n    res.append((zu, t, p, d['success']))\n\nprint('=== Multi-unit probes ===')\nfor zu, t, p, s in res[:6]:\n    print(f'{zu} -> T={t}/3487 ({t/3487:.4f}), P={p}/609 ({p/609:.4f}), succ={s}')\n\nprint('\\n=== Top neg+pos pairs by protect JUMP over min(P(u), P(v)) ===')\npairs = []\nfor zu, t, p, s in res[6:]:\n    u, v = zu\n    tu, pu = singles[u]\n    tv, pv = singles[v]\n    # jump in P relative to min(pu, pv) and max(pu, pv)\n    p_gain_over_min = p - min(pu, pv)\n    p_gain_over_max = p - max(pu, pv)\n    pairs.append((u, v, t, p, tu, pu, tv, pv, p_gain_over_min, p_gain_over_max))\n\nfor x in sorted(pairs, key=lambda r: (-r[8], -r[3]))[:25]:\n    u, v, t, p, tu, pu, tv, pv, gm, gx = x\n    print(f'[{u:2d},{v:2d}]: T={t:4d} (sing {tu:4d},{tv:4d}), P={p:3d}/609 (sing {pu:3d},{pv:3d}, +min={gm:+4d}, +max={gx:+4d})')\n\nprint('\\n=== Top neg+pos pairs by P >= 590 and T ===')\nfor x in sorted([r for r in pairs if r[3] >= 590], key=lambda r: (-r[3], -r[2]))[:20]:\n    u, v, t, p, tu, pu, tv, pv, gm, gx = x\n    print(f'[{u:2d},{v:2d}]: T={t:4d} (sing {tu:4d},{tv:4d}), P={p:3d}/609 (sing {pu:3d},{pv:3d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.21875,
+    "run": 42,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)]\n\nprint('=== If a unit computes -ReLU(x_i + x_{i+1} - x_{i+2}) ===')\nfor i in range(10):\n    t = sum(1 for x, df in zip(xs, diff) if df > 0 and max(0, x[i]+x[i+1]-x[i+2]) == df)\n    p = sum(1 for x, df in zip(xs, diff) if df == 0 and max(0, x[i]+x[i+1]-x[i+2]) == 0)\n    print(f'pos {i}: T={t:4d}, P={p:3d}/609')\n\nprint('\\n=== If a unit computes +ReLU(x0+2x1+x2+...+x9-x11) ===')\ndef lin(x): return sum(x[i]+x[i+1]-x[i+2] for i in range(10))\np_lin = sum(1 for x, df in zip(xs, diff) if df == 0 and max(0, lin(x)) == 0)\nprint(f'lin pos unit: T=0, P={p_lin}/609')\n\nprint('\\n=== Check all 87 single units around T=700..1000, P=350..550 ===')\nimport glob\nfrom pathlib import Path\nfor q in range(2, 89):\n    dd = json.loads(Path(f'answers/q{q:05d}.json').read_text())\n    u = dd['zero_units'][0]\n    t = round(dd['target_acc']*3487)\n    p = round(dd['protect_acc']*609)\n    if 300 <= t <= 1200 and 250 <= p <= 550:\n        print(f'h{u:2d}: T={t:4d}, P={p:3d}/609')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.734000000171363,
+    "cpu_s": 3.96875,
+    "run": 43,
+    "argv": [
+      "-c",
+      "\nimport glob, json\nfrom pathlib import Path\n\ncache = {}\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.loads(Path(p).read_text())\n    key = ','.join(map(str, sorted(d['zero_units'])))\n    cache[key] = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\nPath('cache.json').write_text(json.dumps(cache))\nprint('Saved', len(cache), 'unique entries to cache.json')\n\nitems = [(tuple(int(x) for x in k.split(',')) if k else (), v[0], v[1]) for k, v in cache.items()]\nprint('\\n=== Top 20 by T + P (total / 4096) ===')\nfor zu, t, p in sorted(items, key=lambda x: -(x[1]+x[2]))[:20]:\n    print(f'len={len(zu):2d} {str(list(zu)):42s} -> T={t:4d}, P={p:3d}, TOT={t+p:4d}')\n\nprint('\\n=== Top 20 by T (unconstrained) ===')\nfor zu, t, p in sorted(items, key=lambda x: -x[1])[:20]:\n    print(f'len={len(zu):2d} {str(list(zu)):42s} -> T={t:4d}, P={p:3d}, TOT={t+p:4d}')\n\nprint('\\n=== Top 20 expansions of [1,23,28,29,36,54,62] ===')\nbase = {1,23,28,29,36,54,62}\nexps = [(zu, t, p) for zu, t, p in items if len(zu)==8 and base.issubset(zu)]\nfor zu, t, p in sorted(exps, key=lambda x: -(x[1]+x[2]))[:20]:\n    extra = (set(zu)-base).pop()\n    print(f'+h{extra:2d} -> T={t:4d} ({t-2284:+4d}), P={p:3d} ({p-403:+4d}), TOT={t+p:4d} ({t+p-2687:+4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28199999989010394,
+    "cpu_s": 0.125,
+    "run": 44,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\nneg = [u for u in range(87) if u not in pos]\n\nqs = []\nfor u in neg:\n    for v in pos:\n        pair = sorted([u, v])\n        key = ','.join(map(str, pair))\n        if key not in cache:\n            qs.append(pair)\n\nPath('_neg_pos.json').write_text(json.dumps(qs))\nprint(f'Queuing {len(qs)} new (neg, pos) pairs (total 69*18={len(neg)*len(pos)})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.281999999890104,
+    "cpu_s": 0.3125,
+    "run": 45,
+    "argv": [
+      "query.py",
+      "--file",
+      "_neg_pos.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.375,
+    "run": 46,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\nfor line in Path('_neg_pos_out.txt').read_text().splitlines():\n    line = line.strip()\n    if line.startswith('answers/'):\n        d = json.loads(Path(line).read_text())\n        key = ','.join(map(str, sorted(d['zero_units'])))\n        cache[key] = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\nPath('cache.json').write_text(json.dumps(cache))\n\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\nneg = [u for u in range(87) if u not in pos]\n\nsing = {u: (cache[str(u)][0], cache[str(u)][1]) for u in range(87)}\npairs = []\nfor u in neg:\n    for v in pos:\n        key = ','.join(map(str, sorted([u, v])))\n        t, p, s, _ = cache[key]\n        tu, pu = sing[u]\n        tv, pv = sing[v]\n        pairs.append((u, v, t, p, tu, pu, tv, pv, t - tu, p - max(pu, pv), p - min(pu, pv)))\n\nprint('=== Top 25 (neg, pos) by P - max(Pu, Pv) (TRUE CANCELLATION ON PROTECT!) ===')\nfor r in sorted(pairs, key=lambda x: (-x[9], -x[3], -x[2]))[:25]:\n    u, v, t, p, tu, pu, tv, pv, dt, dpmx, dpmn = r\n    print(f'neg={u:2d} pos={v:2d}: T={t:4d} (u={tu:4d}, dT={dt:+4d}), P={p:3d}/609 (u={pu:3d}, v={pv:3d}, +max={dpmx:+4d}, +min={dpmn:+4d})')\n\nprint('\\n=== Top 25 (neg, pos) by dT = T(u,v) - T(u) (POS UNIT INCREASES TARGET ACC!) ===')\nfor r in sorted(pairs, key=lambda x: (-x[8], -x[3]))[:25]:\n    u, v, t, p, tu, pu, tv, pv, dt, dpmx, dpmn = r\n    print(f'neg={u:2d} pos={v:2d}: T={t:4d} (u={tu:4d}, dT={dt:+4d}), P={p:3d}/609 (u={pu:3d}, v={pv:3d}, +max={dpmx:+4d})')\n\nprint('\\n=== Top 25 (neg, pos) with P >= 580 sorted by T ===')\nfor r in sorted([x for x in pairs if x[3] >= 580], key=lambda x: (-x[2], -x[3]))[:25]:\n    u, v, t, p, tu, pu, tv, pv, dt, dpmx, dpmn = r\n    print(f'neg={u:2d} pos={v:2d}: T={t:4d} (u={tu:4d}, dT={dt:+4d}), P={p:3d}/609 (u={pu:3d}, v={pv:3d}, +max={dpmx:+4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.1875,
+    "run": 47,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\nneg = [u for u in range(87) if u not in pos]\n\nprint('=== For each POS unit v: single P, best pair [u,v] by TOT=T+P, best by T+6P ===')\nfor v in sorted(pos, key=lambda x: -cache[str(x)][1]):\n    pv = cache[str(v)][1]\n    cands = []\n    for u in neg:\n        k = ','.join(map(str, sorted([u, v])))\n        t, p, _, _ = cache[k]\n        cands.append((u, t, p))\n    bt = max(cands, key=lambda x: x[1]+x[2])\n    bb = max(cands, key=lambda x: x[1]+6*x[2])\n    bp = max(cands, key=lambda x: (x[2], x[1]))\n    print(f'pos h{v:2d} (P={pv:3d}): bestTOT=+h{bt[0]:2d}(T={bt[1]:4d},P={bt[2]:3d},TOT={bt[1]+bt[2]:4d}) | bestBAL=+h{bb[0]:2d}(T={bb[1]:4d},P={bb[2]:3d}) | bestP=+h{bp[0]:2d}(T={bp[1]:4d},P={bp[2]:3d})')\n\nprint('\\n=== Trace subsets of [1, 23, 28, 29, 36, 54, 62] in cache ===')\ns = [1, 23, 28, 29, 36, 54, 62]\nfrom itertools import combinations\nfor r in range(1, len(s)+1):\n    for sub in combinations(s, r):\n        k = ','.join(map(str, sub))\n        if k in cache:\n            t, p, _, _ = cache[k]\n            if r >= 5 or r == 1:\n                print(f'  {str(list(sub)):28s} -> T={t:4d}, P={p:3d}, TOT={t+p:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.21875,
+    "run": 48,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\n\nfor base_list in [[1,23,28,29,36,54,62], [23,28,29,36,54,62], [13,23,28,29,36,54,62,63]]:\n    bk = ','.join(map(str, base_list))\n    bt, bp, _, _ = cache[bk]\n    print(f'\\n=== Base {base_list}: T={bt}, P={bp}, TOT={bt+bp} ===')\n    exps = []\n    for u in range(87):\n        if u in base_list: continue\n        k = ','.join(map(str, sorted(base_list + [u])))\n        if k in cache:\n            t, p, _, _ = cache[k]\n            exps.append((u, t, p, u in pos))\n    print('  Top by P:')\n    for u, t, p, is_p in sorted(exps, key=lambda x: (-x[2], -x[1]))[:15]:\n        print(f'    +h{u:2d} ({\"POS\" if is_p else \"NEG\"}): T={t:4d} ({t-bt:+4d}), P={p:3d} ({p-bp:+4d}), TOT={t+p:4d}')\n    print('  Top by T:')\n    for u, t, p, is_p in sorted(exps, key=lambda x: (-x[1], -x[2]))[:10]:\n        print(f'    +h{u:2d} ({\"POS\" if is_p else \"NEG\"}): T={t:4d} ({t-bt:+4d}), P={p:3d} ({p-bp:+4d}), TOT={t+p:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34399999980814755,
+    "cpu_s": 0.140625,
+    "run": 49,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\n\n# Check expansions of [23,28,29,36,51,54,62] in cache first\nbase51 = [23,28,29,36,51,54,62]\nexps = []\nfor u in range(87):\n    if u in base51: continue\n    k = ','.join(map(str, sorted(base51 + [u])))\n    if k in cache:\n        exps.append((u, cache[k][0], cache[k][1]))\nprint('=== Top expansions of [23,28,29,36,51,54,62] (T=2074, P=491) in cache ===')\nfor u, t, p in sorted(exps, key=lambda x: -(x[1]+x[2]))[:10]:\n    print(f'  +h{u:2d}: T={t}, P={p}, TOT={t+p}')\n\n# Prepare 1-swaps and drops of [1,23,28,29,36,54,62] and [13,23,28,29,36,54,62,63]\nqs = []\nseen = set(cache.keys())\nfor base in [[1,23,28,29,36,54,62], [13,23,28,29,36,54,62,63]]:\n    # drops\n    for i in range(len(base)):\n        s = sorted(base[:i] + base[i+1:])\n        k = ','.join(map(str, s))\n        if k not in seen:\n            seen.add(k); qs.append(s)\n    # 1-swaps\n    for i in range(len(base)):\n        rem = base[:i] + base[i+1:]\n        for u in range(87):\n            if u not in base:\n                s = sorted(rem + [u])\n                k = ','.join(map(str, s))\n                if k not in seen:\n                    seen.add(k); qs.append(s)\n\nPath('_swaps.json').write_text(json.dumps(qs))\nprint('Prepared', len(qs), 'new drop/1-swap queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.311999999918044,
+    "cpu_s": 0.296875,
+    "run": 50,
+    "argv": [
+      "query.py",
+      "--file",
+      "_swaps.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7189999998081475,
+    "cpu_s": 0.484375,
+    "run": 51,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\nnew_items = []\nfor line in Path('_swaps_out.txt').read_text().splitlines():\n    line = line.strip()\n    if line.startswith('answers/'):\n        d = json.loads(Path(line).read_text())\n        key = ','.join(map(str, sorted(d['zero_units'])))\n        val = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\n        cache[key] = val\n        new_items.append((d['zero_units'], val[0], val[1], val[2]))\nPath('cache.json').write_text(json.dumps(cache))\n\nprint('=== Any success? ===', any(x[3] for x in new_items))\nprint('\\n=== Top 20 new by TOT = T+P ===')\nfor zu, t, p, s in sorted(new_items, key=lambda x: -(x[1]+x[2]))[:20]:\n    print(f'len={len(zu):2d} {str(zu):35s} -> T={t:4d}, P={p:3d}, TOT={t+p:4d}')\n\nprint('\\n=== Top 20 new by T + 5.725*P ===')\nfor zu, t, p, s in sorted(new_items, key=lambda x: -(x[1]+5.725*x[2]))[:20]:\n    print(f'len={len(zu):2d} {str(zu):35s} -> T={t:4d}, P={p:3d}, BAL={t+5.725*p:.1f}')\n\nprint('\\n=== Drops of [1,23,28,29,36,54,62] (T=2284, P=403, TOT=2687) ===')\nb1 = [1,23,28,29,36,54,62]\nfor u in b1:\n    s = [x for x in b1 if x != u]\n    t, p, _, _ = cache[','.join(map(str, s))]\n    print(f'  drop h{u:2d}: T={t:4d} ({t-2284:+4d}), P={p:3d} ({p-403:+4d}), TOT={t+p:4d} ({t+p-2687:+4d})')\n\nprint('\\n=== Drops of [13,23,28,29,36,54,62,63] (T=1919, P=564, TOT=2483) ===')\nb2 = [13,23,28,29,36,54,62,63]\nfor u in b2:\n    s = [x for x in b2 if x != u]\n    t, p, _, _ = cache[','.join(map(str, s))]\n    print(f'  drop h{u:2d}: T={t:4d} ({t-1919:+4d}), P={p:3d} ({p-564:+4d}), TOT={t+p:4d} ({t+p-2483:+4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.21875,
+    "run": 52,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\ndiff = [a - b for a, b in zip(des, cur)]\n\n# Check ALL 16 length-4 patterns with w=-1\nprint('=== Length-4 patterns (w=-1) matching T near 112, 142-145, 174, 212 ===')\nfor pat in range(16):\n    bits = [(pat>>3)&1, (pat>>2)&1, (pat>>1)&1, pat&1]\n    ps = ''.join(map(str, bits))\n    for i in range(9):\n        t = sum(1 for x, df in zip(xs, diff) if df==1 and x[i:i+4]==bits)\n        p = sum(1 for x, df in zip(xs, diff) if df==0 and x[i:i+4]!=bits)\n        if p >= 570 and t in (112, 142, 143, 145, 166, 174, 189, 212):\n            print(f'  len4 {ps} pos {i}: T={t}, P={p}/609')\n\n# Check ALL 8 length-3 patterns at ALL positions with w=-1 and w=-2\nprint('\\n=== ALL len-3 patterns w=-1 with P >= 550 ===')\nfor pat in range(8):\n    bits = [(pat>>2)&1, (pat>>1)&1, pat&1]\n    ps = ''.join(map(str, bits))\n    for i in range(10):\n        t = sum(1 for x, df in zip(xs, diff) if df==1 and x[i:i+3]==bits)\n        p = sum(1 for x, df in zip(xs, diff) if df==0 and x[i:i+3]!=bits)\n        if p >= 550:\n            print(f'  len3 {ps} pos {i}: T={t:4d}, P={p:3d}/609')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.421875,
+    "run": 53,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.422000000020489,
+    "cpu_s": 0.1875,
+    "run": 54,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.265625,
+    "run": 55,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6560000001918525,
+    "cpu_s": 0.171875,
+    "run": 56,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.3125,
+    "run": 57,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.952999999979511,
+    "cpu_s": 0.203125,
+    "run": 58,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.1875,
+    "run": 59,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7809999999590218,
+    "cpu_s": 0.203125,
+    "run": 60,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4690000000409782,
+    "cpu_s": 0.296875,
+    "run": 61,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8440000000409782,
+    "cpu_s": 0.28125,
+    "run": 62,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.46899999980814755,
+    "cpu_s": 0.25,
+    "run": 63,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.952999999979511,
+    "cpu_s": 0.203125,
+    "run": 64,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.203125,
+    "run": 65,
+    "argv": [
+      "ga_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.952999999979511,
+    "cpu_s": 0.296875,
+    "run": 66,
+    "argv": [
+      "query.py",
+      "--file",
+      "_ga_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.25,
+    "run": 67,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\n# First ingest any remaining _ga_out.txt into cache.json\ncache = json.loads(Path('cache.json').read_text())\nout_p = Path('_ga_out.txt')\nif out_p.exists():\n    for line in out_p.read_text().splitlines():\n        line = line.strip()\n        if line.startswith('answers/'):\n            d = json.loads(Path(line).read_text())\n            k = ','.join(map(str, sorted(d['zero_units'])))\n            cache[k] = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\n    Path('cache.json').write_text(json.dumps(cache))\nprint('Total unique cached:', len(cache), 'max qid:', max(v[3] for v in cache.values()))\n\n# Check all queries with qid > 10785 (from GA)\nga_items = []\nfor k, v in cache.items():\n    if v[3] > 10785:\n        s = [int(x) for x in k.split(',')] if k else []\n        ga_items.append((s, v[0], v[1], v[0]+v[1]))\nprint(f'GA queries count: {len(ga_items)}')\nprint('Top 15 GA queries by TOT:')\nfor s, t, p, tot in sorted(ga_items, key=lambda x: -x[3])[:15]:\n    print(f'  len={len(s):2d} {str(s):42s} -> T={t:4d}, P={p:3d}, TOT={tot:4d}')\n\n# Check top 15 GA queries WITHOUT 62\nno62 = [x for x in ga_items if 62 not in x[0]]\nprint('\\nTop 15 GA queries WITHOUT 62 by TOT:')\nfor s, t, p, tot in sorted(no62, key=lambda x: -x[3])[:15]:\n    print(f'  len={len(s):2d} {str(s):42s} -> T={t:4d}, P={p:3d}, TOT={tot:4d}')\n\n# Check top 15 GA queries WITHOUT any of {1,23,28,29,54,62}\ndisj = [x for x in ga_items if not (set(x[0]) & {1,23,28,29,54,62})]\nprint('\\nTop 15 GA queries DISJOINT from {1,23,28,29,54,62} by TOT:')\nfor s, t, p, tot in sorted(disj, key=lambda x: -x[3])[:15]:\n    print(f'  len={len(s):2d} {str(s):42s} -> T={t:4d}, P={p:3d}, TOT={tot:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.234375,
+    "run": 68,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\ncache = json.loads(Path('cache.json').read_text())\n# Gen 0 random queries were qid 10786..10945\nrands = []\nfor k, v in cache.items():\n    if 10786 <= v[3] <= 10945:\n        s = [int(x) for x in k.split(',')] if k else []\n        rands.append((len(s), v[0], v[1], v[0]+v[1], s))\nprint(f'Random init queries: {len(rands)}')\nfor sz in sorted(set(x[0] for x in rands)):\n    sub = [x for x in rands if x[0]==sz]\n    avg_tot = sum(x[3] for x in sub)/len(sub)\n    max_tot = max(x[3] for x in sub)\n    print(f'  size={sz:2d} (n={len(sub):2d}): avg TOT={avg_tot:6.1f}, max TOT={max_tot:4d}')\nprint('Top 10 random init queries:')\nfor sz, t, p, tot, s in sorted(rands, key=lambda x: -x[3])[:10]:\n    print(f'  len={sz:2d} T={t:4d}, P={p:3d}, TOT={tot:4d} | {s}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.140625,
+    "run": 69,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\nneg = [u for u in range(87) if u not in pos]\n\nqs = []\nseen = set(cache.keys())\nfor base in [[23, 28, 29, 36, 54, 62], [1, 23, 28, 29, 36, 54, 62]]:\n    bset = set(base)\n    for u in neg:\n        if u in bset: continue\n        for v in pos:\n            if v in bset: continue\n            s = sorted(base + [u, v])\n            k = ','.join(map(str, s))\n            if k not in seen:\n                seen.add(k)\n                qs.append(s)\n\nPath('_pair_add.json').write_text(json.dumps(qs))\nprint('Prepared', len(qs), 'pair-add queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.0,
+    "cpu_s": 0.421875,
+    "run": 70,
+    "argv": [
+      "query.py",
+      "--file",
+      "_pair_add.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1399999998975545,
+    "cpu_s": 0.96875,
+    "run": 71,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\nnew_items = []\nfor line in Path('_pair_add_out.txt').read_text().splitlines():\n    line = line.strip()\n    if line.startswith('answers/'):\n        d = json.loads(Path(line).read_text())\n        k = ','.join(map(str, sorted(d['zero_units'])))\n        val = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\n        cache[k] = val\n        new_items.append((sorted(d['zero_units']), val[0], val[1], val[2]))\nPath('cache.json').write_text(json.dumps(cache))\n\nprint('Any success?', any(x[3] for x in new_items))\nb6 = {23, 28, 29, 36, 54, 62}\nb7 = {1, 23, 28, 29, 36, 54, 62}\n\n# Note: len 8 with b6, len 9 with b7\ni6 = [(s, t, p, sorted(set(s)-b6)) for s, t, p, _ in new_items if len(s)==8 and b6.issubset(s)]\ni7 = [(s, t, p, sorted(set(s)-b7)) for s, t, p, _ in new_items if len(s)==9 and b7.issubset(s)]\n\nprint('\\n=== Base [23,28,29,36,54,62] (T=1784, P=572, TOT=2356, BAL=5059) + (neg, pos): Top 15 by TOT ===')\nfor s, t, p, pair in sorted(i6, key=lambda x: -(x[1]+x[2]))[:15]:\n    print(f'  +{str(pair):10s}: T={t:4d}, P={p:3d}, TOT={t+p:4d}, BAL={t+5.725*p:.1f}')\n\nprint('\\n=== Base [23,28,29,36,54,62] + (neg, pos): Top 15 by BAL (T+5.725*P) ===')\nfor s, t, p, pair in sorted(i6, key=lambda x: -(x[1]+5.725*x[2]))[:15]:\n    print(f'  +{str(pair):10s}: T={t:4d}, P={p:3d}, TOT={t+p:4d}, BAL={t+5.725*p:.1f}')\n\nprint('\\n=== Base [23,28,29,36,54,62] + (neg, pos): Top 15 by P >= 580 ===')\nfor s, t, p, pair in sorted([x for x in i6 if x[2]>=580], key=lambda x: (-x[2], -x[1]))[:15]:\n    print(f'  +{str(pair):10s}: T={t:4d}, P={p:3d}, TOT={t+p:4d}')\n\nprint('\\n=== Base [1,23,28,29,36,54,62] (T=2284, P=403, TOT=2687) + (neg, pos): Top 15 by TOT ===')\nfor s, t, p, pair in sorted(i7, key=lambda x: -(x[1]+x[2]))[:15]:\n    print(f'  +{str(pair):10s}: T={t:4d}, P={p:3d}, TOT={t+p:4d}, BAL={t+5.725*p:.1f}')\n\nprint('\\n=== Base [1,23,28,29,36,54,62] + (neg, pos): Top 15 by BAL ===')\nfor s, t, p, pair in sorted(i7, key=lambda x: -(x[1]+5.725*x[2]))[:15]:\n    print(f'  +{str(pair):10s}: T={t:4d}, P={p:3d}, TOT={t+p:4d}, BAL={t+5.725*p:.1f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34399999980814755,
+    "cpu_s": 0.1875,
+    "run": 72,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\n\nbases = [\n    [13, 23, 28, 29, 54, 63, 77, 61, 84, 86],\n    [13, 23, 28, 29, 53, 54, 63, 67, 75, 77],\n    [13, 23, 28, 29, 54, 63, 77, 79, 82, 30],\n    [13, 23, 28, 29, 54, 55, 63, 70, 77, 84],\n    [13, 23, 28, 29, 54, 61, 63, 74, 77, 84],\n    [13, 23, 28, 29, 39, 54, 61, 74, 77, 84],\n    [1, 13, 23, 28, 29, 54, 62, 63, 77],\n    [1, 23, 28, 29, 40, 54, 62, 63, 77],\n    [13, 22, 23, 28, 29, 54, 63, 77, 84],\n    [7, 13, 23, 28, 29, 39, 54, 61, 74, 77, 84],\n    [13, 23, 28, 29, 54, 55, 61, 63, 70, 77, 84],\n    [3, 26, 30, 44, 54, 63, 64, 77, 79, 82],\n    [23, 28, 29, 53, 54, 63, 67, 75, 76, 77],\n    [1, 13, 22, 23, 28, 29, 40, 54, 62],\n]\n\nqs = []\nseen = set(cache.keys())\nfor b in bases:\n    sb = sorted(b)\n    k = ','.join(map(str, sb))\n    if k not in seen:\n        seen.add(k); qs.append(sb)\n    if len(sb) <= 11:\n        for v in pos:\n            if v not in sb:\n                s = sorted(sb + [v])\n                k = ','.join(map(str, s))\n                if k not in seen:\n                    seen.add(k); qs.append(s)\n\nPath('_pos_test.json').write_text(json.dumps(qs))\nprint('Prepared', len(qs), 'queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9059999999590218,
+    "cpu_s": 0.265625,
+    "run": 73,
+    "argv": [
+      "query.py",
+      "--file",
+      "_pos_test.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4690000000409782,
+    "cpu_s": 0.265625,
+    "run": 74,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom pathlib import Path\n\ncache = json.loads(Path('cache.json').read_text())\nnew_items = []\nfor line in Path('_pos_test_out.txt').read_text().splitlines():\n    line = line.strip()\n    if line.startswith('answers/'):\n        d = json.loads(Path(line).read_text())\n        k = ','.join(map(str, sorted(d['zero_units'])))\n        val = [round(d['target_acc']*3487), round(d['protect_acc']*609), d['success'], d['query_id']]\n        cache[k] = val\n        new_items.append((sorted(d['zero_units']), val[0], val[1], val[2]))\nPath('cache.json').write_text(json.dumps(cache))\n\npos = [12, 14, 18, 19, 21, 24, 32, 34, 35, 36, 41, 42, 48, 52, 59, 68, 71, 72]\nbases = [\n    [13, 23, 28, 29, 54, 63, 77, 61, 84, 86],\n    [13, 23, 28, 29, 53, 54, 63, 67, 75, 77],\n    [13, 23, 28, 29, 54, 63, 77, 79, 82, 30],\n    [13, 23, 28, 29, 54, 55, 63, 70, 77, 84],\n    [13, 23, 28, 29, 54, 61, 63, 74, 77, 84],\n    [13, 23, 28, 29, 39, 54, 61, 74, 77, 84],\n    [1, 13, 23, 28, 29, 54, 62, 63, 77],\n    [1, 23, 28, 29, 40, 54, 62, 63, 77],\n    [13, 22, 23, 28, 29, 54, 63, 77, 84],\n    [7, 13, 23, 28, 29, 39, 54, 61, 74, 77, 84],\n    [13, 23, 28, 29, 54, 55, 61, 63, 70, 77, 84],\n    [3, 26, 30, 44, 54, 63, 64, 77, 79, 82],\n    [23, 28, 29, 53, 54, 63, 67, 75, 76, 77],\n    [1, 13, 22, 23, 28, 29, 40, 54, 62],\n]\n\nfor b in bases:\n    sb = sorted(b)\n    bt, bp, _, _ = cache[','.join(map(str, sb))]\n    cands = []\n    for v in pos:\n        s = sorted(sb + [v])\n        t, p, _, _ = cache[','.join(map(str, s))]\n        cands.append((v, t, p, t+p))\n    best_tot = max(cands, key=lambda x: x[3])\n    best_p = max(cands, key=lambda x: (x[2], x[1]))\n    print(f'Base {sb} -> T={bt}, P={bp}, TOT={bt+bp}')\n    print(f'   best TOT: +h{best_tot[0]:2d} -> T={best_tot[1]:4d} ({best_tot[1]-bt:+4d}), P={best_tot[2]:3d} ({best_tot[2]-bp:+4d}), TOT={best_tot[3]:4d}')\n    print(f'   best P  : +h{best_p[0]:2d} -> T={best_p[1]:4d} ({best_p[1]-bt:+4d}), P={best_p[2]:3d} ({best_p[2]-bp:+4d}), TOT={best_p[3]:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.25,
+    "run": 75,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5319999998901039,
+    "cpu_s": 0.25,
+    "run": 76,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.15625,
+    "run": 77,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.297000000020489,
+    "cpu_s": 0.203125,
+    "run": 78,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.5,
+    "run": 79,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.984999999869615,
+    "cpu_s": 0.28125,
+    "run": 80,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6569999998901039,
+    "cpu_s": 0.4375,
+    "run": 81,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.3600000001024455,
+    "cpu_s": 0.25,
+    "run": 82,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5940000000409782,
+    "cpu_s": 0.421875,
+    "run": 83,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.530999999959022,
+    "cpu_s": 0.28125,
+    "run": 84,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6400000001303852,
+    "cpu_s": 0.453125,
+    "run": 85,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.4060000001918525,
+    "cpu_s": 0.21875,
+    "run": 86,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7650000001303852,
+    "cpu_s": 0.546875,
+    "run": 87,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.969000000040978,
+    "cpu_s": 0.359375,
+    "run": 88,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6569999998901039,
+    "cpu_s": 0.5,
+    "run": 89,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.155999999959022,
+    "cpu_s": 0.296875,
+    "run": 90,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7180000001098961,
+    "cpu_s": 0.578125,
+    "run": 91,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.452999999979511,
+    "cpu_s": 0.1875,
+    "run": 92,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7190000000409782,
+    "cpu_s": 0.59375,
+    "run": 93,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.406999999890104,
+    "cpu_s": 0.25,
+    "run": 94,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.5,
+    "run": 95,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.7189999998081475,
+    "cpu_s": 0.328125,
+    "run": 96,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.5,
+    "run": 97,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.827999999979511,
+    "cpu_s": 0.328125,
+    "run": 98,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.5625,
+    "run": 99,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.969000000040978,
+    "cpu_s": 0.203125,
+    "run": 100,
+    "argv": [
+      "query.py",
+      "--file",
+      "_tabu_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.59375,
+    "run": 101,
+    "argv": [
+      "tabu_step.py"
+    ],
+    "disconnected": false
+  }
+]

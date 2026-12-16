@@ -1,0 +1,3 @@
+@echo off
+cd /d C:\Users\user\wspb
+powershell -NoProfile -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Get-CimInstance Win32_Processor | Format-Table NumberOfCores,NumberOfLogicalProcessors; $gtQuery = 'SELECT ProcessId,CreationDate,KernelModeTime,UserModeTime FROM Win32_Process WHERE Name = ''python.exe'' AND CommandLine LIKE ''%%run_gt_formal.py%%'''; Get-CimInstance -Query $gtQuery | Format-Table ProcessId,CreationDate,KernelModeTime,UserModeTime; Get-ChildItem runs\gt_formal\calib -Filter 'shard_*.log' | ForEach-Object { Write-Output $_.Name; Get-Content $_.FullName -Encoding UTF8 -Tail 4 }"

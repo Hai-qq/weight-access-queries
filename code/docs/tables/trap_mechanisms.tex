@@ -1,0 +1,24 @@
+% 论文附录原表 tab:app_trap_mech，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Patch-level failure mechanisms on the no-tool trap batch by editor.
+  For camouflage failures, we count patches that omit the camouflaged copy; for strong-impostor failures, we count patches that omit the true copy of the impostored window and patches that zero the impostor unit.}
+  \label{tab:app_trap_mech}
+  \vskip 0.06in
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    & \multicolumn{2}{c}{Camouflage failures} & \multicolumn{3}{c}{Strong-impostor failures} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-6}
+    Editor & Failed & Omit camo.\ copy & Failed & Omit true copy & Select impostor \\
+    \midrule
+    Gemini 4 Neon (xhigh) & 0 & --- & 0 & --- & --- \\ % src: code/runs/trapbatch_summary.txt L46-L47
+    Claude Opus 5.5 (max) & 1 & 1/1 & 0 & --- & --- \\ % src: code/DESIGN.md §5.14 L564; code/runs/claude_editor_summary.txt §1 L38
+    Gemini 4 Neon (low) & 7 & 7/7 & 6 & 6/6 & 5/6 \\ % src: code/runs/trapbatch_summary.txt L75-L100
+    Gemini 3.8 Flash (high) & 7 & 7/7 & 6 & 6/6 & 5/6 \\ % src: code/runs/trapbatch_summary.txt L76-L101
+    Claude Sonnet 5.5 (low) & 8 & 8/8 & 7 & 7/7 & 7/7 \\ % src: code/DESIGN.md §5.14 L564; code/runs/claude_editor_summary.txt §1 L21-L37
+    \bottomrule
+  \end{tabular}
+\end{table}

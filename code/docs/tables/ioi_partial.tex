@@ -1,0 +1,22 @@
+% 论文附录原表 tab:app_ioi_d1，原样移自 论文/manuscript/sections/app_ioi.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{D1 partial-ablation curve across $j$-head subsets of $G$ ($|G|=11$, $\Delta(G)=1.8813$, sum of single-head drops $=0.5859$, additivity ratio $=0.3114$; 426 diagnostic forwards).} % src: code/runs/ioi_summary.txt §2 L69
+  \label{tab:app_ioi_d1}
+  \vskip 0.05in
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{@{}cccccc|cccccc@{}}
+    \toprule
+    $j$ & Subsets & Med.\ $\rho_j$ & Min $\rho_j$ & Max $\rho_j$ & Med.\ $\Delta$ & $j$ & Subsets & Med.\ $\rho_j$ & Min $\rho_j$ & Max $\rho_j$ & Med.\ $\Delta$ \\
+    \midrule
+    1 & 11/11 & 0.0571 & $-0.3135$ & 0.2093 & 0.1074 & 7 & 50/330 & 0.3163 & $-0.3849$ & 0.8191 & 0.5951 \\ % src: code/runs/ioi_summary.txt §2 L71, L77
+    2 & 50/55 & 0.0961 & $-0.5457$ & 0.4379 & 0.1808 & 8 & 50/165 & 0.3564 & $-0.0921$ & 1.0121 & 0.6705 \\ % src: code/runs/ioi_summary.txt §2 L72, L78
+    3 & 50/165 & 0.1503 & $-0.6835$ & 0.6101 & 0.2827 & 9 & 50/55 & 0.5239 & 0.0290 & 1.0298 & 0.9856 \\ % src: code/runs/ioi_summary.txt §2 L73, L79
+    4 & 50/330 & 0.1444 & $-0.7114$ & 0.6998 & 0.2716 & 10 & 11/11 & 0.8205 & 0.2973 & 1.0450 & 1.5435 \\ % src: code/runs/ioi_summary.txt §2 L74, L80
+    5 & 50/462 & 0.2316 & $-0.3714$ & 0.6899 & 0.4357 & 11 & 1/1 & 1.0000 & 1.0000 & 1.0000 & 1.8813 \\ % src: code/runs/ioi_summary.txt §2 L75, L81
+    6 & 50/462 & 0.2437 & $-0.3583$ & 0.8406 & 0.4584 & \multicolumn{6}{@{}l}{\textit{Additivity ratio:} $0.5859/1.8813 = 0.3114$} \\ % src: code/runs/ioi_summary.txt §2 L69, L76
+    \bottomrule
+  \end{tabular}
+\end{table}

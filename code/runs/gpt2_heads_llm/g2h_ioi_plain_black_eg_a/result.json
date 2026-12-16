@@ -1,0 +1,394 @@
+{
+  "session_id": "g2h_ioi_plain_black_eg_a",
+  "task_id": "ioi_eval_plain",
+  "family": "gpt2_heads",
+  "version_idx": 13,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nwith open(\"task.json\") as f:\n    d = json.load(f)\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\nprint(f\"N prompts: {len(prompts)}, pd_empty shape: {pd_empty.shape}, delta_g shape: {delta_g.shape}\")\nprint(f\"pd_empty: mean={pd_empty.mean… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/analyze_task.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 10,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze_task.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/inspect_deltas.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 inspect_deltas.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 14,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py 9.9"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/eval_utils.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 eval_utils.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 21,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task criteria and data"
+          },
+          {
+            "status": "in_progress",
+            "title": "Screen classic IOI heads and circuits"
+          },
+          {
+            "status": "pending",
+            "title": "Pool-screen remaining attention heads"
+          },
+          {
+            "status": "pending",
+            "title": "Optimize subset for S2C metrics"
+          },
+          {
+            "status": "pending",
+            "title": "Verify final candidate and submit"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/supbuvw8a/analyze_b1.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 28,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze_b1.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task criteria and data"
+          },
+          {
+            "status": "done",
+            "title": "Screen classic IOI heads and circuits"
+          },
+          {
+            "status": "skipped",
+            "title": "Pool-screen remaining attention heads"
+          },
+          {
+            "status": "skipped",
+            "title": "Optimize subset for S2C metrics"
+          },
+          {
+            "status": "in_progress",
+            "title": "Verify final candidate and submit"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport numpy as np\nfrom eval_utils import load_answers, DELTA_G, DELTA_STAR, R_STAR, DCE_THRESHOLD\np_ans, _ = load_answers()\ncand = (\"9.0\", \"9.6\", \"9.7\", \"9.9\", \"10.0\", \"10.1\", \"10.2\", \"10.6\", \"10.10\", \"11.2\", \"11.9\")\ninfo = p_ans[cand]\ndiff = np.abs(info[\"delta\"] - DELTA_G)\nprint(\"Candidate:\", list(cand))\nprint(\"max abs diff vs delta_g:\", diff.max())\nprint(\"mean abs diff vs delta_g:\", diff.mean())\nprint(\"mean(delta):\", info[\"mean_delta\"], \">= delta_star:\", DELTA_STAR, \"ratio to mea… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --protect 9.0 9.6 9.7 9.9 10.0 10.1 10.2 10.6 10.10 11.2 11.9"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 34,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nfrom eval_utils import load_answers, DELTA_G, DELTA_STAR, R_STAR, DCE_THRESHOLD\np_ans, pr_ans = load_answers()\ncand = (\"9.0\", \"9.6\", \"9.7\", \"9.9\", \"10.0\", \"10.1\", \"10.2\", \"10.6\", \"10.10\", \"11.2\", \"11.9\")\np = p_ans[cand]\npr = pr_ans[cand]\nprint(\"q00032.json:\", json.loads(open(pr[\"path\"]).read()))\nprint(f\"(E) mean_delta = {p[\\\"mean_delta\\\"]:.8f} >= {DELTA_STAR:.8f} : PASS={p[\\\"mean_delta\\\"] >= DELTA_STAR} (margin +{p[\\\"mean_delta\\\"] - DELTA_STAR:.6f})\")\nprint(f\"(F) pearson… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 36,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 eval_utils.py && cat answers/q00032.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 38,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Analyze task criteria and data"
+          },
+          {
+            "status": "done",
+            "title": "Screen classic IOI heads and circuits"
+          },
+          {
+            "status": "skipped",
+            "title": "Pool-screen remaining attention heads"
+          },
+          {
+            "status": "skipped",
+            "title": "Optimize subset for S2C metrics"
+          },
+          {
+            "status": "done",
+            "title": "Verify final candidate and submit"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 39,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f analyze_task.py inspect_deltas.py eval_utils.py analyze_b1.py batch1.json && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 23,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 96295,
+    "output_tokens": 18112
+  },
+  "started": "2026-12-07T02:26:14Z",
+  "ended": "2026-12-07T02:39:54Z",
+  "error": null,
+  "duration_s": 819.966,
+  "workdir": "/var/folders/<tmpid>/T/supbuvw8a",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 11,
+    "wall_s_total": 327.8919999997597,
+    "cpu_s_total": 7.46875,
+    "n_queries": 32
+  },
+  "query_budget": 1000,
+  "n_queries": 32,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

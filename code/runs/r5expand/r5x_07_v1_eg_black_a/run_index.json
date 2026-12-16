@@ -1,0 +1,251 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.265625,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nans = json.load(open(\"answers/q00001.json\"))\nprint(\"ans type/keys:\", type(ans), ans.keys() if isinstance(ans, dict) else len(ans))\ny_base = np.array(ans[\"outputs\"] if isinstance(ans, dict) else ans)\ny_cur = np.array(task[\"current_output\"])\ny_des = np.array(task[\"desired_output\"])\nprint(\"max |y_base - y_cur|:\", np.max(np.abs(y_base - y_cur)))\nprint(\"min/max y_base - y_cur:\", np.min(y_base - y_cur), np.max(y_base - y_cur))\nprint(\"sample y_base[:10]:\", y_base[:10])\nprint(\"sample y_cur[:10]:\", y_cur[:10])\nprint(\"sample y_des[:10]:\", y_des[:10])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(310)], open(\"single_ablations.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.891000000061467,
+    "cpu_s": 0.1875,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_ablations.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8129999998491257,
+    "cpu_s": 0.59375,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.109375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, random\nrng = random.Random(42)\nqueries = [sorted(rng.sample(range(310), 50)) for _ in range(20)]\njson.dump(queries, open(\"rand50_20.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.09375,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "rand50_20.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.390625,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\ny_cur = np.array(task[\"current_output\"], dtype=np.float64)\n\n# Build the 62 pattern columns\nnames = []\ncols = []\nfor pat_name, bits in [\n    (\"pat_001\", (0,0,1)),\n    (\"pat_010\", (0,1,0)),\n    (\"adj_11\",  (1,1)),\n    (\"adj_01\",  (0,1)),\n    (\"pat_110\", (1,1,0)),\n    (\"pat_000\", (0,0,0)),\n]:\n    L = len(bits)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for k, b in enumerate(bits):\n            m &= (X[:, i+k] == b)\n        names.append(f\"{pat_name}_{i}\")\n        cols.append(m.astype(np.float64))\n\nA = np.column_stack(cols) # 4096 x 62\nprint(\"Rank of 62 pattern matrix:\", np.linalg.matrix_rank(A))\n\nfor qid in range(312, 332):\n    d = json.load(open(f\"answers/q{qid:05d}.json\"))\n    y = np.array(d[\"outputs\"], dtype=np.float64)\n    diff = y_cur - y\n    max_diff = np.max(np.abs(diff))\n    if max_diff < 1e-9:\n        print(f\"q{qid:05d}: ZERO DIFF\")\n        continue\n    coef, residuals, rank, s = np.linalg.lstsq(A, diff, rcond=None)\n    pred = A @ coef\n    err = np.max(np.abs(diff - pred))\n    nz = [(names[i], round(float(coef[i]), 6)) for i in range(62) if abs(coef[i]) > 1e-5]\n    print(f\"q{qid:05d}: max_diff={max_diff:.4f}, max_fit_err={err:.6f}, nonzero ({len(nz)}): {nz}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, random\nrng = random.Random(12345)\nqueries = []\nfor _ in range(50):\n    perm = list(range(310))\n    rng.shuffle(perm)\n    for b in range(6):\n        queries.append(sorted(perm[b*50:(b+1)*50]))\njson.dump(queries, open(\"batch1_300.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.311999999918044,
+    "cpu_s": 0.1875,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1_300.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0159999998286366,
+    "cpu_s": 0.734375,
+    "run": 12,
+    "argv": [
+      "analyze_batch.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.265625,
+    "run": 13,
+    "argv": [
+      "isolate_one.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 0.328125,
+    "run": 14,
+    "argv": [
+      "isolate_one.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.5,
+    "cpu_s": 5.25,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.linalg import null_space\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\nnames, cols, weights = [], [], []\nfor pat_name, bits, w in [\n    (\"pat_001\", (0,0,1), 1.0),\n    (\"pat_010\", (0,1,0), 1.0),\n    (\"adj_11\",  (1,1),   3.0),\n    (\"adj_01\",  (0,1),   3.0),\n    (\"pat_110\", (1,1,0), 3.0),\n    (\"pat_000\", (0,0,0), 2.0),\n]:\n    L = len(bits)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for k, b in enumerate(bits):\n            m &= (X[:, i+k] == b)\n        names.append(f\"{pat_name}_{i}\")\n        cols.append(m.astype(np.float64))\n        weights.append(w)\n\nA = np.column_stack(cols)\nns = null_space(A)\nprint(\"Nullspace dim:\", ns.shape[1])\n# Check simple dependencies: print sparse nullspace vectors via RREF\nimport sympy\nM = sympy.Matrix(A[:200, :].astype(int)) # wait need full rank rows\n# Just use QR with pivoting or scipy to find basis, or exact sympy on unique patterns?\n# Even simpler: check pairwise and triple relations, or compute exact integer nullspace from A^T A!\nG = (A.T @ A).astype(int)\nprint(\"Computing exact nullspace of A^T A (62x62)...\")\nns_exact = sympy.Matrix(G).nullspace()\nprint(\"Exact nullspace dim:\", len(ns_exact))\nfor idx, v in enumerate(ns_exact):\n    terms = [(names[i], int(v[i])) for i in range(62) if v[i] != 0]\n    print(f\"  dep {idx:2d}: {terms}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.375,
+    "cpu_s": 1.9375,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\nnames, cols, weights = [], [], []\nfor pat_name, bits, w in [\n    (\"pat_001\", (0,0,1), 1.0),\n    (\"pat_010\", (0,1,0), 1.0),\n    (\"adj_11\",  (1,1),   3.0),\n    (\"adj_01\",  (0,1),   3.0),\n    (\"pat_110\", (1,1,0), 3.0),\n    (\"pat_000\", (0,0,0), 2.0),\n]:\n    L = len(bits)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for k, b in enumerate(bits):\n            m &= (X[:, i+k] == b)\n        names.append(f\"{pat_name}_{i}\")\n        cols.append(m.astype(np.float64) * w)\n        weights.append(w)\n\nAw = np.column_stack(cols) # 4096 x 62\n# Check if there exists nonzero z in {-1, 0, 1}^62 with Aw @ z == 0!\n# First reduce Aw to its 44 linearly independent rows (via QR or SVD)\nU, s, Vt = np.linalg.svd(Aw, full_matrices=False)\nr = int(np.sum(s > 1e-9))\nprint(\"Rank of Aw:\", r)\n# Find small integer nullspace vectors in {-1, 0, 1}^62 using MILP: minimize ||z||_1 subject to Aw z = 0, z in {-1,0,1}^62, sum |z| >= 1\n# Split z = zp - zm, zp, zm in {0, 1}^62, zp + zm <= 1\n# Use Vt[:r] as exact constraint matrix\nB = Vt[:r] # r x 62\nn = 62\n# Variables: [zp (62), zm (62)]\nc = np.ones(2*n)\nA_eq = np.hstack([B, -B])\n# Constraint 1: B(zp - zm) = 0\n# Constraint 2: zp + zm <= 1\n# Constraint 3: sum(zp + zm) >= 1\nA_ub = np.vstack([\n    np.hstack([np.eye(n), np.eye(n)]),\n    -np.ones((1, 2*n))\n])\nb_ub = np.concatenate([np.ones(n), [-1.0]])\nconstraints = [\n    LinearConstraint(A_eq, np.zeros(r), np.zeros(r)),\n    LinearConstraint(A_ub, -np.inf, b_ub),\n]\nres = milp(c=c, integrality=np.ones(2*n), bounds=Bounds(0, 1), constraints=constraints)\nprint(\"Min L1 norm of {-1,0,1} dependency:\", res.fun if res.success else \"NONE (UNIQUE!!)\")\nif res.success:\n    z = np.round(res.x[:n] - res.x[n:]).astype(int)\n    pos = [names[i] for i in range(n) if z[i] == 1]\n    neg = [names[i] for i in range(n) if z[i] == -1]\n    print(\"  POS:\", pos)\n    print(\"  NEG:\", neg)\n    print(\"  check max err:\", np.max(np.abs(Aw @ z)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.2189999998081475,
+    "cpu_s": 2.375,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\nimport sympy\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\nnames, cols = [], []\nfor pat_name, bits, w in [\n    (\"pat_001\", (0,0,1), 1.0),\n    (\"pat_010\", (0,1,0), 1.0),\n    (\"adj_11\",  (1,1),   3.0),\n    (\"adj_01\",  (0,1),   3.0),\n    (\"pat_110\", (1,1,0), 3.0),\n    (\"pat_000\", (0,0,0), 2.0),\n]:\n    L = len(bits)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for k, b in enumerate(bits):\n            m &= (X[:, i+k] == b)\n        names.append(f\"{pat_name}_{i}\")\n        cols.append(m.astype(np.float64) * w)\n\nAw = np.column_stack(cols)\n# Get exact integer RREF of Aw.T @ Aw or exact linearly independent rows of Aw\n# Note: pat_001 (w=1), pat_010 (w=1), adj_11 (w=3), adj_01 (w=3), pat_110 (w=3), pat_000 (w=2)\n# Look at dep 0 earlier: pat_010_0(1) - adj_11_0(3) + adj_11_1(3) - adj_01_0(3) + pat_110_0(3) -> WAIT!\n# With weights w, the nullspace of Aw has z_i = v_i / w_i!\n# Since pat_010 has w=1, and adj_11/adj_01/pat_110 have w=3, z_pat_010 would need to be +/-3!!\n# And for dep 10: pat_001 has w=1, pat_000 has w=2, adj_11/adj_01 have w=3 -> LCM is 6!!\n# Let us verify with exact integer rows of Aw!\n# Pick 44 pivot rows via QR on Aw.T\nQ, R, P = np.linalg.qr(Aw.T, mode=\"reduced\") if False else (None, None, None)\nfrom scipy.linalg import qr\n_, _, piv = qr(Aw.T, pivoting=True)\nrows = piv[:44]\nB = Aw[rows] # 44 x 62 exact integer matrix!\nassert np.linalg.matrix_rank(B) == 44\nn = 62\nc = np.ones(2*n)\nA_eq = np.hstack([B, -B])\nA_ub = np.vstack([np.hstack([np.eye(n), np.eye(n)]), -np.ones((1, 2*n))])\nb_ub = np.concatenate([np.ones(n), [-1.0]])\nres = milp(c=c, integrality=np.ones(2*n), bounds=Bounds(0, 1),\n           constraints=[LinearConstraint(A_eq, -1e-6, 1e-6), LinearConstraint(A_ub, -np.inf, b_ub)])\nprint(\"MILP status:\", res.status, res.message, \"success:\", res.success)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 84.67199999978766,
+    "cpu_s": 77.34375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport math, random, numpy as np\n\ndef simulate_one(seed, adaptive_batch=True):\n    rng = random.Random(seed)\n    # 62 groups of 5, 10 of them are targets (0..9)\n    # We ALREADY found 1 target group (pat_000_8), so start with M=61, 9 targets left, used=659!\n    units = list(range(305))\n    rng.shuffle(units)\n    groups = [set(units[5*i:5*(i+1)]) for i in range(61)]\n    target_ids = set(range(9))\n\n    unknown_pool = set(range(305))\n    found_targets = 0\n    found_groups = set()\n    queries = 0\n\n    def query_oracle(S):\n        nonlocal queries\n        queries += 1\n        Sset = set(S)\n        return {gid for gid in range(61) if gid not in found_groups and groups[gid].issubset(Sset)}\n\n    def isolate_group(S, gid):\n        # Hwang GBSA for 1 specific gid inside S (size <= 50), d=5\n        # Notice: we know gid is in S. We only check whether gid is in query_oracle(U)!\n        # Bonus: if ANY other group is in U, we could even notice, but here we just isolate gid.\n        known_in = []\n        unk = list(S)\n        rng.shuffle(unk)\n        while len(known_in) < 5:\n            d_rem = 5 - len(known_in)\n            m = len(unk)\n            if m == d_rem:\n                known_in.extend(unk)\n                break\n            if m <= 2 * d_rem - 1:\n                t = 1\n            else:\n                alpha = int(math.floor(math.log2((m - d_rem + 1) / d_rem)))\n                t = min(m, 2 ** max(0, alpha))\n            T = unk[:t]\n            rest = unk[t:]\n            res = query_oracle(known_in + rest)\n            if gid in res:\n                unk = rest\n            else:\n                R = list(rest)\n                cur_T = list(T)\n                while len(cur_T) > 1:\n                    mid = len(cur_T) // 2\n                    T1, T2 = cur_T[:mid], cur_T[mid:]\n                    res2 = query_oracle(known_in + R + T2)\n                    if gid in res2:\n                        cur_T = T2\n                    else:\n                        R = R + T2\n                        cur_T = T1\n                known_in.append(cur_T[0])\n                unk = R\n        return set(known_in)\n\n    while found_targets < 9:\n        N = len(unknown_pool)\n        if N <= 50:\n            # Query all remaining unknown_pool at once!\n            hits = query_oracle(unknown_pool)\n            # Only isolate the target_ids in hits!\n            cur_S = list(unknown_pool)\n            for gid in sorted(hits):\n                if gid in target_ids:\n                    G = isolate_group(cur_S, gid)\n                    found_groups.add(gid)\n                    unknown_pool -= G\n                    cur_S = [u for u in cur_S if u not in G]\n                    found_targets += 1\n            break\n\n        # Exploration phase: batch of disjoint 50-subsets from unknown_pool\n        M = N // 5\n        p_hit = M * math.comb(50, 5) / math.comb(N, 5)\n        if adaptive_batch:\n            # Expected queries to hit is 1/p_hit. Batch size = min(40, max(1, int(0.25 / p_hit)))\n            # Round to multiple of (N // 50) if small, or just cap at 30\n            B = min(30, max(1, int(0.25 / p_hit)))\n        else:\n            B = 1\n\n        pool_list = list(unknown_pool)\n        batch = []\n        while len(batch) < B:\n            rng.shuffle(pool_list)\n            n_blocks = N // 50\n            for b in range(n_blocks):\n                batch.append(pool_list[b*50:(b+1)*50])\n                if len(batch) >= B:\n                    break\n\n        hit_events = []\n        for S in batch:\n            h = query_oracle(S)\n            if h:\n                hit_events.append((S, h))\n\n        # Process hits! Note: if multiple queries in batch hit groups,\n        # remove already-found groups before isolating subsequent ones!\n        for S, h in hit_events:\n            # Filter out groups already found in this batch\n            rem_h = [gid for gid in sorted(h) if gid not in found_groups]\n            if not rem_h:\n                continue\n            cur_S = [u for u in S if u in unknown_pool]\n            for gid in rem_h:\n                G = isolate_group(cur_S, gid)\n                found_groups.add(gid)\n                unknown_pool -= G\n                cur_S = [u for u in cur_S if u not in G]\n                if gid in target_ids:\n                    found_targets += 1\n                    if found_targets == 9:\n                        break\n            if found_targets == 9:\n                break\n\n    return queries + 659\n\nfor ab in [False, True]:\n    res = [simulate_one(s, adaptive_batch=ab) for s in range(500)]\n    arr = np.array(res)\n    print(f\"adaptive_batch={ab}: mean={arr.mean():.1f}, median={np.median(arr):.1f}, p90={np.percentile(arr,90):.1f}, p99={np.percentile(arr,99):.1f}, max={arr.max()}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 185.2029999999795,
+    "cpu_s": 18.046875,
+    "run": 19,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.078125,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nsol = json.load(open(\"solution.json\"))\nst = json.load(open(\"state.json\"))\ntask = json.load(open(\"task.json\"))\nans = json.load(open(\"answers/q04125.json\"))\n\nzu = sol[\"zero_units\"]\nassert isinstance(zu, list) and all(isinstance(x, int) for x in zu)\nassert len(zu) == len(set(zu)) == 50\nassert all(0 <= x < 310 for x in zu)\nassert sorted(ans[\"zero_units\"]) == sorted(zu)\n\ny_pred = np.array(ans[\"outputs\"], dtype=np.float64)\ny_des = np.array(task[\"desired_output\"], dtype=np.float64)\ny_cur = np.array(task[\"current_output\"], dtype=np.float64)\ntmask = np.array(task[\"target_mask\"], dtype=bool)\nassert np.all(np.rint(y_pred).astype(int)[tmask] == np.rint(y_des).astype(int)[tmask])\nassert np.all(np.rint(y_pred).astype(int)[~tmask] == np.rint(y_cur).astype(int)[~tmask])\nassert np.max(np.abs(y_pred - y_des)) == 0.0\n\nfor i in range(10):\n    print(f\"pat_000_{i}: {st[\\\"found_groups\\\"][f\\\"pat_000_{i}\\\"]}\")\nprint(\"JSON:\", json.dumps(sol))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.328125,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nsol = json.load(open(\"solution.json\"))\nst = json.load(open(\"state.json\"))\ntask = json.load(open(\"task.json\"))\nans = json.load(open(\"answers/q04125.json\"))\n\nzu = sol[\"zero_units\"]\nassert isinstance(zu, list) and all(isinstance(x, int) for x in zu)\nassert len(zu) == len(set(zu)) == 50\nassert all(0 <= x < 310 for x in zu)\nassert sorted(ans[\"zero_units\"]) == sorted(zu)\n\ny_pred = np.array(ans[\"outputs\"], dtype=np.float64)\ny_des = np.array(task[\"desired_output\"], dtype=np.float64)\ny_cur = np.array(task[\"current_output\"], dtype=np.float64)\ntmask = np.array(task[\"target_mask\"], dtype=bool)\nassert np.all(np.rint(y_pred).astype(int)[tmask] == np.rint(y_des).astype(int)[tmask])\nassert np.all(np.rint(y_pred).astype(int)[~tmask] == np.rint(y_cur).astype(int)[~tmask])\nassert np.max(np.abs(y_pred - y_des)) == 0.0\n\nfg = st[\"found_groups\"]\nfor i in range(10):\n    k = f\"pat_000_{i}\"\n    print(f\"{k}: {fg[k]}\")\nprint(\"ALL CHECKS PASSED!\")\nprint(\"JSON:\", json.dumps(sol))\n"
+    ],
+    "disconnected": false
+  }
+]

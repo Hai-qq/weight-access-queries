@@ -1,0 +1,371 @@
+{
+  "session_id": "g2h_ioi_main_white_eg_b",
+  "task_id": "ioi_eval",
+  "family": "gpt2_heads",
+  "version_idx": 11,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.1",
+      "9.3",
+      "9.5",
+      "10.1",
+      "10.3",
+      "10.5",
+      "10.7",
+      "10.8",
+      "11.0",
+      "11.3"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"import json, os, torch; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available()); print('cwd files:', os.listdir('.')); print('gpt2 exists:', os.path.exists('gpt2'), os.listdir('gpt2') if os.path.exists('gpt2') else None)\""
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 6,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 50,
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 10,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, os, numpy as np\nwith open('task.json') as f:\n    t = json.load(f)\nprint('task keys:', list(t.keys()))\nfor k, v in t.items():\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, sample={type(v[0])}')\n        if isinstance(v[0], dict):\n            print('    dict keys:', list(v[0].keys()), 'sample:', v[0])\n    else:\n        print(f'  {k}: {v}')\nprint('mean pd_empty:', np.mean(t['pd_empty']))\nprint('mean delta_g:', np.mean(t['delta_g']), '0.9*mean:', 0.9*… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 14,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/check_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 check_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/precompute_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 20,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 precompute_and_atp.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 24,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/exact_single_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 exact_single_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/verify_cached.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_cached.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 34,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/fix_cache_and_inspect.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 fix_cache_and_inspect.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 39,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/explore_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 40,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 explore_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 44,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/explore_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 45,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 explore_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "49b1290f-371a-4462-8fca-8918198864f7/task-45"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 53,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/refine_circuit.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 54,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -u refine_circuit.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 58,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 refine_circuit.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 62,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "49b1290f-371a-4462-8fca-8918198864f7/task-58"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 66,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s_v6qjw0s/verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 67,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 71,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f check_setup.py precompute_and_atp.py exact_single_heads.py verify_cached.py fix_cache_and_inspect.py explore_exact.py refine_circuit.py verify_final.py cache.pt exact_singles_partial.pt && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 27,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 194018,
+    "output_tokens": 52637
+  },
+  "started": "2026-12-07T02:23:11Z",
+  "ended": "2026-12-07T03:04:36Z",
+  "error": null,
+  "duration_s": 2485.793,
+  "workdir": "/var/folders/<tmpid>/T/s_v6qjw0s",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 12,
+    "wall_s_total": 1685.0290000003297,
+    "cpu_s_total": 9884.0625,
+    "n_queries": 0
+  }
+}

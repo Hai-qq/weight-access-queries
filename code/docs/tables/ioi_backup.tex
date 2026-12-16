@@ -1,0 +1,23 @@
+% 论文附录原表 tab:app_ioi_d2，原样移自 论文/manuscript/sections/app_ioi.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{D2 backup compensation across 6 prompt sets $\times$ 2 orderings (12/12 cells satisfy $R\ge 0.2$ and backup $\Delta\mathrm{DLA}>0$; 12 diagnostic forwards plus 5 additional ABC mean forwards).} % src: code/runs/ioi_summary.txt §3 L104, §6 L173
+  \label{tab:app_ioi_d2}
+  \vskip 0.05in
+  \footnotesize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}cccccc|ccccc@{}}
+    \toprule
+    & \multicolumn{5}{c|}{ABBA} & \multicolumn{5}{c}{BABA} \\
+    Seed & $\overline{\mathrm{LD}}(\emptyset)$ & $\Delta(\mathrm{NM})$ & $\mathrm{DE}(\mathrm{NM})$ & $R$ & Backup $\Delta\mathrm{DLA}$ & $\overline{\mathrm{LD}}(\emptyset)$ & $\Delta(\mathrm{NM})$ & $\mathrm{DE}(\mathrm{NM})$ & $R$ & Backup $\Delta\mathrm{DLA}$ \\
+    \midrule
+    0 & 3.9353 & $-0.7292$ & 5.2570 & 1.1387 & $+3.3824$ & 4.0633 & 0.3180 & 4.9559 & 0.9358 & $+2.6688$ \\ % src: code/runs/ioi_summary.txt §3 L106-107
+    1 & 3.9396 & $-0.8322$ & 5.2761 & 1.1577 & $+3.5285$ & 3.7125 & 0.1954 & 4.7626 & 0.9590 & $+2.6074$ \\ % src: code/runs/ioi_summary.txt §3 L108-109
+    2 & 3.9509 & $-0.6555$ & 5.0840 & 1.1289 & $+3.2775$ & 3.9392 & 0.2880 & 4.9195 & 0.9415 & $+2.6657$ \\ % src: code/runs/ioi_summary.txt §3 L110-111
+    3 & 3.9748 & $-0.6916$ & 5.2082 & 1.1328 & $+3.3317$ & 3.8485 & 0.3172 & 5.0086 & 0.9367 & $+2.7008$ \\ % src: code/runs/ioi_summary.txt §3 L112-113
+    4 & 3.9027 & $-0.7115$ & 5.3171 & 1.1338 & $+3.4671$ & 3.7902 & 0.1753 & 4.9518 & 0.9646 & $+2.7452$ \\ % src: code/runs/ioi_summary.txt §3 L114-115
+    5 & 3.8392 & $-0.6215$ & 5.2357 & 1.1187 & $+3.3639$ & 3.9413 & 0.3584 & 4.8699 & 0.9264 & $+2.5715$ \\ % src: code/runs/ioi_summary.txt §3 L116-117
+    \bottomrule
+  \end{tabular}
+\end{table}

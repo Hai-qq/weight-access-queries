@@ -1,0 +1,30 @@
+% 论文附录原表 tab:app_editor_axis，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Editor capability axis across redundant families (S2--S3, 35 tasks $\times$ 2 versions $\times$ 2 conditions = 140 planned sessions per editor; $q=0$).
+  Columns give pass/evaluable (evaluable = valid plus exhausted; exhausted, wrong, invalid, and error counts in brackets as \texttt{e/w/i/r}) and median output tokens.} % src: code/runs/editor_axis_summary.txt L1-L17
+  \label{tab:app_editor_axis}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}ll cc cc cc cc@{}}
+    \toprule
+    & & \multicolumn{2}{c}{Gemini 4 Neon (xhigh)} & \multicolumn{2}{c}{Gemini 4 Neon (low)} & \multicolumn{2}{c}{Gemini 3.8 Flash (high)} & \multicolumn{2}{c}{gpt-oss-120b} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+    Cond. & Fam. & Pass/Eval [e/w/i/r] & Tok & Pass/Eval [e/w/i/r] & Tok & Pass/Eval [e/w/i/r] & Tok & Pass/Eval [e/w/i/r] & Tok \\
+    \midrule
+    No tools & R1 & 24/24 [0/0/0/0] & 26.3k & 24/24 [0/0/0/0] & 3.2k & 24/24 [0/0/0/0] & 14.4k & 6/24 [0/18/0/0] & 3.4k \\ % src: code/runs/editor_axis_summary.txt L7
+    & RT & 16/16 [0/0/0/0] & 90.7k & 13/16 [0/3/0/0] & 4.7k & 12/15 [0/3/1/0] & 34.0k & 1/16 [0/15/0/0] & 1.4k \\ % src: code/runs/editor_axis_summary.txt L8
+    & D1 & 16/16 [0/0/0/0] & 32.4k & 16/16 [0/0/0/0] & 3.6k & 16/16 [0/0/0/0] & 16.3k & 0/16 [0/16/0/0] & 4.5k \\ % src: code/runs/editor_axis_summary.txt L9
+    & DT & 14/14 [0/0/0/0] & 73.9k & 12/14 [0/2/0/0] & 5.1k & 10/12 [0/2/2/0] & 44.5k & 0/14 [0/14/0/0] & 3.3k \\ % src: code/runs/editor_axis_summary.txt L10
+    & All & 70/70 [0/0/0/0] & 36.0k & 65/70 [0/5/0/0] & 3.9k & 62/67 [0/5/3/0] & 16.8k & 7/70 [0/63/0/0] & 3.8k \\ % src: code/runs/editor_axis_summary.txt L11
+    \midrule
+    Tools & R1 & 24/24 [0/0/0/0] & 5.5k & 24/24 [0/0/0/0] & 1.4k & 24/24 [0/0/0/0] & 6.1k & 10/21 [3/8/3/0] & 12.2k \\ % src: code/runs/editor_axis_summary.txt L13
+    & RT & 16/16 [0/0/0/0] & 7.8k & 16/16 [0/0/0/0] & 2.0k & 16/16 [0/0/0/0] & 6.6k & 6/11 [1/4/1/4] & 6.5k \\ % src: code/runs/editor_axis_summary.txt L14
+    & D1 & 16/16 [0/0/0/0] & 6.0k & 16/16 [0/0/0/0] & 1.8k & 16/16 [0/0/0/0] & 9.4k & 2/14 [0/12/0/2] & 21.1k \\ % src: code/runs/editor_axis_summary.txt L15
+    & DT & 14/14 [0/0/0/0] & 6.7k & 14/14 [0/0/0/0] & 2.1k & 14/14 [0/0/0/0] & 6.3k & 7/10 [2/1/2/2] & 7.7k \\ % src: code/runs/editor_axis_summary.txt L16
+    & All & 70/70 [0/0/0/0] & 6.1k & 70/70 [0/0/0/0] & 1.7k & 70/70 [0/0/0/0] & 6.7k & 25/56 [6/25/6/8] & 13.0k \\ % src: code/runs/editor_axis_summary.txt L17
+    \bottomrule
+  \end{tabular}
+\end{table}

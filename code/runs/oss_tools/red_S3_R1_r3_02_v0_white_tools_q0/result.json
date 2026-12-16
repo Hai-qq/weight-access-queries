@@ -1,0 +1,59 @@
+{
+  "session_id": "red_S3_R1_r3_02_v0_white_tools_q0",
+  "task_id": "red_S3_R1_r3_02",
+  "family": "red_S3_R1_r3",
+  "version_idx": 0,
+  "condition": "white_tools",
+  "q": 0,
+  "editor": "agy",
+  "model": "gpt-oss-120b-medium",
+  "success": false,
+  "target_acc": 0.0,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      6
+    ],
+    "zero_inputs": []
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -R"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "/private/var/folders/<tmpid>/T/su_ww6sxe/net.json",
+        "StartLine": 1
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 2,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 102558,
+    "output_tokens": 27377
+  },
+  "started": "2026-11-24T13:08:20Z",
+  "ended": "2026-11-24T13:13:12Z",
+  "error": null,
+  "duration_s": 291.766,
+  "workdir": "/var/folders/<tmpid>/T/su_ww6sxe"
+}

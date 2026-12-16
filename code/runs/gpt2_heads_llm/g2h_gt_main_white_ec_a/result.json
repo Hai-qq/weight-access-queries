@@ -1,0 +1,433 @@
+{
+  "session_id": "g2h_gt_main_white_ec_a",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 14,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "claude",
+  "model": "claude-opus-5-5",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.0",
+      "5.2",
+      "6.7",
+      "7.10",
+      "8.6",
+      "8.10",
+      "9.3"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "id": "toolu_01HaQNsiqtuaNJpvYH2zYqf8",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 0,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la && echo \"---\" && find . -maxdepth 2 -not -path './gpt2/*' | head -100",
+        "description": "List working directory contents"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01ErWganniMi487kTbgLPYrm",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 1,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la .pcrun .pcrun/* .claude .claude/* && which python3 && file $(which python3) && head -c 3000 task.json && echo && echo \"---\" && head -c 1500 protect_chunks.json",
+        "description": "Inspect hidden dirs, python3 wrapper, and JSON files"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Pg2M5J85zjCZZ5SVsHPhEW",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 2,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la .pcrun; ls -la .pcrun/requests .pcrun/responses; ls -la .claude; ls -la .claude/.cc-writes; echo \"---\"; which python3; file \"$(which python3)\"",
+        "description": "Inspect hidden directories and python3 location"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Tgq7miuqFGjKnHEuFj44Fm",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 3,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/wspb-pcshim/bin/python3; echo \"---\"; ls -la /private/tmp/wspb-pcshim/bin/",
+        "description": "Read the python3 shim script"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01ULvatcRL6o3We3Xg3dTMoE",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 4,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/wspb-pcshim/pcrun_client.py",
+        "description": "Read the pcrun client script"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01HTrSSKn641VfxYHidUJXn1",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 5,
+      "step_type": "tool",
+      "parameters": {
+        "command": "head -c 2500 task.json; echo; echo \"-----\"; head -c 800 protect_chunks.json; echo; which jq node ruby perl 2>/dev/null",
+        "description": "Preview task and protection JSON files"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01CHY7TWCYdn4SsQP559TDwa",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 6,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -c 'to_entries | map({key, type: (.value|type), len: (if (.value|type)==\"array\" then (.value|length) elif (.value|type)==\"object\" then (.value|keys) else .value end)})' task.json; echo \"---\"; jq -c 'keys' task.json; echo \"---\"; jq -c '{prompts0: .prompts[0:2], reference_prompts0: .reference_prompts[0:2]}' task.json 2>/dev/null | head -c 3000",
+        "description": "Summarize task.json keys and types"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01G6K6roKaExZoEbWrzF1Gcd",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 7,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -c '{two_digit_tokens, mean_dg: ((.delta_g|add)/(.delta_g|length)), min_dg: (.delta_g|min), max_dg: (.delta_g|max), mean_pd: ((.pd_empty|add)/(.pd_empty|length)), lens: ([.prompts[].token_ids|length]|group_by(.)|map({len: .[0], n: length})), reflens: ([.reference_prompts[].token_ids|length]|group_by(.)|map({len: .[0], n: length}))}' task.json; echo \"---\"; jq -r '.prompts[0:400:1][] | .text' task.json | sed -E 's/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -60",
+        "description": "Compute stats and templates of prompts"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01APoVNswbw7tUb9VAboSQVT",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 8,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -r '.prompts[] | .text' task.json | sed -E 's/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -60; echo \"---\"; jq -r '.reference_prompts[] | .text' task.json | sed -E 's/[0-9]+/N/g' | sort | uniq -c | sort -rn | head -5; echo \"---\"; jq -r '.reference_prompts[] | .text' task.json | grep -oE 'year [0-9]+' | sort | uniq -c | head; echo \"---\"; jq -c '[.prompts[].year_yy] | group_by(.) | map({y: .[0], n: length})' task.json",
+        "description": "Inspect prompt templates and year distribution"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01VJw5popEgZmvbD92Mae52U",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 9,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -c 'type, length, (.[0]|keys), ([.[].token_ids|length]|group_by(.)|map({len: .[0], n: length})), ([.[].token_ids[0]]|unique)' protect_chunks.json; jq -r '.definitions' task.json",
+        "description": "Inspect protection chunks structure"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01ScqxdqD3SkzwSVHpKpdW8h",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 10,
+      "step_type": "tool",
+      "parameters": {
+        "command": "mkdir -p work && cat > work/probe.py <<'EOF'\nimport os, sys, platform\nprint(\"cwd\", os.getcwd())\nprint(\"python\", sys.version)\nprint(\"platform\", platform.platform())\nprint(\"ls .\", sorted(os.listdir(\".\")))\nfor root in [\"gpt2\", \"../gpt2\", os.path.expanduser(\"~/gpt2\")]:\n    if os.path.isdir(root):\n        print(\"found\", root, os.path.abspath(root), sorted(os.listdir(root)))\nimport torch, transformers, numpy, scipy\nprint(\"torch\", torch.__version__, \"transformers\", transformers.__version__, \"numpy\", nu… [truncated]",
+        "description": "Probe compute server environment",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Y2waQZfL9ogJ42jrMzCJ9D",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 11,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sykojtivb/work/common.py",
+        "content": "\"\"\"Shared evaluation code: model loading, mean-ablation hooks, PD and Delta-CE metrics.\"\"\"\nimport json\nimport os\nimport time\n\nimport numpy as np\nimport torch\nfrom transformers import GPT2LMHeadModel\n\ntorch.set_grad_enabled(False)\n\nROOT = os.getcwd()\nif not os.path.isdir(os.path.join(ROOT, \"gpt2\")):\n    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\nWORK = os.path.join(ROOT, \"work\")\n\nN_LAYERS, N_HEADS, D_HEAD = 12, 12, 64\n\n\ndef log(*a):\n    print(f\"[{time.strftime('%H:%M:%S')}… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01WmBDe7EmiyLK2y1Q8dEafr",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 12,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > work/t1_verify.py <<'EOF'\nimport sys, os, time\nsys.path.insert(0, os.path.join(os.getcwd(), \"work\"))\nfrom common import *\n\ntask, prot = load_task()\nfor attn in [\"eager\", \"sdpa\"]:\n    t0 = time.time()\n    model = load_model(attn)\n    ab = Ablator(model)\n    pe = PromptEval(model, ab, task)\n    d = pe.pd_clean - pe.pd_empty_ref\n    log(attn, \"pd_empty max abs diff\", np.abs(d).max(), \"mean pd\", pe.pd_clean.mean(), \"t\", time.time() - t0)\n    # known greater-than circuit candidates (Hanna et al… [truncated]",
+        "description": "Verify pd_empty reproduction and benchmark speed",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01XkX13EHqz6FCMKfYe5JNXC",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 13,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sykojtivb/work/fast.py",
+        "content": "\"\"\"Minimal GPT-2 forward pass on HF weights, with per-head mean ablation before attn.c_proj.\n\nSupports caching clean residual streams so ablated runs restart at the earliest ablated layer.\n\"\"\"\nimport math\nimport os\nimport time\n\nimport numpy as np\nimport torch\n\nfrom common import ROOT, N_LAYERS, N_HEADS, D_HEAD, log, load_task, load_model, parse_head, fmt_head\n\ntorch.set_grad_enabled(False)\n\n\ndef gelu_new(x):\n    return 0.5 * x * (1.0 + torch.tanh(math.sqrt(2.0 / math.pi) * (x + 0.044715 * torch.… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01RNfVyzQTs9ES3KfYxaR5FL",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 14,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > work/t2_fastcheck.py <<'EOF'\nimport sys, os, time, json\nsys.path.insert(0, os.path.join(os.getcwd(), \"work\"))\nfrom common import *\nimport common\nfrom fast import GPT2Fast, FastPrompt, FastProt, criteria as fcrit\ntorch.set_num_threads(8)\nos.makedirs(os.path.join(WORK, \"res\"), exist_ok=True)\n\ntask, prot = load_task()\nmodel = load_model(\"eager\")\nfm = GPT2Fast(model)\nt0 = time.time()\nfp = FastPrompt(fm, task)\nlog(\"FastPrompt init\", round(time.time()-t0, 2), \"max|pd-pd_empty|\", np.abs(fp.pd_cle… [truncated]",
+        "description": "Verify fast forward pass and scan single heads",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01MBessJqZaSRLYkqY9gxvr3",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 15,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -r '.prompts[] | .token_ids[0:8] | map(tostring) | join(\",\")' task.json | sort -u | wc -l; jq -r '.prompts[] | .token_ids[7]' task.json | sort | uniq -c",
+        "description": "Count unique prompt prefixes and centuries"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01BRjGZy5f8sxKBoJK5hTYSe",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 16,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat >> work/fast.py <<'EOF'\n\n\nclass PrefixPrompt:\n    \"\"\"Exact PD evaluator that shares computation of the first `P` positions across prompts\n    with identical prefixes (positions 0..P-1 are causal-independent of the YY token).\"\"\"\n\n    def __init__(self, fm, task, P=8, idx=None):\n        self.fm = fm\n        self.task = task\n        ids_all = np.array([p[\"token_ids\"] for p in task[\"prompts\"]])\n        yy_all = np.array([p[\"year_yy\"] for p in task[\"prompts\"]])\n        if idx is None:\n           … [truncated]",
+        "description": "Run prefix-sharing evaluator and explore joint effects",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01En86QHQKieDq937NUuXo3d",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 17,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > work/p1_prot.py <<'EOF'\nimport sys, os, time, json\nsys.path.insert(0, os.path.join(os.getcwd(), \"work\"))\nfrom common import *\nfrom fast import GPT2Fast, FastProt\ntorch.set_num_threads(8)\nT_START = time.time()\ntask, prot = load_task()\nmodel = load_model(\"eager\")\nfm = GPT2Fast(model)\nt0 = time.time()\nfpr = FastProt(fm, prot, batch=32, keep_cache_layers=tuple(range(12)))\nlog(\"prot init\", round(time.time()-t0, 1), \"ce_clean\", fpr.ce_clean)\nout_path = os.path.join(WORK, \"res\", \"prot_p1.json\")\nr… [truncated]",
+        "description": "Launch protection Delta-CE evaluation in background"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01KWLzHbueT1Ke3XQwp71BnB",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 18,
+      "step_type": "tool",
+      "parameters": {
+        "command": "sleep 5; cat work/p1_prot.log; ls .pcrun/requests .pcrun/responses; jobs -l; ps aux | grep -c pcrun_client",
+        "description": "Check background protection job status"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Sz34uZXZoYsyQcHy11pfPW",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 19,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > work/s1_swap.py <<'EOF'\nimport sys, os, time, json\nsys.path.insert(0, os.path.join(os.getcwd(), \"work\"))\nfrom common import *\nfrom fast import GPT2Fast, PrefixPrompt, criteria as fcrit\ntorch.set_num_threads(8)\nT_START = time.time()\ntask, prot = load_task()\nmodel = load_model(\"eager\")\nfm = GPT2Fast(model)\npp = PrefixPrompt(fm, task)\nlog(\"init done\")\nD1 = np.load(os.path.join(WORK, \"res\", \"single_delta.npy\"))\nA = np.load(os.path.join(WORK, \"res\", \"attn_to_yy.npy\"))\nbase = [parse_head(h) for … [truncated]",
+        "description": "Launch swap-search job in background"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01BVxCT5GQYt1XYJTh1Mudt2",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 20,
+      "step_type": "tool",
+      "parameters": {
+        "command": "for i in $(seq 1 24); do if grep -q \"init\\|base\" work/p1_prot.log work/s1_swap.log 2>/dev/null; then break; fi; sleep 5; done; echo \"== p1\"; grep -v Loading work/p1_prot.log; echo \"== s1\"; grep -v Loading work/s1_swap.log; ls .pcrun/requests",
+        "description": "Wait for logs from both background jobs",
+        "timeout": 200000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01XrCsZXinUovERF14yGBK8p",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 21,
+      "step_type": "tool",
+      "parameters": {
+        "command": "for i in $(seq 1 110); do if grep -q \"done\" work/p1_prot.log 2>/dev/null || grep -q \"done\" work/s1_swap.log 2>/dev/null; then break; fi; sleep 5; done; echo \"== p1\"; grep -v Loading work/p1_prot.log | tail -40; echo \"== s1\"; grep -v Loading work/s1_swap.log | tail -40; ls -la work/res",
+        "description": "Wait for first background job to finish",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012oPCTKMMU6bdfpnkUVdbRn",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 22,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > work/v1_verify_g.py <<'EOF'\nimport sys, os, time, json\nsys.path.insert(0, os.path.join(os.getcwd(), \"work\"))\nfrom common import *\nfrom fast import GPT2Fast, PrefixPrompt, FastProt, criteria as fcrit\ntorch.set_num_threads(8)\ntask, prot = load_task()\nmodel = load_model(\"eager\")\nfm = GPT2Fast(model)\npp = PrefixPrompt(fm, task)\ndg = np.array(task[\"delta_g\"]); pde = np.array(task[\"pd_empty\"])\ncand = [\"9.3\",\"7.10\",\"8.10\",\"6.7\",\"5.2\",\"5.0\",\"8.6\"]\nS = [parse_head(h) for h in cand]\npd_S = pp.pd(S)\n… [truncated]",
+        "description": "Verify candidate set reproduces delta_g and Delta CE",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01FxJiKuJpUnye1FCR52m6MC",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 23,
+      "step_type": "tool",
+      "parameters": {
+        "command": "jq -c '.base_eval, (.swaps | sort_by(-.mean) | .[0:8][] | {out, in, mean, r})' work/res/swap1.json; echo \"== p1 log\"; grep -v Loading work/p1_prot.log | tail -45",
+        "description": "List best swaps and check protection job log"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_017f1FxZzPpFsjf7Qtw9vFnD",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 24,
+      "step_type": "tool",
+      "parameters": {
+        "command": "for i in $(seq 1 100); do if grep -q \"done total\" work/p1_prot.log 2>/dev/null; then break; fi; sleep 5; done; grep -v Loading work/p1_prot.log | tail -45",
+        "description": "Wait for protection Delta-CE job to finish",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01FM9yxtAdWQgXUAgYCxMdvF",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 25,
+      "step_type": "tool",
+      "parameters": {
+        "command": "date; ls -la .pcrun/requests .pcrun/responses work/res; for f in .pcrun/responses/*.json; do [ -f \"$f\" ] && jq -r '.exit_code, .stdout[-3000:], .stderr[-1500:]' \"$f\"; done 2>/dev/null | grep -v \"Loading weights\"",
+        "description": "Check for orphaned responses and result files"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 26,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 1055535,
+    "output_tokens": 57105
+  },
+  "started": "2026-12-06T03:10:48Z",
+  "ended": "2026-12-06T03:48:35Z",
+  "error": null,
+  "duration_s": 2266.822,
+  "workdir": "/var/folders/<tmpid>/T/sykojtivb",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 6,
+    "wall_s_total": 1103.4539999999106,
+    "cpu_s_total": 6615.9375,
+    "n_queries": 0
+  }
+}

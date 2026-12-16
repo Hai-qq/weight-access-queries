@@ -1,0 +1,58 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json; d=json.load(open('net.json')); print({k:(len(v) if isinstance(v,list) else v) for k,v in d.items()})\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "look.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.234375,
+    "run": 4,
+    "argv": [
+      "classify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.203125,
+    "run": 5,
+    "argv": [
+      "test_zero.py"
+    ],
+    "disconnected": false
+  }
+]

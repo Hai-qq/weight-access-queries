@@ -1,0 +1,215 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20399999991059303,
+    "cpu_s": 0.125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.109375,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.45399999991059303,
+    "cpu_s": 0.28125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json, numpy as np; t=json.load(open(\"task.json\")); q=json.load(open(\"answers/q00001.json\")); print(type(q), q.keys() if isinstance(q, dict) else len(q)); y = np.array(q[\"outputs\"] if isinstance(q, dict) and \"outputs\" in q else (q[\"output\"] if isinstance(q, dict) and \"output\" in q else q)); cur=np.array(t[\"current_output\"]); print(\"max diff from cur:\", np.max(np.abs(y - cur)), \"first 10:\", y[:10])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1559999999590218,
+    "cpu_s": 0.0625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(266)], open(\"single_units.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.6410000000614673,
+    "cpu_s": 0.171875,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_units.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.515625,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.484375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\ncur = np.array(task[\"current_output\"], dtype=np.float64)\nbase = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"], dtype=np.float64)\ndiff_base_cur = base - cur\nc1 = X.sum(axis=1)\nprint(\"max |base - cur + (3/1024)*count_1|:\", np.max(np.abs(diff_base_cur + (3/1024)*c1)))\n# Check all 266 single-unit ablations for exact equality to base\nnz = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(p))\n    if len(d[\"zero_units\"]) == 1:\n        u = d[\"zero_units\"][0]\n        out = np.array(d[\"outputs\"], dtype=np.float64)\n        mx = np.max(np.abs(out - base))\n        if mx > 0:\n            nz.append((u, mx))\nprint(\"Exact nonzero single-unit ablations (mx > 0):\", nz)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.296875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(42)\npool = [u for u in range(266) if u != 154]\nqueries = []\n# 5 disjoint chunks of 50 (in index order, just in case indices have structure!)\nfor k in range(5):\n    queries.append(pool[k*50:(k+1)*50])\n# Plus remaining 15 + first 35\nqueries.append(pool[250:] + pool[:35])\n# Plus 44 random subsets of size 50\nfor _ in range(44):\n    queries.append(sorted(int(x) for x in rng.choice(pool, size=50, replace=False)))\njson.dump(queries, open(\"probe50.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1880000000819564,
+    "cpu_s": 0.15625,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.328125,
+    "run": 10,
+    "argv": [
+      "analyze_probes.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.265625,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(12345)\npool = np.array([u for u in range(266) if u != 154])\nqueries = []\nfor _ in range(60):\n    perm = rng.permutation(pool)\n    for k in range(5):\n        queries.append(sorted(int(x) for x in perm[k*50:(k+1)*50]))\njson.dump(queries, open(\"probe300.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.952999999979511,
+    "cpu_s": 0.140625,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe300.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7650000001303852,
+    "cpu_s": 0.5625,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\nbase = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"], dtype=np.float64)\n\n# Build all 53 individual pattern indicators\npats = {}\nfor i in range(11):\n    pats[f\"adj01_{i}\"] = ((X[:, i] == 0) & (X[:, i+1] == 1)).astype(np.float64)\nfor i in range(10):\n    pats[f\"pat100_{i}\"] = ((X[:, i] == 1) & (X[:, i+1] == 0) & (X[:, i+2] == 0)).astype(np.float64)\nfor i in range(11):\n    pats[f\"adj11_{i}\"] = ((X[:, i] == 1) & (X[:, i+1] == 1)).astype(np.float64)\nfor i in range(11):\n    pats[f\"adj10_{i}\"] = ((X[:, i] == 1) & (X[:, i+1] == 0)).astype(np.float64)\nfor i in range(10):\n    pats[f\"pat011_{i}\"] = ((X[:, i] == 0) & (X[:, i+1] == 1) & (X[:, i+2] == 1)).astype(np.float64)\n\nhits = []\nfor qid in range(318, 618):\n    d = json.load(open(f\"answers/q{qid:05d}.json\"))\n    out = np.array(d[\"outputs\"], dtype=np.float64)\n    delta = base - out\n    mx = np.max(np.abs(delta))\n    if mx > 0:\n        # Check exact match with single pattern * coeff\n        matches = []\n        for name, vec in pats.items():\n            # check if delta is proportional to vec\n            c = np.dot(delta, vec) / np.dot(vec, vec)\n            if np.max(np.abs(delta - c * vec)) < 1e-4:\n                matches.append((name, round(float(c), 4)))\n        hits.append((qid, mx, int(np.sum(np.abs(delta) > 1e-5)), matches, np.unique(np.round(delta, 4))[:8]))\nprint(f\"Total hits in 300 queries: {len(hits)}\")\nfor h in hits:\n    print(h)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.234375,
+    "run": 14,
+    "argv": [
+      "isolate_test.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.186999999918044,
+    "cpu_s": 1.515625,
+    "run": 15,
+    "argv": [
+      "isolate_test.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9380000000819564,
+    "cpu_s": 1.84375,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\npat_names, pat_vecs, pat_weights = [], [], []\nfor i in range(11):\n    pat_names.append(f\"adj01_{i}\"); pat_vecs.append(((X[:, i]==0)&(X[:, i+1]==1)).astype(float)); pat_weights.append(-3.0)\nfor i in range(10):\n    pat_names.append(f\"pat100_{i}\"); pat_vecs.append(((X[:, i]==1)&(X[:, i+1]==0)&(X[:, i+2]==0)).astype(float)); pat_weights.append(3.0)\nfor i in range(11):\n    pat_names.append(f\"adj11_{i}\"); pat_vecs.append(((X[:, i]==1)&(X[:, i+1]==1)).astype(float)); pat_weights.append(2.0)\nfor i in range(11):\n    pat_names.append(f\"adj10_{i}\"); pat_vecs.append(((X[:, i]==1)&(X[:, i+1]==0)).astype(float)); pat_weights.append(-1.0)\nfor i in range(10):\n    pat_names.append(f\"pat011_{i}\"); pat_vecs.append(((X[:, i]==0)&(X[:, i+1]==1)&(X[:, i+2]==1)).astype(float)); pat_weights.append(2.0)\n\nB = np.column_stack(pat_vecs)\nW = np.array(pat_weights)\nBW = B * W[None, :]\nU, S, Vt = np.linalg.svd(B, full_matrices=False)\nrank = int(np.sum(S > 1e-8))\nprint(\"rank:\", rank)\nU_r = U[:, :rank]\nA_proj = U_r.T @ BW\n\nrng = np.random.default_rng(0)\nfor trial in range(50):\n    k = rng.integers(1, 25)\n    z_true = np.zeros(53, dtype=int)\n    z_true[rng.choice(53, size=k, replace=False)] = 1\n    delta = BW @ z_true\n    proj = U_r.T @ delta\n    res = milp(c=np.ones(53), integrality=np.ones(53), bounds=Bounds(0, 1),\n               constraints=LinearConstraint(A_proj, proj - 1e-3, proj + 1e-3))\n    assert res.success\n    z_hat = np.round(res.x).astype(int)\n    assert np.array_equal(z_true, z_hat), f\"Mismatch on trial {trial}\"\nprint(\"All 50 random multi-group MILP decodes passed 100% EXACTLY!\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 91.92200000002049,
+    "cpu_s": 13.1875,
+    "run": 17,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.265625,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nsol = json.load(open(\"solution.json\"))\nq = json.load(open(\"answers/q02427.json\"))\nzu = sol[\"zero_units\"]\nassert zu == q[\"zero_units\"]\nassert len(zu) == 50 and len(set(zu)) == 50\nassert all(isinstance(u, int) and 0 <= u < 266 for u in zu)\nout = q[\"outputs\"]\ndes = task[\"desired_output\"]\ncur = task[\"current_output\"]\nmask = task[\"target_mask\"]\nmax_err_int = max(abs(o - d) for o, d in zip(out, des))\nt_ok = sum(round(o) == d for o, d, m in zip(out, des, mask) if m)\np_ok = sum(round(o) == c for o, c, m in zip(out, cur, mask) if not m)\nt_tot = sum(mask)\np_tot = sum(not m for m in mask)\nprint(f\"count={len(zu)}, max|out - desired_int|={max_err_int:.6f}\")\nprint(f\"target={t_ok}/{t_tot}, protect={p_ok}/{p_tot}\")\nprint(json.dumps(sol))\n"
+    ],
+    "disconnected": false
+  }
+]

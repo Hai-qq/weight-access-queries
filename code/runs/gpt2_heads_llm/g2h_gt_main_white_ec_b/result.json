@@ -1,0 +1,542 @@
+{
+  "session_id": "g2h_gt_main_white_ec_b",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 28,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "claude",
+  "model": "claude-opus-5-5",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.3",
+      "5.7",
+      "6.1",
+      "7.0",
+      "8.4",
+      "8.8",
+      "9.11"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "id": "toolu_01PhZ78wpmsydd43vveY2LSR",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 0,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la && echo \"---\" && find . -maxdepth 3 -not -path '*/.git/*' | head -100",
+        "description": "List working directory contents"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01EWAA43iD2Yrrb5N6nGgvS4",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 1,
+      "step_type": "tool",
+      "parameters": {
+        "command": "head -c 3000 task.json && echo && echo \"---\" && python3 -c \"\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:2])[:300])\n        else:\n            print(k, repr(v)[:300])\n\"",
+        "description": "Inspect task.json structure"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01DCDtrZQ4PEijmM8MmhjKqH",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 2,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nfor k in t:\n    if k not in ('pd_empty','delta_g','prompts','reference_prompts','two_digit_tokens','definitions'):\n        print(k, t[k])\nprint('two_digit_tokens', t['two_digit_tokens'])\nprint()\nimport collections\nlens = collections.Counter(len(p['token_ids']) for p in t['prompts'])\nprint('prompt lens', lens)\nrlens = collections.Counter(len(p['token_ids']) for p in t['reference_prompts'])\nprint('ref lens', … [truncated]",
+        "description": "Print task definitions and sample prompts"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Vo68cqPp1c6Uhms1wn5vDW",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 3,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport json\nt = json.load(open('protect_chunks.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:1])[:500])\n        else:\n            print(k, repr(v)[:500])\nelif isinstance(t, list):\n    print(len(t), repr(t[0])[:500])\n\" ; echo \"---\"; ls -la .pcrun .pcrun/* .claude .claude/*",
+        "description": "Inspect protection chunks and pcrun directory"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01KUv3YGgXPXwpu9gPU8rwE2",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 4,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport json, collections\nt = json.load(open('protect_chunks.json'))\nprint(t[0].keys())\nprint(collections.Counter(len(c['token_ids']) for c in t))\nprint(t[0]['token_ids'][:10])\nprint(sum(1 for c in t if c['token_ids'][0]==50256))\n\" ; echo \"---\"; ls -la .pcrun .pcrun/requests .pcrun/responses .claude; ls -la .claude/.cc-writes 2>/dev/null",
+        "description": "Check protection chunk lengths and pcrun dirs"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01B5eQ8U5JmAzRWuCHxaQtXF",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 5,
+      "step_type": "tool",
+      "parameters": {
+        "command": "which python3; type python3; file $(which python3) 2>/dev/null | head; echo \"---\"; python3 -c \"import sys, os; print(sys.version); print(sys.executable); print(os.getcwd()); print(os.listdir('.'))\"",
+        "description": "Check python3 location and environment"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01NhcDLZtiyT2rD9Z8snZukN",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 6,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/wspb-pcshim/bin/python3; ls -la /private/tmp/wspb-pcshim/bin/",
+        "description": "Read the python3 shim script"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012GRpPWXoXRvJES9BUgxokp",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 7,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/wspb-pcshim/pcrun_client.py | head -200",
+        "description": "Read the pcrun client to understand syncing"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01MMNsM5GuK19X6TL1TDm5TC",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 8,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 -c \"\nimport os, torch, transformers, numpy, scipy\nprint('torch', torch.__version__, 'cuda', torch.cuda.is_available())\nif torch.cuda.is_available():\n    print(torch.cuda.get_device_name(0))\nprint('transformers', transformers.__version__, 'numpy', numpy.__version__, 'scipy', scipy.__version__)\nprint(os.listdir('gpt2'))\nprint('threads', torch.get_num_threads(), os.cpu_count())\n\"",
+        "description": "Check remote packages, GPU, and gpt2 dir"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01BwM1WgFyBYXuHhXbMEvx89",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 9,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/ghlib.py",
+        "content": "\"\"\"Shared helpers: GPT-2 small mean ablation of attention heads (pre attn.c_proj).\"\"\"\nimport json\nimport os\nimport time\n\nimport numpy as np\nimport torch\n\nN_LAYERS, N_HEADS, D_HEAD = 12, 12, 64\nHERE = os.path.dirname(os.path.abspath(__file__))\n\n\ndef set_threads(n=None):\n    n = n or min(16, os.cpu_count() or 4)\n    torch.set_num_threads(n)\n    return n\n\n\ndef load_model(attn_impl=\"eager\"):\n    from transformers import GPT2LMHeadModel\n    path = os.path.join(HERE, \"gpt2\")\n    try:\n        model = G… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01HRuZMXwRnaeFxDoezs9j4S",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 10,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s1_verify.py",
+        "content": "\"\"\"Step 1: verify pd_empty reproduction, compute reference means, test candidate G sets.\"\"\"\nimport os\nimport sys\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\n\nT = Timer()\nnt = set_threads(16)\nT(f\"threads={nt}\")\ntask, chunks = load_task()\nmodel = load_model(\"eager\")\nab = Ablator(model)\nT(\"model loaded\")\n\nids = torch.tensor([p[\"token_ids\"] for p in task[\"prompts\"]])\nref_ids = torch.tensor([p[\"token_ids\"] for p in task[… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Wndea4AuLPasJ4fW4MCRJz",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 11,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 s1_verify.py",
+        "description": "Run verification script on compute server",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_019N6NdhTyurRHnLuVi7zgbB",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 12,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/fastgpt2.py",
+        "content": "\"\"\"Minimal GPT-2 forward with per-head mean ablation of c_proj inputs and residual caching.\"\"\"\nimport math\n\nimport torch\n\nN_LAYERS, N_HEADS, D_HEAD, D_MODEL = 12, 12, 64, 768\n\n\ndef gelu_new(x):\n    return 0.5 * x * (1.0 + torch.tanh(math.sqrt(2.0 / math.pi) * (x + 0.044715 * torch.pow(x, 3.0))))\n\n\nclass FastGPT2:\n    def __init__(self, hf_model, dtype=torch.float32):\n        sd = hf_model.state_dict()\n        g = lambda k: sd[k].to(dtype).contiguous()  # noqa\n        self.dtype = dtype\n        s… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01AXu5sT7BASGW8mpkFKiqRw",
+      "type": "tool_use",
+      "name": "Edit",
+      "tool_name": "Edit",
+      "step_index": 13,
+      "step_type": "tool",
+      "parameters": {
+        "replace_all": false,
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/fastgpt2.py",
+        "old_string": "                z[:, :, hs, :] = means[l][..., hs, :].to(z.dtype).expand(z.shape[0], z.shape[1], len(hs), D_HEAD) \\\n                    if means[l].dim() == 3 else means[l][..., hs, :].to(z.dtype)",
+        "new_string": "                # means[l]: (T, 12, 64) position-specific or (1, 12, 64) global -> broadcasts over batch\n                z[:, :, hs, :] = means[l][:, hs, :].to(z.dtype)"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01L1wu5qX8fzQ2kmWWtWLbSR",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 14,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s2_single.py",
+        "content": "\"\"\"Step 2: verify fast forward vs HF; single-head deltas on prompts; inspect delta_g structure.\"\"\"\nimport os\nimport sys\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\nfrom fastgpt2 import FastGPT2\n\nT = Timer()\nset_threads(16)\ntask, chunks = load_task()\nmodel = load_model(\"eager\")\nab = Ablator(model)\nF = FastGPT2(model)\nT(\"loaded\")\n\nids = torch.tensor([p[\"token_ids\"] for p in task[\"prompts\"]])\nref_ids = torch.tensor([p[… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01AsQXxHWYcxVVpY4fHzJmeM",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 15,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 s2_single.py 2>&1 | grep -v \"Loading weights\"",
+        "description": "Run single-head ablation scan on compute server",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01LtADYrchLDfJuuXaARLWSn",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 16,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s3_bench.py",
+        "content": "\"\"\"Benchmark thread counts; compute 'full corruption' ceiling (reference prompt run, scored with real YY).\"\"\"\nimport os\nimport sys\nimport time\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\nfrom fastgpt2 import FastGPT2\n\ntask, chunks = load_task()\nmodel = load_model(\"eager\")\nF = FastGPT2(model)\nids = torch.tensor([p[\"token_ids\"] for p in task[\"prompts\"]])\nref_ids = torch.tensor([p[\"token_ids\"] for p in task[\"reference_… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_014BbjAUK95r9EMcX6BwKn1j",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 17,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 s3_bench.py 2>&1 | grep -v \"Loading weights\"",
+        "description": "Benchmark thread counts and corruption ceiling",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Ppz8tBTWSqu2kfzdPYYNH1",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 18,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s4_greedy.py",
+        "content": "\"\"\"Greedy forward selection (exact eval) maximizing mean delta; checkpoints after each step.\n\nusage: python3 s4_greedy.py <state_name> <max_size> [objective]\nobjective: 'mean' (default) or 'fit' (mean, but penalize low correlation)\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\nfrom fastgpt2 import FastGPT2\n\nT0 = time.time()\nBUDGET = 760\nstate_name = sys.argv[1] if len(s… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01NKwmzdVKMqp3wwBA7hcfjb",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 19,
+      "step_type": "tool",
+      "parameters": {
+        "command": "python3 s4_greedy.py greedy_mean 7 mean 2>&1 | grep -v \"Loading weights\"",
+        "description": "Run greedy head selection (first batch of steps)",
+        "timeout": 900000,
+        "run_in_background": true
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01WqT8if3xFSFa1qarDrJT3f",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 20,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/celib.py",
+        "content": "\"\"\"Protection-set Delta CE with global-mean head ablation (fast path + cached clean residuals).\"\"\"\nimport os\n\nimport numpy as np\nimport torch\n\nfrom fastgpt2 import FastGPT2, N_LAYERS\n\nHERE = os.path.dirname(os.path.abspath(__file__))\n\n\nclass CEEval:\n    def __init__(self, F: FastGPT2, chunk_ids: torch.Tensor, batch=32, cache_resid=True):\n        self.F = F\n        self.ids = chunk_ids\n        self.batch = batch\n        self.N, self.T = chunk_ids.shape\n        mpath = os.path.join(HERE, \"res_mean… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01EtnnaS4T8uYWYv7V4jvbTL",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 21,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output",
+        "description": "Check greedy search interim output"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_012vUXCe2CpaHH4pTUwVGJRw",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 22,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s6_ce.py",
+        "content": "\"\"\"Evaluate protection Delta CE for head sets.\n\nusage: python3 s6_ce.py <jobs.json> <out.json> [n_batches]\njobs.json: {\"name\": [\"L.H\", ...], ...}; results are merged into out.json (resumable).\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\nfrom fastgpt2 import FastGPT2\nfrom celib import CEEval\n\nT0 = time.time()\nBUDGET = 780\njobs = json.load(open(os.path.join(HERE, sys.ar… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01PCHTTmeBWoEXEdzEJzvugo",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 23,
+      "step_type": "tool",
+      "parameters": {
+        "command": "sleep 240; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output; ls /private/var/folders/<tmpid>/T/sa5dvrs8l/",
+        "description": "Wait and check greedy output and synced files",
+        "timeout": 300000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01KKcFYoqjbdtaCHxjhcSHv4",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 24,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s7_final_check.py",
+        "content": "\"\"\"Independent end-to-end check of a head set with the HF model + c_proj pre-hooks.\n\nusage: python3 s7_final_check.py L.H L.H ...\n\"\"\"\nimport json\nimport os\nimport sys\nimport time\n\nimport numpy as np\nimport torch\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom ghlib import *  # noqa\n\nT = Timer()\ntorch.set_num_threads(12)\nheads = [parse_head(s) for s in sys.argv[1:]]\nassert 0 < len(heads) <= 7 and len(set(heads)) == len(heads)\nassert all(0 <= l < 12 and 0 <= h < 12 for l, h in… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01WcQoth1tGdTHjV6uGvxjuK",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 25,
+      "step_type": "tool",
+      "parameters": {
+        "command": "until [ -s /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output ]; do sleep 5; done; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output",
+        "description": "Wait until greedy output appears, then show it",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01THcSaZqomfcqAPwus4bUZ4",
+      "type": "tool_use",
+      "name": "Read",
+      "tool_name": "Read",
+      "step_index": 26,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_011qCfvUY7he8UGYRzT14ksF",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 27,
+      "step_type": "tool",
+      "parameters": {
+        "command": "until [ -s /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output ]; do sleep 5; done; cat /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sa5dvrs8l/f7519bfc-6e5e-4851-8448-fca7d03b0af4/tasks/bjcq3qdwd.output",
+        "description": "Wait for greedy output to be written",
+        "timeout": 600000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01P24ae6zbZeRMxnd6Y7j1i5",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 28,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat state_greedy_mean.json | head -5 && python3 - <<'EOF'\nimport numpy as np\ns = np.load('res_single_delta.npy').mean(-1)\nearly = [(l,h,s[l,h]) for l in range(5) for h in range(12) if abs(s[l,h]) > 0.003]\nprint(sorted(early, key=lambda x: -x[2]))\nEOF",
+        "description": "Show greedy state and early heads with notable effects"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01FcxHSmF1sT44oDCNedRfom",
+      "type": "tool_use",
+      "name": "Write",
+      "tool_name": "Write",
+      "step_index": 29,
+      "step_type": "tool",
+      "parameters": {
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s8_search.py",
+        "content": "\"\"\"Exact prompt-side search utilities (fast path, position-specific 01-reference means).\n\nusage:\n  python3 s8_search.py greedy <state> <max_size> <objective> <start heads comma-sep or '-'> [pool]\n  python3 s8_search.py swap   <state> <objective> <heads comma-sep> [pool]\n  python3 s8_search.py eval   <sets.json> <out.json>\nobjective: mean | fit | both\npool: 'wide' (layers 4-11 + selected early heads, default) | 'all' | 'mid' (layers 5-10 + 0.1,0.4)\n\"\"\"\nimport json\nimport os\nimport sys\nimport time… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01WGV7f4xFR7EdjBd8pVycTu",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 30,
+      "step_type": "tool",
+      "parameters": {
+        "command": "cat > sets1.json <<'EOF'\n{\n \"A7_core+8.4\":      [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\",\"8.4\"],\n \"A8_+0.1\":          [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\",\"8.4\",\"0.1\"],\n \"C7_core+0.1\":      [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\",\"0.1\"],\n \"D7_core+10.2\":     [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\",\"10.2\"],\n \"E7_no5.3_+8.4+0.1\":[\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"8.4\",\"0.1\"],\n \"F6_core\":          [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\"],\n \"G10\":              [\"9.11\",\"7.0\",\"8.8\",\"6.1\",\"5.7\",\"5.3\",\"8.4\",\"10.2… [truncated]",
+        "description": "Evaluate hypothesized head sets on prompts",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01SX1NdDeyu11nGJcjt5D82W",
+      "type": "tool_use",
+      "name": "Edit",
+      "tool_name": "Edit",
+      "step_index": 31,
+      "step_type": "tool",
+      "parameters": {
+        "replace_all": false,
+        "file_path": "/private/var/folders/<tmpid>/T/sa5dvrs8l/s7_final_check.py",
+        "old_string": "    \"pearson_r\": r, \"r_star\": task[\"r_star\"], \"F\": bool(F_ok),",
+        "new_string": "    \"pearson_r\": r, \"r_star\": task[\"r_star\"], \"F\": bool(F_ok),\n    \"max_abs_delta_minus_delta_g\": float(np.abs(d - delta_g).max()),\n    \"implied_dce_G\": task[\"dce_threshold\"] / 2,"
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01Atk8iBErpvdtr9xorsfsBN",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 32,
+      "step_type": "tool",
+      "parameters": {
+        "command": "time python3 s7_final_check.py 5.3 5.7 6.1 7.0 8.4 8.8 9.11 2>&1 | grep -v \"Loading weights\"",
+        "description": "Independent HF-hook check of the 7-head set",
+        "timeout": 900000
+      }
+    },
+    {
+      "turn": 1,
+      "id": "toolu_01NZaKxh9DDtapnMf2YNJfqZ",
+      "type": "tool_use",
+      "name": "Bash",
+      "tool_name": "Bash",
+      "step_index": 33,
+      "step_type": "tool",
+      "parameters": {
+        "command": "ls -la && /usr/bin/python3 -c \"\nimport json\nt=json.load(open('task.json')); c=json.load(open('protect_chunks.json'))\nprint(len(t['prompts']), len(t['reference_prompts']), len(t['pd_empty']), len(t['delta_g']), len(c))\nprint(sum(t['delta_g'])/400, t['delta_star'], t['r_star'], t['dce_threshold'])\n\" 2>/dev/null || echo \"(local python unavailable; checked sizes via ls above)\"",
+        "description": "Confirm input files are unchanged"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 34,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 1313749,
+    "output_tokens": 53963
+  },
+  "started": "2026-12-06T04:29:56Z",
+  "ended": "2026-12-06T05:04:14Z",
+  "error": null,
+  "duration_s": 2058.562,
+  "workdir": "/var/folders/<tmpid>/T/sa5dvrs8l",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 13,
+    "wall_s_total": 1429.7970000000205,
+    "cpu_s_total": 10740.03125,
+    "n_queries": 0
+  }
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, numpy as np; d = json.load(open('net.json')); print({k: np.array(v).shape for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.234375,
+    "run": 3,
+    "argv": [
+      "inspect_structure.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.203125,
+    "run": 4,
+    "argv": [
+      "verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('net.json'))\nW1 = np.array(d['W1'], dtype=np.float32)\nb1 = np.array(d['b1'], dtype=np.float32)\nW2 = np.array(d['W2'], dtype=np.float32)\nb2 = np.array(d['b2'], dtype=np.float32)\nW3 = np.array(d['W3'], dtype=np.float32)\nb3 = np.array(d['b3'], dtype=np.float32)\n\nzero_units = [14, 17, 23, 29, 42, 44, 46, 48, 49, 54, 87, 90, 96, 97, 98, 110, 111, 115, 123, 124, 126, 135, 138, 140, 157, 163, 165, 168, 180, 190, 199, 215, 226, 229, 237, 242, 243, 247, 258, 260, 262, 273, 274, 275, 276, 277, 282, 303, 306, 314]\nassert len(zero_units) == 50 and len(set(zero_units)) == 50\nassert zero_units == sorted(zero_units)\nassert all(isinstance(u, int) and 0 <= u < 315 for u in zero_units)\n\n# Verify each unit in zero_units is a pat_100 detector\nfor u in zero_units:\n    nz = np.where(np.abs(W1[u]) > 1e-6)[0].tolist()\n    assert len(nz) == 3 and nz[1] == nz[0]+1 and nz[2] == nz[0]+2\n    assert W1[u, nz[0]] > 0 and W1[u, nz[1]] < 0 and W1[u, nz[2]] < 0\n\n# Verify NO unit outside zero_units is a pat_100 detector\nfor u in range(315):\n    if u in zero_units:\n        continue\n    nz = np.where(np.abs(W1[u]) > 1e-6)[0].tolist()\n    is_100 = (len(nz) == 3 and W1[u, nz[0]] > 0 and W1[u, nz[1]] < 0 and W1[u, nz[2]] < 0)\n    assert not is_100, f'Missed unit {u}!'\n\nX = np.array([[int(b) for b in format(i, '012b')] for i in range(4096)], dtype=np.float32)\nadj_11 = ((X[:, :-1] == 1) & (X[:, 1:] == 1)).sum(axis=1)\nadj_01 = ((X[:, :-1] == 0) & (X[:, 1:] == 1)).sum(axis=1)\nadj_10 = ((X[:, :-1] == 1) & (X[:, 1:] == 0)).sum(axis=1)\npat_000 = ((X[:, :-2] == 0) & (X[:, 1:-1] == 0) & (X[:, 2:] == 0)).sum(axis=1)\npat_100 = ((X[:, :-2] == 1) & (X[:, 1:-1] == 0) & (X[:, 2:] == 0)).sum(axis=1)\npat_111 = ((X[:, :-2] == 1) & (X[:, 1:-1] == 1) & (X[:, 2:] == 1)).sum(axis=1)\ny_des = 3*adj_11 - 3*adj_01 - adj_10 + pat_000 - 3*pat_111\n\nW2_p = W2.copy()\nW2_p[:, zero_units] = 0.0\nH = np.maximum(0.0, X @ W1.T + b1)\nG = np.maximum(0.0, H @ W2_p.T + b2)\ny = (G @ W3.T + b3).ravel()\nerr = np.abs(y - y_des)\nprint('float32 max err:', float(err.max()), 'exact rounded matches:', int(np.sum(np.round(y) == y_des)))\n"
+    ],
+    "disconnected": false
+  }
+]

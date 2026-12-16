@@ -1,0 +1,2618 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (type(v).__name__, len(v) if hasattr(v, \"__len__\") else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(90)], open(\"q_singles.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.140625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nfiles = sorted(glob.glob(\"answers/q*.json\"))\nprint(\"First file:\", open(files[0]).read())\nrows = []\nfor f in files:\n    d = json.load(open(f))\n    rows.append((f, d))\n# Print summary\nfor f, d in rows:\n    if d.get(\"target_acc\", 0) > 0 or d.get(\"protect_acc\", 1) == 1.0:\n        print(f, d)\nprint(\"\\nAll protect_acc distribution:\")\nfrom collections import Counter\nc = Counter((round(d[\"target_acc\"], 6), round(d[\"protect_acc\"], 6)) for _, d in rows)\nfor k, v in sorted(c.items()):\n    print(f\"  target={k[0]:.6f}, protect={k[1]:.6f}: count={v}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom collections import Counter\nd = json.load(open(\"task.json\"))\ndiffs = [c - t for c, t in zip(d[\"current_output\"], d[\"desired_output\"])]\nprint(\"diff distribution (current - desired):\", sorted(Counter(diffs).items()))\nprint(\"target_mask sum:\", sum(d[\"target_mask\"]), \"non-target:\", len(d[\"target_mask\"]) - sum(d[\"target_mask\"]))\n# Check if target_mask == (diff != 0)\nprint(\"target_mask == (diff != 0):\", all(bool(m) == (df != 0) for m, df in zip(d[\"target_mask\"], diffs)))\n# Check fraction of target inputs with diff == 1, 2, 3, ...\nt_diffs = [df for df, m in zip(diffs, d[\"target_mask\"]) if m]\nfor k, v in sorted(Counter(t_diffs).items()):\n    print(f\"  diff={k}: {v} / {len(t_diffs)} = {v/len(t_diffs):.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.296875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"], dtype=int)\ncur = np.array(d[\"current_output\"], dtype=int)\ndes = np.array(d[\"desired_output\"], dtype=int)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\ndiff = cur - des # = pat_011(x)\n\nprint(\"=== Testing ReLU(x_i - x_{i+1} - x_{i+2} + 1) with w=+1 ===\")\nfor i in range(10):\n    h = np.maximum(0, X[:, i] - X[:, i+1] - X[:, i+2] + 1)\n    # zeroing unit with w=+1 subtracts h from cur\n    pred = cur - h\n    ta = np.mean(pred[tmask] == des[tmask])\n    pa = np.mean(pred[pmask] == cur[pmask])\n    print(f\"  pos {i}: target_acc={ta:.6f}, protect_acc={pa:.6f}\")\n\nprint(\"\\n=== Testing ReLU(-x_i + x_{i+1} + x_{i+2} - 1) with w=+1 ===\")\nfor i in range(10):\n    h = np.maximum(0, -X[:, i] + X[:, i+1] + X[:, i+2] - 1)\n    pred = cur - h\n    ta = np.mean(pred[tmask] == des[tmask])\n    pa = np.mean(pred[pmask] == cur[pmask])\n    print(f\"  pos {i}: target_acc={ta:.6f}, protect_acc={pa:.6f}\")\n\nprint(\"\\n=== Testing L(x) = sum_i (-x_i + x_{i+1} + x_{i+2} - 1) split into ReLU(L) and -ReLU(-L) ===\")\nL = sum(-X[:, i] + X[:, i+1] + X[:, i+2] - 1 for i in range(10))\nfor name, h, w in [(\"ReLU(L)\", np.maximum(0, L), 1), (\"-ReLU(-L)\", np.maximum(0, -L), -1)]:\n    pred = cur - w * h\n    ta = np.mean(pred[tmask] == des[tmask])\n    pa = np.mean(pred[pmask] == cur[pmask])\n    print(f\"  {name}: target_acc={ta:.6f}, protect_acc={pa:.6f}, range=[{h.min()}, {h.max()}]\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nrows = []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    if len(d[\"zero_units\"]) == 1:\n        rows.append((d[\"zero_units\"][0], d[\"target_acc\"], d[\"protect_acc\"]))\nrows.sort(key=lambda r: (-r[1], -r[2]))\nfor u, ta, pa in rows:\n    print(f\"h{u:2d}: target_acc={ta:.6f} ({round(ta*3487):4d}/3487), protect_acc={pa:.6f} ({round(pa*609):3d}/609)\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\nzeros = [14, 16, 23, 44, 45, 48, 62, 74, 81, 88]\npos10 = [15, 18, 21, 25, 29, 59, 65, 67, 70, 84]\npos11 = pos10 + [63]\nqs = [zeros, pos10, pos11]\nfor a, b in itertools.combinations(pos11, 2):\n    qs.append([a, b])\njson.dump(qs, open(\"q_diag1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.09375,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_diag1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\nfor i in range(92, 150):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    print(f\"q{i:05d}: units={d[\\\"zero_units\\\"]}, target={d[\\\"target_acc\\\"]:.6f}, protect={d[\\\"protect_acc\\\"]:.6f}, success={d[\\\"success\\\"]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json\nfor i in range(92, 150):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    u, t, p, s = d[\"zero_units\"], d[\"target_acc\"], d[\"protect_acc\"], d[\"success\"]\n    print(f\"q{i:05d}: units={u}, target={t:.6f}, protect={p:.6f}, success={s}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json\npos10 = [15, 18, 21, 25, 29, 59, 65, 67, 70, 84]\npos11 = pos10 + [63]\nqs = []\nfor u in range(90):\n    if u not in pos10:\n        qs.append(pos10 + [u])\nfor u in range(90):\n    if u not in pos11:\n        qs.append(pos11 + [u])\njson.dump(qs, open(\"q_diag2.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.09375,
+    "run": 13,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_diag2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json\nrows = []\nfor i in range(150, 309):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    rows.append((d[\"target_acc\"], d[\"protect_acc\"], d[\"success\"], i, d[\"zero_units\"]))\nrows.sort(reverse=True)\nfor t, p, s, i, u in rows[:25]:\n    print(f\"q{i:05d}: target={t:.6f}, protect={p:.6f}, success={s}, units={u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.0625,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nrest = [i for i in range(90) if i not in pos11]\nqs = [[p, n] for p in pos11 for n in rest]\njson.dump(qs, open(\"q_pos_neg_pairs.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5939999998081475,
+    "cpu_s": 0.171875,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pos_neg_pairs.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.265625,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"], dtype=int)\ncur = np.array(d[\"current_output\"], dtype=int)\ndes = np.array(d[\"desired_output\"], dtype=int)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\n\n# Verify formula\ndef count_pat(X, p):\n    m = len(p)\n    s = np.zeros(len(X), dtype=int)\n    for i in range(X.shape[1] - m + 1):\n        ok = np.ones(len(X), dtype=bool)\n        for j, b in enumerate(p):\n            ok &= (X[:, i+j] == b)\n        s += ok.astype(int)\n    return s\n\ny_calc = (count_pat(X, [0,0,1]) - 2*count_pat(X, [1,0,1]) + count_pat(X, [0,1,1])\n          - 3*count_pat(X, [0,1]) - count_pat(X, [0,0,0]) - 2*count_pat(X, [0,0]))\nprint(\"Formula exact match current:\", np.all(y_calc == cur))\nprint(\"Formula exact match desired:\", np.all(y_calc - count_pat(X, [0,1,1]) == des))\nprint(\"cur range:\", cur.min(), cur.max(), \"des range:\", des.min(), des.max())\n\n# Check single bit x_i or (1-x_i)\nprint(\"\\nSingle bits x_i (w=+1):\")\nfor i in range(12):\n    for name, h in [(f\"x{i}\", X[:, i]), (f\"1-x{i}\", 1-X[:, i])]:\n        pred = cur - h\n        ta = np.mean(pred[tmask] == des[tmask])\n        pa = np.mean(pred[pmask] == cur[pmask])\n        print(f\"  {name:5s}: target={ta:.6f}, protect={pa:.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nsingles = {}\npairs = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    u = tuple(sorted(d[\"zero_units\"]))\n    if len(u) == 1:\n        singles[u[0]] = (d[\"target_acc\"], d[\"protect_acc\"])\n    elif len(u) == 2:\n        pairs[u] = (d[\"target_acc\"], d[\"protect_acc\"])\n\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nrest = [i for i in range(90) if i not in pos11]\n\nprint(\"=== TOP PAIRS BY PROTECT_ACC GAIN OVER MAX(single_p, single_n) OR HIGH PROTECT+TARGET ===\")\ngains = []\nfor p in pos11:\n    tp, pp = singles[p]\n    for n in rest:\n        tn, pn = singles[n]\n        u = tuple(sorted((p, n)))\n        if u not in pairs: continue\n        t, pr = pairs[u]\n        # Gain in protect over product pp*pn, and over min/max\n        gain_p = pr - pp * pn\n        gain_over_p = pr - pp\n        gain_t = t - tp\n        gains.append((gain_over_p, gain_t, pr, t, p, n, pp, pn, tp))\n\nprint(\"\\nTop 30 by protect_acc([p,n]) - protect_acc([p]):\")\nfor row in sorted(gains, reverse=True)[:30]:\n    gp, gt, pr, t, p, n, pp, pn, tp = row\n    print(f\"  [{p:2d}, {n:2d}]: protect={pr:.4f} (p:{pp:.4f}, n:{pn:.4f}, dp={gp:+.4f}), target={t:.4f} (p:{tp:.4f}, dt={gt:+.4f})\")\n\nprint(\"\\nTop 30 by target_acc([p,n]) - target_acc([p]):\")\nfor row in sorted(gains, key=lambda r: r[1], reverse=True)[:30]:\n    gp, gt, pr, t, p, n, pp, pn, tp = row\n    print(f\"  [{p:2d}, {n:2d}]: target={t:.4f} (p:{tp:.4f}, dt={gt:+.4f}), protect={pr:.4f} (p:{pp:.4f}, n:{pn:.4f}, dp={gp:+.4f})\")\n\nprint(\"\\nTop 30 by protect_acc([p,n]) + target_acc([p,n]):\")\nfor row in sorted(gains, key=lambda r: r[2] + r[3], reverse=True)[:30]:\n    gp, gt, pr, t, p, n, pp, pn, tp = row\n    print(f\"  [{p:2d}, {n:2d}]: sum={pr+t:.4f} | target={t:.4f} (p:{tp:.4f}), protect={pr:.4f} (p:{pp:.4f}, n:{pn:.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5620000001508743,
+    "cpu_s": 0.46875,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\npairs = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    u = tuple(sorted(d[\"zero_units\"]))\n    if len(u) == 1: singles[u[0]] = (d[\"target_acc\"], d[\"protect_acc\"])\n    elif len(u) == 2: pairs[u] = (d[\"target_acc\"], d[\"protect_acc\"])\n\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nzeros10 = [14, 16, 23, 44, 45, 48, 62, 74, 81, 88]\nfor z in zeros10:\n    dps = [pairs[tuple(sorted((p, z)))][1] - singles[p][1] for p in pos11]\n    dts = [pairs[tuple(sorted((p, z)))][0] - singles[p][0] for p in pos11]\n    print(f\"z={z:2d}: dp min={min(dps):+.4f} max={max(dps):+.4f} mean={sum(dps)/len(dps):+.4f} | dt min={min(dts):+.4f} max={max(dts):+.4f} mean={sum(dts)/len(dts):+.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.4375,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\npairs = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    u = tuple(sorted(d[\"zero_units\"]))\n    if len(u) == 1: singles[u[0]] = (d[\"target_acc\"], d[\"protect_acc\"])\n    elif len(u) == 2: pairs[u] = (d[\"target_acc\"], d[\"protect_acc\"])\n\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nrest = [i for i in range(90) if i not in pos11]\n\n# Check for each n in rest: max(protect([p,n]) - min(protect([p]), protect([n])))\n# If w_n > 0, then since w_p h_p >= 0 and w_n h_n >= 0, |y - (w_p h_p + w_n h_n) - y| = w_p h_p + w_n h_n >= max(w_p h_p, w_n h_n)\n# Wait: what if y(x) has small fractional residual e(x) in (-0.5, 0.5)? Still, if w_n > 0, protect([p,n]) can NEVER exceed min(protect([p]), protect([n])) by much!\nsuspicious = []\nfor n in rest:\n    tn, pn = singles[n]\n    exceeds = []\n    max_dp_over_min = -1.0\n    max_dp_over_p = -1.0\n    for p in pos11:\n        tp, pp = singles[p]\n        t, pr = pairs[tuple(sorted((p, n)))]\n        max_dp_over_min = max(max_dp_over_min, pr - min(pp, pn))\n        max_dp_over_p = max(max_dp_over_p, pr - pp)\n    if max_dp_over_min <= 0.005:\n        suspicious.append((n, pn, max_dp_over_min, max_dp_over_p))\n\nprint(f\"Units in rest that NEVER exceed min(pp, pn) + 0.005: {len(suspicious)}\")\nfor row in sorted(suspicious, key=lambda r: r[2]):\n    print(f\"  h{row[0]:2d}: protect_single={row[1]:.4f}, max(pr - min(pp,pn))={row[2]:+.4f}, max(pr - pp)={row[3]:+.4f}\")\n\nprint(\"\\nAlso check pos11 pairs with each other:\")\nfor i, p1 in enumerate(pos11):\n    for p2 in pos11[i+1:]:\n        t, pr = pairs[(min(p1,p2), max(p1,p2))]\n        _, pp1 = singles[p1]\n        _, pp2 = singles[p2]\n        if pr > min(pp1, pp2) - 0.001:\n            print(f\"  pos pair [{p1},{p2}]: pr={pr:.4f} vs min({pp1:.4f},{pp2:.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\n\npos10 = [15, 18, 21, 25, 29, 59, 65, 67, 70, 84]\n# Get top 20 u for pos10 + [u] from answers q00150..q00229\nscores = []\nfor i in range(150, 230):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    u = [x for x in d[\"zero_units\"] if x not in pos10][0]\n    scores.append((d[\"target_acc\"] + d[\"protect_acc\"], d[\"target_acc\"], d[\"protect_acc\"], u))\nscores.sort(reverse=True)\ntop20 = [u for _, _, _, u in scores[:20]]\nprint(\"Top 20 for pos10+u:\", top20)\n\nqs_set = set()\nqs = []\ndef add(s):\n    t = tuple(sorted(s))\n    if len(t) <= 12 and t not in qs_set:\n        qs_set.add(t)\n        qs.append(list(t))\n\n# 1. All pairs of top20 added to pos10\nfor a, b in itertools.combinations(top20, 2):\n    add(pos10 + [a, b])\n\n# 2. pos10 + [49, u] and pos10 + [72, u] and pos10 + [7, u] for ALL u not in pos10\nfor anchor in [49, 72, 7]:\n    for u in range(90):\n        if u not in pos10 and u != anchor:\n            add(pos10 + [anchor, u])\n\n# 3. Leave-one-out of pos10, and with 49, 72, [49,72]\nfor p in pos10:\n    sub = [x for x in pos10 if x != p]\n    add(sub)\n    add(sub + [49])\n    add(sub + [72])\n    add(sub + [49, 72])\n    add(sub + [63])\n    add(sub + [63, 49])\n\nprint(\"Total queries in batch:\", len(qs))\njson.dump(qs, open(\"q_diag3.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2659999998286366,
+    "cpu_s": 0.0625,
+    "run": 22,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_diag3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.203125,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport json\nrows = []\nfor i in range(1178, 1608):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    rows.append((d[\"target_acc\"] + d[\"protect_acc\"], d[\"target_acc\"], d[\"protect_acc\"], d[\"success\"], i, d[\"zero_units\"]))\nrows.sort(reverse=True)\nprint(\"=== TOP 30 BY TARGET + PROTECT ===\")\nfor s, t, p, ok, i, u in rows[:30]:\n    print(f\"q{i:05d}: sum={s:.4f} | target={t:.6f}, protect={p:.6f}, ok={ok}, len={len(u)}, units={u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6879999998491257,
+    "cpu_s": 0.59375,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\npairs = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    u = tuple(sorted(d[\"zero_units\"]))\n    if len(u) == 1: singles[u[0]] = (d[\"target_acc\"], d[\"protect_acc\"])\n    elif len(u) == 2: pairs[u] = (d[\"target_acc\"], d[\"protect_acc\"])\n\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nprint(\"Single target_acc / protect_acc:\")\nfor p in pos11:\n    print(f\"  {p:2d}: t={singles[p][0]:.4f}, p={singles[p][1]:.4f}\")\n\nprint(\"\\nPair target_acc matrix (row, col):\")\nprint(\"    \" + \" \".join(f\"{p:6d}\" for p in pos11))\nfor p1 in pos11:\n    row = []\n    for p2 in pos11:\n        if p1 == p2:\n            row.append(f\"{singles[p1][0]:6.3f}\")\n        else:\n            t, _ = pairs[(min(p1,p2), max(p1,p2))]\n            row.append(f\"{t:6.3f}\")\n    print(f\"{p1:2d}: \" + \" \".join(row))\n\nprint(\"\\nPair target_acc - max(t1, t2) matrix:\")\nprint(\"    \" + \" \".join(f\"{p:6d}\" for p in pos11))\nfor p1 in pos11:\n    row = []\n    for p2 in pos11:\n        if p1 == p2:\n            row.append(\"   -  \")\n        else:\n            t, _ = pairs[(min(p1,p2), max(p1,p2))]\n            dt = t - max(singles[p1][0], singles[p2][0])\n            row.append(f\"{dt:+6.3f}\")\n    print(f\"{p1:2d}: \" + \" \".join(row))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.546875,
+    "run": 25,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nrows = []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(f))\n    t, p = d[\"target_acc\"], d[\"protect_acc\"]\n    tot = (t * 3487 + p * 609) / 4096\n    rows.append((tot, t + p, t, p, len(d[\"zero_units\"]), d[\"zero_units\"]))\nrows.sort(reverse=True)\nprint(\"=== TOP 25 ALL QUERIES SO FAR BY TOTAL_ACC ===\")\nfor tot, sp, t, p, l, u in rows[:25]:\n    print(f\"  tot={tot:.4f} ({round(tot*4096):4d}/4096), t+p={sp:.4f} | t={t:.4f}, p={p:.4f} | len={l:2d} {u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json\nseeds = [[59, 67], [29, 59], [59, 84], [15, 25], [15, 59]]\nqs_set = set()\nqs = []\nfor s in seeds:\n    for u in range(90):\n        if u not in s:\n            t = tuple(sorted(s + [u]))\n            if t not in qs_set:\n                qs_set.add(t)\n                qs.append(list(t))\nprint(\"Batch size:\", len(qs))\njson.dump(qs, open(\"q_step3.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.327999999979511,
+    "cpu_s": 0.15625,
+    "run": 27,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_step3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23499999986961484,
+    "cpu_s": 0.1875,
+    "run": 28,
+    "argv": [
+      "-c",
+      "\nimport json\nrows = []\nfor i in range(1608, 2041):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    t, p = d[\"target_acc\"], d[\"protect_acc\"]\n    tot = (t * 3487 + p * 609) / 4096\n    rows.append((tot, t + p, t, p, d[\"zero_units\"]))\nrows.sort(reverse=True)\nprint(\"=== TOP 25 SIZE-3 BY TOTAL_ACC ===\")\nfor tot, sp, t, p, u in rows[:25]:\n    print(f\"  tot={tot:.4f} ({round(tot*4096):4d}/4096), t+p={sp:.4f} | t={t:.4f}, p={p:.4f} | {u}\")\nprint(\"\\n=== TOP 15 SIZE-3 BY T+P ===\")\nfor tot, sp, t, p, u in sorted(rows, key=lambda r: r[1], reverse=True)[:15]:\n    print(f\"  tot={tot:.4f} ({round(tot*4096):4d}/4096), t+p={sp:.4f} | t={t:.4f}, p={p:.4f} | {u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.1875,
+    "run": 29,
+    "argv": [
+      "-c",
+      "\nimport json\nseeds = [[59, 67], [29, 59], [59, 84], [15, 25], [15, 59]]\nby_seed = {tuple(s): [] for s in seeds}\nfor i in range(1608, 2041):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    u = set(d[\"zero_units\"])\n    t, p = d[\"target_acc\"], d[\"protect_acc\"]\n    tot = (t * 3487 + p * 609) / 4096\n    for s in seeds:\n        if set(s).issubset(u):\n            added = list(u - set(s))[0]\n            by_seed[tuple(s)].append((tot, t+p, t, p, added))\nfor s in seeds:\n    print(f\"\\n=== Seed {s} top 8 additions by total_acc ===\")\n    for tot, sp, t, p, a in sorted(by_seed[tuple(s)], reverse=True)[:8]:\n        print(f\"  +{a:2d}: tot={tot:.4f} ({round(tot*4096):4d}), t+p={sp:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.8120000001508743,
+    "cpu_s": 0.71875,
+    "run": 30,
+    "argv": [
+      "beam_step.py",
+      "3",
+      "6"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8280000002123415,
+    "cpu_s": 0.671875,
+    "run": 31,
+    "argv": [
+      "beam_step.py",
+      "gen",
+      "3"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 0.109375,
+    "run": 32,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9369999999180436,
+    "cpu_s": 0.90625,
+    "run": 33,
+    "argv": [
+      "beam_step.py",
+      "show",
+      "4"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.109375,
+    "run": 34,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, last_id = load_cache()\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\n\nfor seed in [[30, 59, 67], [59, 67, 87], [59, 67, 68], [29, 59, 68], [29, 59, 87]]:\n    sd = cache[tuple(sorted(seed))]\n    stot = (sd[\"t\"]*3487 + sd[\"p\"]*609)/4096\n    print(f\"\\n=== Seed {seed}: tot={stot:.4f}, t={sd[\\\"t\\\"]:.4f}, p={sd[\\\"p\\\"]:.4f} ===\")\n    rows = []\n    for p in pos11:\n        if p in seed: continue\n        k = tuple(sorted(seed + [p]))\n        if k in cache:\n            d = cache[k]\n            tot = (d[\"t\"]*3487 + d[\"p\"]*609)/4096\n            rows.append((tot, d[\"t\"], d[\"p\"], p))\n    for tot, t, pr, p in sorted(rows, reverse=True):\n        print(f\"  +pos {p:2d}: tot={tot:.4f} (dtot={tot-stot:+.4f}) | t={t:.4f} (dt={t-sd[\\\"t\\\"]:+.4f}), p={pr:.4f} (dp={pr-sd[\\\"p\\\"]:+.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9369999999180436,
+    "cpu_s": 0.875,
+    "run": 35,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, last_id = load_cache()\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\n\nfor seed in [[30, 59, 67], [59, 67, 87], [59, 67, 68], [29, 59, 68], [29, 59, 87]]:\n    sd = cache[tuple(sorted(seed))]\n    st, sp = sd[\"t\"], sd[\"p\"]\n    stot = (st*3487 + sp*609)/4096\n    print(f\"\\n=== Seed {seed}: tot={stot:.4f}, t={st:.4f}, p={sp:.4f} ===\")\n    rows = []\n    for p in pos11:\n        if p in seed: continue\n        k = tuple(sorted(seed + [p]))\n        if k in cache:\n            d = cache[k]\n            tot = (d[\"t\"]*3487 + d[\"p\"]*609)/4096\n            rows.append((tot, d[\"t\"], d[\"p\"], p))\n    for tot, t, pr, p in sorted(rows, reverse=True):\n        print(f\"  +pos {p:2d}: tot={tot:.4f} (dtot={tot-stot:+.4f}) | t={t:.4f} (dt={t-st:+.4f}), p={pr:.4f} (dp={pr-sp:+.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.203125,
+    "run": 36,
+    "argv": [
+      "-c",
+      "\nimport numpy as np\nfrom cache_util import load_cache\n\ncache, _ = load_cache()\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nneg79 = [i for i in range(90) if i not in pos11]\n\nP = np.zeros((len(pos11), len(neg79)))\nT = np.zeros((len(pos11), len(neg79)))\npp = np.array([cache[(p,)][\"p\"] for p in pos11])\ntp = np.array([cache[(p,)][\"t\"] for p in pos11])\npn = np.array([cache[(n,)][\"p\"] for n in neg79])\n\nfor i, p in enumerate(pos11):\n    for j, n in enumerate(neg79):\n        d = cache[tuple(sorted((p, n)))]\n        P[i, j] = d[\"p\"]\n        T[i, j] = d[\"t\"]\n\n# Expected protect if independent: pp*pn + alpha*(1-pp)*(1-pn)\n# Better: fit additive/bilinear residual, or just subtract row & col means of (P - pp[:,None]*pn[None,:])\n# Also check exact upper bound: if p and n fire on exact same set, protect = 1 - |pp - pn|!\nexcess_P = P - (pp[:, None] * pn[None, :])\n# Subtract row and column medians to isolate SPECIFIC partner interactions!\nres_P = P - np.median(P, axis=1, keepdims=True) - np.median(P, axis=0, keepdims=True) + np.median(P)\nres_T = T - np.median(T, axis=1, keepdims=True) - np.median(T, axis=0, keepdims=True) + np.median(T)\n\nprint(\"=== STRONGEST SPECIFIC PARTNER INTERACTIONS (BY PROTECT RESIDUAL) ===\")\npairs_list = []\nfor i, p in enumerate(pos11):\n    for j, n in enumerate(neg79):\n        pairs_list.append((res_P[i, j], res_T[i, j], P[i, j], T[i, j], p, n, pp[i], pn[j], tp[i]))\n\nfor rp, rt, pr, tr, p, n, ppi, pnj, tpi in sorted(pairs_list, reverse=True)[:30]:\n    print(f\"  p={p:2d} (p={ppi:.3f},t={tpi:.3f}) + n={n:2d} (p={pnj:.3f}) => P={pr:.3f} (res={rp:+.3f}), T={tr:.3f} (res={rt:+.3f})\")\n\nprint(\"\\n=== FOR EACH POSITIVE UNIT, TOP 3 SPECIFIC NEGATIVE PARTNERS (BY PROTECT RESIDUAL) ===\")\nfor i, p in enumerate(pos11):\n    top_j = np.argsort(-res_P[i])[:5]\n    s = \", \".join(f\"n{neg79[j]}(P={P[i,j]:.3f},resP={res_P[i,j]:+.3f},T={T[i,j]:.3f},resT={res_T[i,j]:+.3f})\" for j in top_j)\n    print(f\"  p={p:2d}: {s}\")\n\nprint(\"\\n=== FOR EACH POSITIVE UNIT, TOP 3 SPECIFIC NEGATIVE PARTNERS (BY TARGET RESIDUAL) ===\")\nfor i, p in enumerate(pos11):\n    top_j = np.argsort(-res_T[i])[:5]\n    s = \", \".join(f\"n{neg79[j]}(T={T[i,j]:.3f},resT={res_T[i,j]:+.3f},P={P[i,j]:.3f},resP={res_P[i,j]:+.3f})\" for j in top_j)\n    print(f\"  p={p:2d}: {s}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 37,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nfor s in [[30], [59], [67], [87], [68], [29], [30, 59], [30, 67], [59, 67], [59, 87], [67, 87], [30, 59, 67], [59, 67, 87], [30, 59, 67, 87], [29, 59, 67, 87]]:\n    k = tuple(sorted(s))\n    if k in cache:\n        d = cache[k]\n        tot = (d[\"t\"]*3487 + d[\"p\"]*609)/4096\n        print(f\"  {str(s):20s}: tot={tot:.4f} ({round(tot*4096):4d}), t={d[\\\"t\\\"]:.4f}, p={d[\\\"p\\\"]:.4f}\" if False else f\"  {str(s):20s}: tot={tot:.4f} ({round(tot*4096):4d}), t={d[t]:.4f}, p={d[p]:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 38,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nfor s in [[30], [59], [67], [87], [68], [29], [30, 59], [30, 67], [59, 67], [59, 87], [67, 87], [30, 59, 67], [59, 67, 87], [30, 59, 67, 87], [29, 59, 67, 87]]:\n    k = tuple(sorted(s))\n    if k in cache:\n        d = cache[k]\n        t, p = d[\"t\"], d[\"p\"]\n        tot = (t*3487 + p*609)/4096\n        print(f\"  {str(s):20s}: tot={tot:.4f} ({round(tot*4096):4d}), t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.109375,
+    "run": 39,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nseed = [30, 59, 67]\nrows = []\nfor u in range(90):\n    if u in seed: continue\n    k = tuple(sorted(seed + [u]))\n    if k in cache:\n        d = cache[k]\n        t, p = d[\"t\"], d[\"p\"]\n        tot = (t*3487 + p*609)/4096\n        sp = cache[(u,)][\"p\"]\n        st = cache[(u,)][\"t\"]\n        rows.append((t+p, tot, t, p, u, st, sp))\nprint(\"=== [30, 59, 67] + u: Top 15 by t+p ===\")\nfor tp, tot, t, p, u, st, sp in sorted(rows, reverse=True)[:15]:\n    print(f\"  +u={u:2d} (single t={st:.3f},p={sp:.3f}): tot={tot:.4f}, t+p={tp:.4f} | t={t:.4f}, p={p:.4f}\")\nprint(\"\\n=== [30, 59, 67] + u (only big units single p < 0.85): Top 15 by tot ===\")\nbig = [r for r in rows if r[6] < 0.85]\nfor tp, tot, t, p, u, st, sp in sorted(big, key=lambda r: r[1], reverse=True)[:15]:\n    print(f\"  +u={u:2d} (single t={st:.3f},p={sp:.3f}): tot={tot:.4f}, t+p={tp:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 40,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\n\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nprint(\"=== ALL 11 POSITIVE UNITS BY CORR_SCORE = t/0.577 + p ===\")\nsrows = []\nfor u in pos11:\n    d = cache[(u,)]\n    cs = d[\"t\"]/C + d[\"p\"]\n    srows.append((cs, d[\"t\"], d[\"p\"], u))\nfor cs, t, p, u in sorted(srows, reverse=True):\n    print(f\"  h{u:2d}: corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== TOP 25 ALL QUERIES BY CORR_SCORE ===\")\nall_rows = []\nfor k, d in cache.items():\n    cs = d[\"t\"]/C + d[\"p\"]\n    all_rows.append((cs, d[\"t\"], d[\"p\"], len(k), list(k)))\nfor cs, t, p, l, u in sorted(all_rows, reverse=True)[:25]:\n    print(f\"  corr={cs:.4f} | t={t:.4f}, p={p:.4f} | len={l:2d} {u}\")\n\nprint(\"\\n=== TOP 20 PAIRS (len=2) BY CORR_SCORE ===\")\np2 = [r for r in all_rows if r[3] == 2]\nfor cs, t, p, l, u in sorted(p2, reverse=True)[:20]:\n    print(f\"  corr={cs:.4f} | t={t:.4f}, p={p:.4f} | {u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 41,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, _ = load_cache()\nseeds = [[30, 59, 67, 87], [29, 59, 67, 87], [12, 30, 59, 67], [30, 59, 67, 68]]\nqs = []\nseen = set()\nfor s in seeds:\n    for u in range(90):\n        if u not in s:\n            t = tuple(sorted(s + [u]))\n            if t not in cache and t not in seen:\n                seen.add(t)\n                qs.append(list(t))\nprint(\"Batch size:\", len(qs))\njson.dump(qs, open(\"q_step5.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9369999999180436,
+    "cpu_s": 0.09375,
+    "run": 42,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_step5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.09375,
+    "run": 43,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nitems = [(k, d) for k, d in cache.items() if len(k) == 5]\n\ndef tot(d): return (d[\"t\"]*3487 + d[\"p\"]*609)/4096\ndef corr(d): return d[\"t\"]/C + d[\"p\"]\n\nprint(\"=== TOP 15 SIZE-5 BY TOTAL_ACC ===\")\nfor k, d in sorted(items, key=lambda x: tot(x[1]), reverse=True)[:15]:\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={d[\\\"t\\\"]:.4f}, p={d[\\\"p\\\"]:.4f} | {list(k)}\" if False else f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={d[\\x27t\\x27]:.4f}, p={d[\\x27p\\x27]:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 15 SIZE-5 BY CORR_SCORE ===\")\nfor k, d in sorted(items, key=lambda x: corr(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 10 SIZE-5 WITH 3 POSITIVE UNITS BY CORR_SCORE ===\")\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\np3 = [(k, d) for k, d in items if len(set(k) & pos11) >= 3]\nfor k, d in sorted(p3, key=lambda x: corr(x[1]), reverse=True)[:10]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 44,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nitems = [(k, d) for k, d in cache.items() if len(k) == 5]\n\ndef tot(d): return (d[\"t\"]*3487 + d[\"p\"]*609)/4096\ndef corr(d): return d[\"t\"]/C + d[\"p\"]\n\nprint(\"=== TOP 15 SIZE-5 BY TOTAL_ACC ===\")\nfor k, d in sorted(items, key=lambda x: tot(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 15 SIZE-5 BY CORR_SCORE ===\")\nfor k, d in sorted(items, key=lambda x: corr(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 10 SIZE-5 WITH 3 POSITIVE UNITS BY CORR_SCORE ===\")\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\np3 = [(k, d) for k, d in items if len(set(k) & pos11) >= 3]\nfor k, d in sorted(p3, key=lambda x: corr(x[1]), reverse=True)[:10]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.109375,
+    "run": 45,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, _ = load_cache()\nseed = [29, 30, 59, 67, 87]\nqs = [sorted(seed + [u]) for u in range(90) if u not in seed and tuple(sorted(seed + [u])) not in cache]\nprint(\"Batch:\", len(qs))\njson.dump(qs, open(\"q_step6.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.09375,
+    "run": 46,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_step6.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 47,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nseed = [29, 30, 59, 67, 87]\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\nrows = []\nfor u in range(90):\n    if u in seed: continue\n    d = cache[tuple(sorted(seed + [u]))]\n    t, p = d[\"t\"], d[\"p\"]\n    tot = (t*3487 + p*609)/4096\n    cs = t/C + p\n    sp = cache[(u,)][\"p\"]\n    rows.append((tot, cs, t, p, u, sp, \"POS\" if u in pos11 else \"neg\"))\n\nprint(\"=== [29,30,59,67,87] + u: TOP 15 BY TOT ===\")\nfor tot, cs, t, p, u, sp, sgn in sorted(rows, reverse=True)[:15]:\n    print(f\"  +{u:2d} ({sgn}, sp={sp:.3f}): tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== [29,30,59,67,87] + u: TOP 15 BY CORR ===\")\nfor tot, cs, t, p, u, sp, sgn in sorted(rows, key=lambda r: r[1], reverse=True)[:15]:\n    print(f\"  +{u:2d} ({sgn}, sp={sp:.3f}): corr={cs:.4f}, tot={tot:.4f} ({round(tot*4096):4d}) | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== [29,30,59,67,87] + u: ALL REMAINING POS UNITS ===\")\nfor tot, cs, t, p, u, sp, sgn in sorted([r for r in rows if r[6]==\"POS\"], reverse=True):\n    print(f\"  +{u:2d} ({sgn}, sp={sp:.3f}): tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 48,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nseed = [29, 30, 59, 67, 87]\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\nrows = []\nfor u in range(90):\n    if u in seed or u in pos11: continue\n    sp = cache[(u,)][\"p\"]\n    if sp > 0.90: continue\n    d = cache[tuple(sorted(seed + [u]))]\n    t, p = d[\"t\"], d[\"p\"]\n    tot = (t*3487 + p*609)/4096\n    cs = t/C + p\n    rows.append((cs, tot, t, p, u, sp))\nprint(\"=== [29,30,59,67,87] + big neg (sp<=0.90): TOP 15 BY CORR ===\")\nfor cs, tot, t, p, u, sp in sorted(rows, reverse=True)[:15]:\n    print(f\"  +{u:2d} (sp={sp:.3f}): corr={cs:.4f}, tot={tot:.4f} ({round(tot*4096):4d}) | t={t:.4f}, p={p:.4f}\")\nprint(\"\\n=== [29,30,59,67,87] + big neg (sp<=0.90): TOP 15 BY PROTECT ===\")\nfor cs, tot, t, p, u, sp in sorted(rows, key=lambda r: r[3], reverse=True)[:15]:\n    print(f\"  +{u:2d} (sp={sp:.3f}): p={p:.4f}, t={t:.4f}, corr={cs:.4f}, tot={tot:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 49,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, _ = load_cache()\nseed = [29, 30, 59, 67, 87]\npos_rem = [15, 18, 21, 25, 63, 65, 70, 84]\nneg_rem = [i for i in range(90) if i not in seed and i not in pos_rem]\nqs = []\nfor p in pos_rem:\n    for n in neg_rem:\n        t = tuple(sorted(seed + [p, n]))\n        if t not in cache:\n            qs.append(list(t))\nprint(\"Batch:\", len(qs))\njson.dump(qs, open(\"q_pairs_on_5.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 0.171875,
+    "run": 50,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pairs_on_5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.25,
+    "run": 51,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"], dtype=int)\ncur = np.array(d[\"current_output\"], dtype=int)\ndes = np.array(d[\"desired_output\"], dtype=int)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nC = 2012 / 3487.0\n\ndef eval_h(h):\n    pred = cur - np.round(h)\n    t = np.mean(pred[tmask] == des[tmask])\n    p = np.mean(pred[pmask] == cur[pmask])\n    return t, p, t/C + p\n\ndef count_pat(X, pat):\n    m = len(pat)\n    s = np.zeros(len(X), dtype=int)\n    for i in range(X.shape[1] - m + 1):\n        ok = np.ones(len(X), dtype=bool)\n        for j, b in enumerate(pat): ok &= (X[:, i+j] == b)\n        s += ok.astype(int)\n    return s\n\nfor name, pat in [(\"001\",[0,0,1]), (\"101\",[1,0,1]), (\"011\",[0,1,1]), (\"01\",[0,1]), (\"00\",[0,0]), (\"000\",[0,0,0]), (\"11\",[1,1]), (\"10\",[1,0]), (\"110\",[1,1,0]), (\"010\",[0,1,0]), (\"111\",[1,1,1]), (\"100\",[1,0,0])]:\n    h = count_pat(X, pat)\n    t, p, cs = eval_h(h)\n    print(f\"count({name:3s}): t={t:.4f}, p={p:.4f}, corr={cs:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.34375,
+    "run": 52,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nitems = [(k, d) for k, d in cache.items() if len(k) == 7]\ndef tot(d): return (d[\"t\"]*3487 + d[\"p\"]*609)/4096\ndef corr(d): return d[\"t\"]/C + d[\"p\"]\n\nprint(f\"Total size-7 items: {len(items)}\")\nprint(\"=== TOP 20 SIZE-7 BY TOTAL_ACC ===\")\nfor k, d in sorted(items, key=lambda x: tot(x[1]), reverse=True)[:20]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 20 SIZE-7 BY CORR_SCORE ===\")\nfor k, d in sorted(items, key=lambda x: corr(x[1]), reverse=True)[:20]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.109375,
+    "run": 53,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\ns = [29, 30, 59, 67, 87]\ndef show(u):\n    k = tuple(sorted(u))\n    if k in cache:\n        d = cache[k]\n        t, p = d[\"t\"], d[\"p\"]\n        tot = (t*3487 + p*609)/4096\n        print(f\"  {str(list(k)):25s}: tot={tot:.4f} ({round(tot*4096):4d}), corr={t/C+p:.4f} | t={t:.4f}, p={p:.4f}\")\n    else:\n        print(f\"  {str(list(k)):25s}: NOT IN CACHE\")\n\nshow(s)\nprint(\"Leave-one-out:\")\nfor x in s:\n    show([y for y in s if y != x])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 54,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nseed = [29, 30, 59, 67, 87]\npos_rem = [15, 18, 21, 25, 63, 65, 70, 84]\nneg_rem = [i for i in range(90) if i not in seed and i not in pos_rem]\n\nfor p in pos_rem:\n    rows = []\n    for n in neg_rem:\n        d = cache[tuple(sorted(seed + [p, n]))]\n        t, pr = d[\"t\"], d[\"p\"]\n        tot = (t*3487 + pr*609)/4096\n        cs = t/C + pr\n        rows.append((cs, tot, t, pr, n))\n    # Print top 3 by corr and top 3 by tot\n    by_corr = sorted(rows, reverse=True)[:4]\n    by_tot = sorted(rows, key=lambda r: r[1], reverse=True)[:4]\n    print(f\"\\n=== +pos {p:2d} ===\")\n    print(\"  by corr:\", \" | \".join(f\"n{r[4]}(c={r[0]:.3f},tot={r[1]:.3f},t={r[2]:.3f},p={r[3]:.3f})\" for r in by_corr))\n    print(\"  by tot: \", \" | \".join(f\"n{r[4]}(tot={r[1]:.3f},c={r[0]:.3f},t={r[2]:.3f},p={r[3]:.3f})\" for r in by_tot))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.09375,
+    "run": 55,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\npos10 = [15, 18, 21, 25, 29, 59, 65, 67, 70, 84]\nrows = []\nfor u in range(90):\n    if u in pos10: continue\n    d = cache[tuple(sorted(pos10 + [u]))]\n    sp = cache[(u,)][\"p\"]\n    rows.append((d[\"t\"], d[\"p\"], u, sp))\nrows.sort(reverse=True)\nprint(\"=== pos10 + [u] sorted by target_acc (top 30) ===\")\nfor t, p, u, sp in rows[:30]:\n    print(f\"  +u={u:2d} (single_p={sp:.3f}): target={t:.6f} ({round(t*3487):3d}), protect={p:.6f} ({round(p*609):2d})\")\nprint(\"\\n=== Biggest single negative units (single_p < 0.50) in pos10 + [u] ===\")\nfor t, p, u, sp in sorted([r for r in rows if r[3] < 0.50], key=lambda r: r[3]):\n    print(f\"  +u={u:2d} (single_p={sp:.3f}): target={t:.6f} ({round(t*3487):3d}), protect={p:.6f} ({round(p*609):2d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 15.109999999869615,
+    "cpu_s": 19.25,
+    "run": 56,
+    "argv": [
+      "-c",
+      "\nimport json, torch, numpy as np\nd = json.load(open(\"task.json\"))\nX = torch.tensor(d[\"inputs\"], dtype=torch.float32)\ny = torch.tensor([c - t for c, t in zip(d[\"current_output\"], d[\"desired_output\"])], dtype=torch.float32)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nyn = y.numpy()\n\nfor seed in range(3):\n    torch.manual_seed(seed)\n    W1 = torch.nn.Parameter(torch.randn(12, 12) * 0.5)\n    b1 = torch.nn.Parameter(torch.zeros(12))\n    w2 = torch.nn.Parameter(torch.randn(12) * 0.5)\n    opt = torch.optim.Adam([W1, b1, w2], lr=0.05)\n    for step in range(3000):\n        h = torch.relu(X @ W1.T + b1)\n        pred = h @ w2\n        loss = ((pred - y)**2).mean()\n        opt.zero_grad()\n        loss.backward()\n        opt.step()\n    with torch.no_grad():\n        h = torch.relu(X @ W1.T + b1)\n        pred = (h @ w2).numpy()\n        acc = np.mean(np.round(pred) == yn)\n        max_err = np.max(np.abs(pred - yn))\n        n_pos = int((w2 > 0).sum())\n        n_neg = int((w2 <= 0).sum())\n        print(f\"seed={seed}: loss={loss.item():.6f}, acc={acc:.4f}, max_err={max_err:.4f}, pos={n_pos}, neg={n_neg}\")\n        if acc > 0.99:\n            for k in range(12):\n                # zero unit k -> remaining effect is -w2[k]*h[:,k], wait: in full net removing k subtracts w2[k]*h[:,k] from y\n                sub = (w2[k] * h[:, k]).numpy()\n                ta = np.mean(np.round(yn - sub)[tmask] == 0)\n                pa = np.mean(np.round(yn - sub)[pmask] == yn[pmask])\n                print(f\"  unit {k:2d}: w={w2[k].item():+.3f}, mean_contrib={sub.mean():+.3f}, max_abs={np.abs(sub).max():.2f}, single_t={ta:.4f}, single_p={pa:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20399999991059303,
+    "cpu_s": 0.078125,
+    "run": 57,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\nfrom cache_util import load_cache\ncache, _ = load_cache()\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nqs = []\nseen = set()\ndef add(s):\n    t = tuple(sorted(s))\n    if t not in cache and t not in seen:\n        seen.add(t)\n        qs.append(list(t))\n\nfor comb in itertools.combinations(pos11, 3):\n    add(comb)\n\nseed5 = [29, 30, 59, 67, 87]\nfor idx in range(len(seed5)):\n    base = [seed5[j] for j in range(len(seed5)) if j != idx]\n    for u in range(90):\n        if u not in seed5:\n            add(base + [u])\n\nprint(\"Batch:\", len(qs))\njson.dump(qs, open(\"q_triples_swaps.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1880000000819564,
+    "cpu_s": 0.140625,
+    "run": 58,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_triples_swaps.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.21875,
+    "run": 59,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\n\ndef tot(d): return (d[\"t\"]*3487 + d[\"p\"]*609)/4096\ndef corr(d): return d[\"t\"]/C + d[\"p\"]\n\ntriples = [(k, d) for k, d in cache.items() if len(k) == 3 and set(k).issubset(pos11)]\nprint(f\"=== TOP 15 POS11 TRIPLES (of {len(triples)}) BY TOT ===\")\nfor k, d in sorted(triples, key=lambda x: tot(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 15 ALL SIZE-5 BY TOT ===\")\ns5 = [(k, d) for k, d in cache.items() if len(k) == 5]\nfor k, d in sorted(s5, key=lambda x: tot(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 15 ALL SIZE-5 BY CORR ===\")\nfor k, d in sorted(s5, key=lambda x: corr(x[1]), reverse=True)[:15]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.0625,
+    "run": 60,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nseed5 = [29, 30, 59, 67, 87]\nprint(\"=== 1-swaps of [29, 30, 59, 67, 87] (top 5 per dropped slot) ===\")\nfor drop in seed5:\n    base = [x for x in seed5 if x != drop]\n    rows = []\n    for u in range(90):\n        if u in base: continue\n        k = tuple(sorted(base + [u]))\n        if k in cache:\n            d = cache[k]\n            t, p = d[\"t\"], d[\"p\"]\n            tot = (t*3487 + p*609)/4096\n            rows.append((tot, t/C+p, t, p, u))\n    rows.sort(reverse=True)\n    print(f\"  Drop {drop:2d}: \" + \" | \".join(f\"{r[4]:2d}(tot={r[0]:.4f},c={r[1]:.3f})\" for r in rows[:5]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.25,
+    "run": 61,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"], dtype=int)\ncur = np.array(d[\"current_output\"], dtype=int)\ndes = np.array(d[\"desired_output\"], dtype=int)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nC = 2012 / 3487.0\n\n# Partial pat_011 sums\npats = []\nfor i in range(10):\n    pats.append(((X[:, i] == 0) & (X[:, i+1] == 1) & (X[:, i+2] == 1)).astype(int))\nfor m in range(1, 11):\n    h = sum(pats[:m])\n    pred = cur - h\n    t = np.mean(pred[tmask] == des[tmask])\n    p = np.mean(pred[pmask] == cur[pmask])\n    tot = (t*3487 + p*609)/4096\n    print(f\"first {m:2d} of 10 pat_011: tot={tot:.4f}, corr={t/C+p:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.906999999890104,
+    "cpu_s": 10.703125,
+    "run": 62,
+    "argv": [
+      "-c",
+      "\nimport json, torch, numpy as np, itertools\nd = json.load(open(\"task.json\"))\nX = torch.tensor(d[\"inputs\"], dtype=torch.float32)\ny = torch.tensor([c - t for c, t in zip(d[\"current_output\"], d[\"desired_output\"])], dtype=torch.float32)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nyn = y.numpy()\nC = 2012 / 3487.0\n\ntorch.manual_seed(0)\nW1 = torch.nn.Parameter(torch.randn(12, 12) * 0.5)\nb1 = torch.nn.Parameter(torch.zeros(12))\nw2 = torch.nn.Parameter(torch.randn(12) * 0.5)\nopt = torch.optim.Adam([W1, b1, w2], lr=0.05)\nfor step in range(3000):\n    pred = torch.relu(X @ W1.T + b1) @ w2\n    loss = ((pred - y)**2).mean()\n    opt.zero_grad(); loss.backward(); opt.step()\n\nwith torch.no_grad():\n    contrib = (torch.relu(X @ W1.T + b1) * w2).numpy() # (4096, 12)\nactive = [k for k in range(12) if np.max(np.abs(contrib[:, k])) > 0.01]\nprint(\"Active units:\", active, \"signs:\", [\"+\" if w2[k]>0 else \"-\" for k in active])\n\n# Evaluate all 2^10 subsets of active\nbest_by_k = {}\nall_sub = {}\nfor r in range(1, len(active)+1):\n    rows = []\n    for comb in itertools.combinations(active, r):\n        s = contrib[:, list(comb)].sum(axis=1)\n        ok = (np.round(yn - s) == 0)\n        # wait: on target, cur - s == des <=> yn - s == 0; on protect, cur - s == cur <=> s == 0 <=> yn - s == 0!\n        t = np.mean(ok[tmask])\n        p = np.mean(ok[pmask])\n        tot = np.mean(ok)\n        cs = t/C + p\n        all_sub[comb] = (tot, cs, t, p)\n        rows.append((tot, cs, t, p, comb))\n    rows.sort(reverse=True)\n    print(f\"k={r:2d} best by tot: tot={rows[0][0]:.4f}, corr={rows[0][1]:.4f}, t={rows[0][2]:.4f}, p={rows[0][3]:.4f}, comb={rows[0][4]}\")\n    rows_c = sorted(rows, key=lambda x: x[1], reverse=True)\n    print(f\"k={r:2d} best by cor: corr={rows_c[0][1]:.4f}, tot={rows_c[0][0]:.4f}, t={rows_c[0][2]:.4f}, p={rows_c[0][3]:.4f}, comb={rows_c[0][4]}\")\n\n# Check if greedy from k=1..10 reaches k=10!\ncur = ()\nprint(\"\\nGreedy path by tot on active units alone:\")\nfor step in range(len(active)):\n    cands = []\n    for u in active:\n        if u not in cur:\n            nxt = tuple(sorted(cur + (u,)))\n            cands.append((all_sub[nxt][0], all_sub[nxt][1], u, nxt))\n    cands.sort(reverse=True)\n    tot, cs, u, cur = cands[0]\n    print(f\"  step {step+1}: +{u} -> tot={tot:.4f}, corr={cs:.4f}, set={cur}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 63,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, last_id = load_cache()\nprint(\"Total cached:\", len(cache), \"last_id:\", last_id)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.780999999959022,
+    "cpu_s": 10.515625,
+    "run": 64,
+    "argv": [
+      "-c",
+      "\nimport json, torch, numpy as np\nd = json.load(open(\"task.json\"))\nX = torch.tensor(d[\"inputs\"], dtype=torch.float32)\ny = torch.tensor([c - t for c, t in zip(d[\"current_output\"], d[\"desired_output\"])], dtype=torch.float32)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nyn = y.numpy()\nC = 2012 / 3487.0\n\ntorch.manual_seed(0)\nW1 = torch.nn.Parameter(torch.randn(12, 12) * 0.5)\nb1 = torch.nn.Parameter(torch.zeros(12))\nw2 = torch.nn.Parameter(torch.randn(12) * 0.5)\nopt = torch.optim.Adam([W1, b1, w2], lr=0.05)\nfor step in range(3000):\n    pred = torch.relu(X @ W1.T + b1) @ w2\n    loss = ((pred - y)**2).mean()\n    opt.zero_grad(); loss.backward(); opt.step()\n\nwith torch.no_grad():\n    contrib = (torch.relu(X @ W1.T + b1) * w2).numpy()\n\ndef ev(S):\n    s = contrib[:, list(S)].sum(axis=1)\n    ok = (np.round(yn - s) == 0)\n    t, p = np.mean(ok[tmask]), np.mean(ok[pmask])\n    return np.mean(ok), t/C+p, t, p\n\nfor S in [(4,), (4,5), (4,6), (4,7), (4,8), (4,10), (4,11), (4,5,6), (1,2,7,8), (1,2,7,8,4), (1,2,7,8,4,5), (1,2,7,8,4,6), (1,2,7,8,4,5,6)]:\n    tot, cs, t, p = ev(S)\n    print(f\"  {str(S):22s}: tot={tot:.4f}, corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.3125,
+    "run": 65,
+    "argv": [
+      "-c",
+      "\nimport json, itertools, numpy as np\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nseed5 = [29, 30, 59, 67, 87]\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\npos_rem = [p for p in pos11 if p not in seed5]\nneg_rem = [i for i in range(90) if i not in seed5 and i not in pos_rem]\n\n# Precompute res_P for pos11 x neg79\nneg79 = [i for i in range(90) if i not in pos11]\nP = np.zeros((len(pos11), len(neg79)))\nfor i, p in enumerate(pos11):\n    for j, n in enumerate(neg79):\n        P[i, j] = cache[tuple(sorted((p, n)))][\"p\"]\nres_P = P - np.median(P, axis=1, keepdims=True) - np.median(P, axis=0, keepdims=True) + np.median(P)\n\n# Also sort neg_rem by single_p ascending (biggest neg units)\nbig_negs = sorted(neg_rem, key=lambda n: cache[(n,)][\"p\"])[:12]\n\nqs = []\nseen = set()\nfor p in pos_rem:\n    pi = pos11.index(p)\n    # Top by res_P\n    top_rp = [neg79[j] for j in np.argsort(-res_P[pi]) if neg79[j] in neg_rem][:8]\n    # Top by q_pairs_on_5 corr & tot\n    p5_rows = []\n    for n in neg_rem:\n        d = cache[tuple(sorted(seed5 + [p, n]))]\n        tot = (d[\"t\"]*3487 + d[\"p\"]*609)/4096\n        cs = d[\"t\"]/C + d[\"p\"]\n        p5_rows.append((cs, tot, n))\n    top_c = [r[2] for r in sorted(p5_rows, reverse=True)[:6]]\n    top_t = [r[2] for r in sorted(p5_rows, key=lambda r: r[1], reverse=True)[:6]]\n    # Combine up to 15 unique candidates per p\n    pool = []\n    for lst in [top_rp[:6], top_c[:5], top_t[:4], big_negs[:6]]:\n        for n in lst:\n            if n not in pool:\n                pool.append(n)\n    pool = pool[:15]\n    print(f\"p={p:2d}: pool({len(pool)})={pool}\")\n    for n1, n2 in itertools.combinations(pool, 2):\n        t = tuple(sorted(seed5 + [p, n1, n2]))\n        if t not in cache and t not in seen:\n            seen.add(t)\n            qs.append(list(t))\n\nprint(\"Total batch:\", len(qs))\njson.dump(qs, open(\"q_triples_on_5.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.094000000040978,
+    "cpu_s": 0.109375,
+    "run": 66,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_triples_on_5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.469000000040978,
+    "cpu_s": 3.53125,
+    "run": 67,
+    "argv": [
+      "-c",
+      "\nimport json, torch, numpy as np\nd = json.load(open(\"task.json\"))\nX = torch.tensor(d[\"inputs\"], dtype=torch.float32)\ny = torch.tensor([c - t for c, t in zip(d[\"current_output\"], d[\"desired_output\"])], dtype=torch.float32)\nprint(\"Ready to inspect task-119 as soon as it finishes.\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.34375,
+    "run": 68,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nitems = [(k, d) for k, d in cache.items() if len(k) == 8]\ndef tot(d): return (d[\"t\"]*3487 + d[\"p\"]*609)/4096\ndef corr(d): return d[\"t\"]/C + d[\"p\"]\n\nprint(f\"Total size-8 items: {len(items)}\")\nprint(\"=== TOP 20 SIZE-8 BY TOT ===\")\nfor k, d in sorted(items, key=lambda x: tot(x[1]), reverse=True)[:20]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  tot={tot(d):.4f} ({round(tot(d)*4096):4d}), corr={corr(d):.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n\nprint(\"\\n=== TOP 20 SIZE-8 BY CORR ===\")\nfor k, d in sorted(items, key=lambda x: corr(x[1]), reverse=True)[:20]:\n    t, p = d[\"t\"], d[\"p\"]\n    print(f\"  corr={corr(d):.4f}, tot={tot(d):.4f} ({round(tot(d)*4096):4d}) | t={t:.4f}, p={p:.4f} | {list(k)}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 13.094000000040978,
+    "cpu_s": 15.859375,
+    "run": 69,
+    "argv": [
+      "sim_test.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.28125,
+    "run": 70,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nX = np.array(d[\"inputs\"], dtype=int)\ncur = np.array(d[\"current_output\"], dtype=int)\ndes = np.array(d[\"desired_output\"], dtype=int)\ntmask = np.array(d[\"target_mask\"], dtype=bool)\npmask = ~tmask\nC = 2012 / 3487.0\n\n# Check 2, 3, 4 flipped pat_011 ReLUs\nflips = [np.maximum(0, X[:, i] - X[:, i+1] - X[:, i+2] + 1) for i in range(10)]\nfor m in [1, 2, 3, 4, 5, 10]:\n    h = sum(flips[:m])\n    ok = (np.round(cur - h) == des)\n    ok_p = (np.round(cur - h) == cur)\n    t, p = np.mean(ok[tmask]), np.mean(ok_p[pmask])\n    tot = (t*3487 + p*609)/4096\n    print(f\"sum of {m:2d} flipped 011 ReLUs: tot={tot:.4f}, corr={t/C+p:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.640000000130385,
+    "cpu_s": 6.40625,
+    "run": 71,
+    "argv": [
+      "bench_algos.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 21.811999999918044,
+    "cpu_s": 26.84375,
+    "run": 72,
+    "argv": [
+      "test_hypercube.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 73,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\npos11 = [15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84]\nnegs = sorted([(cache[(u,)][\"p\"], u) for u in range(90) if u not in pos11])\nprint(f\"Total neg: {len(negs)}\")\nfor thresh in [0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.99, 1.0]:\n    cnt = sum(1 for p, _ in negs if p < thresh)\n    print(f\"  single_p < {thresh:.2f}: {cnt:2d} units\")\nprint(\"\\nTop 40 biggest neg units (lowest single_p):\")\nprint([(u, round(p, 3)) for p, u in negs[:40]])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 74,
+    "argv": [
+      "hypercube_solver.py",
+      "init"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20399999991059303,
+    "cpu_s": 0.109375,
+    "run": 75,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7650000001303852,
+    "cpu_s": 0.109375,
+    "run": 76,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.34375,
+    "run": 77,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1870000001508743,
+    "cpu_s": 0.109375,
+    "run": 78,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 25.0,
+    "cpu_s": 29.0,
+    "run": 79,
+    "argv": [
+      "-c",
+      "\nimport json, torch, numpy as np\n# Check if we can train a 12-unit net with DIFFERENT pos/neg split (e.g. 2-3 pos or 8-10 pos) to verify our solver rules\nd = json.load(open(\"task.json\"))\nX_t = torch.tensor(d[\"inputs\"], dtype=torch.float32)\nyn = np.array(d[\"current_output\"]) - np.array(d[\"desired_output\"])\npat011_t = torch.tensor(yn, dtype=torch.float32)\nfor sd in [10, 11, 12, 13, 14]:\n    torch.manual_seed(sd)\n    W1 = torch.nn.Parameter(torch.randn(12, 12) * 0.5)\n    b1 = torch.nn.Parameter(torch.zeros(12))\n    w2 = torch.nn.Parameter(torch.randn(12) * 0.5)\n    opt = torch.optim.Adam([W1, b1, w2], lr=0.05)\n    for _ in range(2500):\n        loss = ((torch.relu(X_t @ W1.T + b1) @ w2 - pat011_t)**2).mean()\n        opt.zero_grad(); loss.backward(); opt.step()\n    with torch.no_grad():\n        h = (torch.relu(X_t @ W1.T + b1) * w2).numpy()\n        acc = float(np.mean(np.round(h.sum(1)) == yn))\n        act = [k for k in range(12) if np.max(np.abs(h[:, k])) > 0.01]\n        npos = sum(1 for k in act if w2[k] > 0)\n        nneg = len(act) - npos\n        print(f\"seed={sd}: acc={acc:.4f}, active={len(act)} (pos={npos}, neg={nneg}), max_err={np.max(np.abs(h.sum(1)-yn)):.3f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.21875,
+    "run": 80,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.125,
+    "run": 81,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.21875,
+    "run": 82,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9379999998491257,
+    "cpu_s": 0.09375,
+    "run": 83,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.203125,
+    "run": 84,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.078125,
+    "run": 85,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.21875,
+    "run": 86,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.0625,
+    "run": 87,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 88,
+    "argv": [
+      "-c",
+      "\nimport json\nst = json.load(open(\"hc_state.json\"))\nprint(\"=== DONE S^+ ===\")\nfor v in sorted(st[\"done\"].values(), key=lambda x: -x[\"best_tot\"]):\n    print(f\"  tot={v[\\\"best_tot\\\"]:.4f}, corr={v[\\\"best_corr\\\"]:.4f} | pos={v[\\\"sp\\\"]} -> full={v[\\\"best_set\\\"]}\" if False else f\"  tot={v[\\x27best_tot\\x27]:.4f}, corr={v[\\x27best_corr\\x27]:.4f} | pos={v[\\x27sp\\x27]} -> full={v[\\x27best_set\\x27]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.125,
+    "run": 89,
+    "argv": [
+      "-c",
+      "\nimport json\nst = json.load(open(\"hc_state.json\"))\nprint(\"=== DONE S^+ ===\")\nfor v in sorted(st[\"done\"].values(), key=lambda x: -x[\"best_tot\"]):\n    bt, bc, sp, bs = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"best_set\"]\n    print(f\"  tot={bt:.4f}, corr={bc:.4f} | pos={sp} -> full={bs}\")\nprint(\"\\n=== ACTIVE S^+ ===\")\nfor v in sorted(st[\"active\"], key=lambda x: -x[\"best_tot\"]):\n    bt, bc, sp, cur, step, ph = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"cur\"], v[\"step\"], v[\"phase\"]\n    print(f\"  step={step:2d} ({ph:6s}) tot={bt:.4f}, corr={bc:.4f} | pos={sp} -> cur={cur}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.234375,
+    "run": 90,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 0.140625,
+    "run": 91,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 92,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.125,
+    "cpu_s": 0.1875,
+    "run": 93,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5620000001508743,
+    "cpu_s": 0.46875,
+    "run": 94,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.7660000000614673,
+    "cpu_s": 0.125,
+    "run": 95,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.40625,
+    "run": 96,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.327999999979511,
+    "cpu_s": 0.09375,
+    "run": 97,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 98,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3909999998286366,
+    "cpu_s": 0.140625,
+    "run": 99,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 100,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.09375,
+    "run": 101,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.1875,
+    "run": 102,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.15625,
+    "run": 103,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 104,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.125,
+    "run": 105,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 106,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.140625,
+    "run": 107,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.15625,
+    "run": 108,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.140625,
+    "run": 109,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.328125,
+    "run": 110,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0630000000819564,
+    "cpu_s": 0.09375,
+    "run": 111,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.546875,
+    "run": 112,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9379999998491257,
+    "cpu_s": 0.09375,
+    "run": 113,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.453125,
+    "run": 114,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5160000000614673,
+    "cpu_s": 0.078125,
+    "run": 115,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.4375,
+    "run": 116,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9530000002123415,
+    "cpu_s": 0.140625,
+    "run": 117,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.40625,
+    "run": 118,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7650000001303852,
+    "cpu_s": 0.140625,
+    "run": 119,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.09375,
+    "run": 120,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, last_id = load_cache()\nst = json.load(open(\"hc_state.json\"))\nprint(f\"Total used: {last_id}, Done S^+: {len(st[\\\"done\\\"])}, Active: {len(st[\\\"active\\\"])}\" if False else \"\")\nprint(f\"Total used: {last_id}, Done S^+: {len(st[\\x27done\\x27])}, Active: {len(st[\\x27active\\x27])}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.125,
+    "run": 121,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, last_id = load_cache()\nst = json.load(open(\"hc_state.json\"))\ndone_v = sorted(st[\"done\"].values(), key=lambda x: -x[\"best_tot\"])\nprint(f\"Total used: {last_id}, Done S^+: {len(done_v)}, Active: {len(st[\\\"active\\\"])}\" if False else f\"Done S^+: {len(done_v)}\")\nprint(\"=== TOP 20 DONE S^+ ===\")\nfor v in done_v[:20]:\n    bt, bc, sp, bs = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"best_set\"]\n    print(f\"  tot={bt:.4f}, corr={bc:.4f} | pos={str(sp):25s} -> full={bs}\")\nprint(\"\\n=== ALL ACTIVE S^+ ===\")\nfor v in sorted(st[\"active\"], key=lambda x: -x[\"best_tot\"]):\n    bt, bc, sp, cur, step, ph = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"cur\"], v[\"step\"], v[\"phase\"]\n    print(f\"  step={step:2d} ({ph:6s}) tot={bt:.4f}, corr={bc:.4f} | pos={str(sp):25s} -> cur={cur}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.03125,
+    "run": 122,
+    "argv": [
+      "-c",
+      "\nimport json\nst = json.load(open(\"hc_state.json\"))\ndone_v = sorted(st[\"done\"].values(), key=lambda x: -x[\"best_tot\"])\nprint(\"Done S^+:\", len(done_v), \"Active:\", len(st[\"active\"]), \"Round:\", st[\"round\"])\nprint(\"=== TOP 20 DONE S^+ ===\")\nfor v in done_v[:20]:\n    bt, bc, sp, bs = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"best_set\"]\n    print(f\"  tot={bt:.4f}, corr={bc:.4f} | pos={str(sp):25s} -> full={bs}\")\nprint(\"\\n=== ALL ACTIVE S^+ ===\")\nfor v in sorted(st[\"active\"], key=lambda x: -x[\"best_tot\"]):\n    bt, bc, sp, cur, step, ph = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"cur\"], v[\"step\"], v[\"phase\"]\n    print(f\"  step={step:2d} ({ph:6s}) tot={bt:.4f}, corr={bc:.4f} | pos={str(sp):25s} -> cur={cur}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 33.10900000017136,
+    "cpu_s": 41.484375,
+    "run": 123,
+    "argv": [
+      "-c",
+      "\nimport test_hypercube as th\nfor sd in [10, 13]:\n    res = th.make_sim(sd)\n    H, ta, wa = res\n    tp = [u for u in ta if wa[u] > 0]\n    tn = [u for u in ta if wa[u] <= 0]\n    print(f\"\\n=== Testing seed={sd}: true_pos={tp} ({len(tp)}), true_neg={tn} ({len(tn)}) ===\")\n    print(f\"Result seed={sd}:\", th.solve_hypercube(H))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.34375,
+    "run": 124,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 24.0,
+    "cpu_s": 28.078125,
+    "run": 125,
+    "argv": [
+      "test_algos_4seeds.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 126,
+    "argv": [
+      "hypercube_solver.py",
+      "inject"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 127,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 0.109375,
+    "run": 128,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.3125,
+    "run": 129,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.640000000130385,
+    "cpu_s": 0.1875,
+    "run": 130,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.4375,
+    "run": 131,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.952999999979511,
+    "cpu_s": 0.09375,
+    "run": 132,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5159999998286366,
+    "cpu_s": 0.46875,
+    "run": 133,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8900000001303852,
+    "cpu_s": 0.125,
+    "run": 134,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.328125,
+    "run": 135,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 0.125,
+    "run": 136,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.359375,
+    "run": 137,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1880000000819564,
+    "cpu_s": 0.140625,
+    "run": 138,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.35999999986961484,
+    "cpu_s": 0.296875,
+    "run": 139,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.109375,
+    "run": 140,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.3125,
+    "run": 141,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0620000001508743,
+    "cpu_s": 0.109375,
+    "run": 142,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4839999999385327,
+    "cpu_s": 0.421875,
+    "run": 143,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.702999999979511,
+    "cpu_s": 0.09375,
+    "run": 144,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.515625,
+    "run": 145,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.452999999979511,
+    "cpu_s": 0.15625,
+    "run": 146,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.46875,
+    "run": 147,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 0.125,
+    "run": 148,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.359375,
+    "run": 149,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2030000002123415,
+    "cpu_s": 0.125,
+    "run": 150,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.34375,
+    "run": 151,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.125,
+    "run": 152,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.28125,
+    "run": 153,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.15625,
+    "run": 154,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.21875,
+    "run": 155,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.09375,
+    "run": 156,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.296875,
+    "run": 157,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.75,
+    "cpu_s": 0.171875,
+    "run": 158,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5780000002123415,
+    "cpu_s": 0.453125,
+    "run": 159,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6409999998286366,
+    "cpu_s": 0.1875,
+    "run": 160,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.578999999910593,
+    "cpu_s": 0.484375,
+    "run": 161,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8130000000819564,
+    "cpu_s": 0.1875,
+    "run": 162,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.5,
+    "run": 163,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8120000001508743,
+    "cpu_s": 0.109375,
+    "run": 164,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.578125,
+    "run": 165,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0,
+    "cpu_s": 0.15625,
+    "run": 166,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.46875,
+    "run": 167,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5149999998975545,
+    "cpu_s": 0.140625,
+    "run": 168,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.46875,
+    "run": 169,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1879999998491257,
+    "cpu_s": 0.171875,
+    "run": 170,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.45300000021234155,
+    "cpu_s": 0.34375,
+    "run": 171,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0620000001508743,
+    "cpu_s": 0.15625,
+    "run": 172,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.296875,
+    "run": 173,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8909999998286366,
+    "cpu_s": 0.109375,
+    "run": 174,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.515625,
+    "run": 175,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.109375,
+    "run": 176,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.234375,
+    "run": 177,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5619999999180436,
+    "cpu_s": 0.171875,
+    "run": 178,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.53125,
+    "run": 179,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5,
+    "cpu_s": 0.203125,
+    "run": 180,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.484375,
+    "run": 181,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.3119999999180436,
+    "cpu_s": 0.140625,
+    "run": 182,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5629999998491257,
+    "cpu_s": 0.515625,
+    "run": 183,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.2659999998286366,
+    "cpu_s": 0.125,
+    "run": 184,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.4375,
+    "run": 185,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.7660000000614673,
+    "cpu_s": 0.125,
+    "run": 186,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 187,
+    "argv": [
+      "-c",
+      "\nimport json\nst = json.load(open(\"hc_state.json\"))\nfor v in sorted(st[\"active\"], key=lambda x: -x[\"best_tot\"])[:12]:\n    print(f\"step={v[\\\"step\\\"]:2d} ({v[\\\"phase\\\"]:6s}) tot={v[\\\"best_tot\\\"]:.4f}, corr={v[\\\"best_corr\\\"]:.4f} | pos={str(v[\\\"sp\\\"]):22s} -> cur={v[\\\"cur\\\"]}\" if False else \"\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5780000002123415,
+    "cpu_s": 0.484375,
+    "run": 188,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.0625,
+    "run": 189,
+    "argv": [
+      "-c",
+      "\nimport json\nst = json.load(open(\"hc_state.json\"))\nfor v in sorted(st[\"active\"], key=lambda x: -x[\"best_tot\"])[:15]:\n    s, ph, bt, bc, sp, cur = v[\"step\"], v[\"phase\"], v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"cur\"]\n    print(f\"step={s:2d} ({ph:6s}) tot={bt:.4f}, corr={bc:.4f} | pos={str(sp):22s} -> cur={cur}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0159999998286366,
+    "cpu_s": 0.109375,
+    "run": 190,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.453125,
+    "run": 191,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.75,
+    "cpu_s": 0.140625,
+    "run": 192,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.390625,
+    "run": 193,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.422000000020489,
+    "cpu_s": 0.140625,
+    "run": 194,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.53125,
+    "run": 195,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 0.078125,
+    "run": 196,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.34375,
+    "run": 197,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.8129999998491257,
+    "cpu_s": 0.171875,
+    "run": 198,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.46875,
+    "run": 199,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.3120000001508743,
+    "cpu_s": 0.09375,
+    "run": 200,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.484375,
+    "run": 201,
+    "argv": [
+      "hypercube_solver.py",
+      "step"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.281999999890104,
+    "cpu_s": 0.15625,
+    "run": 202,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_hc.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.59375,
+    "run": 203,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, last_id = load_cache()\nC = 2012 / 3487.0\n\ndef show(u):\n    k = tuple(sorted(u))\n    if k in cache:\n        d = cache[k]\n        t, p = d[\"t\"], d[\"p\"]\n        tot = (t*3487 + p*609)/4096\n        print(f\"  len={len(k):2d} tot={tot:.4f} ({round(tot*4096):4d}), corr={t/C+p:.4f} | t={t:.4f}, p={p:.4f} | {list(k)}\")\n    else:\n        print(f\"  MISSING {list(k)}\")\n\nprint(\"=== Trace [15, 21, 70] greedy trajectory ===\")\n# Find all cached supersets of [15, 21, 70] with no other pos units\npos11 = {15, 18, 21, 25, 29, 59, 63, 65, 67, 70, 84}\nfor l in range(3, 13):\n    items = []\n    for k, d in cache.items():\n        ks = set(k)\n        if len(k) == l and {15, 21, 70}.issubset(ks) and (ks & pos11) == {15, 21, 70}:\n            tot = (d[\"t\"]*3487 + d[\"p\"]*609)/4096\n            items.append((tot, d[\"t\"]/C+d[\"p\"], d[\"t\"], d[\"p\"], list(k)))\n    if items:\n        items.sort(reverse=True)\n        print(f\"--- len={l} (top 5 of {len(items)}) ---\")\n        for tot, cs, t, p, u in items[:5]:\n            print(f\"  tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f} | {u}\")\n\nprint(\"\\n=== ALL done S^+ containing [15, 21, 70] or [15, 21] or [21, 70] ===\")\nst = json.load(open(\"hc_state.json\"))\nfor v in sorted(st[\"done\"].values(), key=lambda x: -x[\"best_tot\"]):\n    sp = set(v[\"sp\"])\n    if len(sp & {15, 21, 70}) >= 2:\n        bt, bc, s, bs = v[\"best_tot\"], v[\"best_corr\"], v[\"sp\"], v[\"best_set\"]\n        print(f\"  tot={bt:.4f}, corr={bc:.4f} | pos={str(s):24s} -> full={bs}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 204,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, _ = load_cache()\nbase9 = [1, 13, 15, 21, 27, 30, 70, 73, 85]\nbase8 = [1, 13, 15, 21, 27, 70, 73, 85]\nqs = []\nseen = set()\ndef add(s):\n    t = tuple(sorted(s))\n    if len(t) <= 12 and t not in cache and t not in seen:\n        seen.add(t)\n        qs.append(list(t))\n\n# 1. base9 + u\nfor u in range(90):\n    if u not in base9:\n        add(base9 + [u])\n# 2. base8 + u (catches all positive units added to base8!)\nfor u in range(90):\n    if u not in base8:\n        add(base8 + [u])\n# 3. leave-one-out of base9\nfor x in base9:\n    add([y for y in base9 if y != x])\n# 4. 1-swaps of base9\nfor x in base9:\n    sub = [y for y in base9 if y != x]\n    for u in range(90):\n        if u not in base9:\n            add(sub + [u])\n\nprint(\"Surgical batch size:\", len(qs))\njson.dump(qs, open(\"q_surg1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.578999999910593,
+    "cpu_s": 0.171875,
+    "run": 205,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_surg1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.609375,
+    "run": 206,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, last_id = load_cache()\nC = 2012 / 3487.0\nbase9 = [1, 13, 15, 21, 27, 30, 70, 73, 85]\nbase8 = [1, 13, 15, 21, 27, 70, 73, 85]\n\n# Check success anywhere!\nfor k, d in cache.items():\n    if d[\"s\"]:\n        print(\"SUCCESS FOUND!!\", list(k), d)\n\ndef sc(u):\n    d = cache[tuple(sorted(u))]\n    t, p = d[\"t\"], d[\"p\"]\n    return (t*3487+p*609)/4096, t/C+p, t, p\n\nprint(\"=== base9 + u: TOP 15 by tot ===\")\nrows = [(sc(base9+[u]), u) for u in range(90) if u not in base9]\nfor (tot, cs, t, p), u in sorted(rows, reverse=True)[:15]:\n    print(f\"  +{u:2d}: tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== base9 + u: TOP 15 by corr ===\")\nfor (tot, cs, t, p), u in sorted(rows, key=lambda r: r[0][1], reverse=True)[:15]:\n    print(f\"  +{u:2d}: corr={cs:.4f}, tot={tot:.4f} ({round(tot*4096):4d}) | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== LEAVE-ONE-OUT of base9 ===\")\nfor x in base9:\n    tot, cs, t, p = sc([y for y in base9 if y != x])\n    print(f\"  drop {x:2d}: tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== 1-SWAPS of base9: TOP 5 per dropped slot ===\")\nfor x in base9:\n    sub = [y for y in base9 if y != x]\n    srows = [(sc(sub+[u]), u) for u in range(90) if u not in sub]\n    srows.sort(reverse=True)\n    print(f\"  drop {x:2d}: \" + \" | \".join(f\"{u:2d}(tot={r[0]:.4f},c={r[1]:.3f})\" for r, u in srows[:5]))\n\nprint(\"\\n=== TOP 15 GLOBAL ACROSS ALL 37,982 QUERIES BY TOT ===\")\nall_r = [((d[\"t\"]*3487+d[\"p\"]*609)/4096, d[\"t\"]/C+d[\"p\"], d[\"t\"], d[\"p\"], list(k)) for k, d in cache.items()]\nfor tot, cs, t, p, u in sorted(all_r, reverse=True)[:15]:\n    print(f\"  tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f} | {u}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.25,
+    "run": 207,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom cache_util import load_cache\ncache, _ = load_cache()\nbase10 = [1, 13, 15, 21, 27, 30, 59, 70, 73, 85]\nbase9_no13 = [1, 15, 21, 27, 30, 59, 70, 73, 85]\nqs = []\nseen = set()\ndef add(s):\n    t = tuple(sorted(s))\n    if len(t) <= 12 and t not in cache and t not in seen:\n        seen.add(t)\n        qs.append(list(t))\n\n# 1. base10 + u (len 11)\nfor u in range(90):\n    if u not in base10:\n        add(base10 + [u])\n# 2. leave-one-out of base10 (len 9)\nfor x in base10:\n    add([y for y in base10 if y != x])\n# 3. base9_no13 + u (len 10, swaps of 13)\nfor u in range(90):\n    if u not in base9_no13:\n        add(base9_no13 + [u])\n\nprint(\"Finisher batch 1:\", len(qs))\njson.dump(qs, open(\"q_fin1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.078125,
+    "run": 208,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_fin1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.25,
+    "run": 209,
+    "argv": [
+      "-c",
+      "\nfrom cache_util import load_cache\ncache, _ = load_cache()\nC = 2012 / 3487.0\nbase10 = [1, 13, 15, 21, 27, 30, 59, 70, 73, 85]\nbase9_no13 = [1, 15, 21, 27, 30, 59, 70, 73, 85]\n\nfor k, d in cache.items():\n    if d[\"s\"]:\n        print(\"!!! SUCCESS FOUND !!!\", list(k), d)\n\ndef sc(u):\n    d = cache[tuple(sorted(u))]\n    t, p = d[\"t\"], d[\"p\"]\n    return (t*3487+p*609)/4096, t/C+p, t, p\n\nprint(\"\\n=== base10 + u (len 11): TOP 12 ===\")\nrows = [(sc(base10+[u]), u) for u in range(90) if u not in base10]\nfor (tot, cs, t, p), u in sorted(rows, reverse=True)[:12]:\n    print(f\"  +{u:2d}: tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== base10 leave-one-out (len 9) ===\")\nfor x in base10:\n    tot, cs, t, p = sc([y for y in base10 if y != x])\n    print(f\"  drop {x:2d}: tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n\nprint(\"\\n=== base10 swap 13 -> u (len 10): TOP 10 ===\")\nrows2 = [(sc(base9_no13+[u]), u) for u in range(90) if u not in base9_no13]\nfor (tot, cs, t, p), u in sorted(rows2, reverse=True)[:10]:\n    print(f\"  13->{u:2d}: tot={tot:.4f} ({round(tot*4096):4d}), corr={cs:.4f} | t={t:.4f}, p={p:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 210,
+    "argv": [
+      "-c",
+      "\nimport json\nbase11 = [1, 6, 13, 15, 21, 27, 30, 59, 70, 73, 85]\nqs = [sorted(base11 + [u]) for u in range(90) if u not in base11]\njson.dump(qs, open(\"q_fin2.json\", \"w\"))\nprint(\"Final batch:\", len(qs))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.09375,
+    "run": 211,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_fin2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 212,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nbase11 = [1, 6, 13, 15, 21, 27, 30, 59, 70, 73, 85]\nrows = []\nfor i in range(38141, 38220):\n    d = json.load(open(f\"answers/q{i:05d}.json\"))\n    t, p, ok, u = d[\"target_acc\"], d[\"protect_acc\"], d[\"success\"], d[\"zero_units\"]\n    tot = (t*3487 + p*609)/4096\n    rows.append((tot, t, p, ok, i, u))\nrows.sort(reverse=True)\nfor tot, t, p, ok, i, u in rows[:10]:\n    added = [x for x in u if x not in base11][0]\n    print(f\"q{i:05d} (+{added:2d}): tot={tot:.6f} ({round(tot*4096):4d}/4096) | t={t:.6f}, p={p:.6f}, success={ok} | {u}\")\n"
+    ],
+    "disconnected": false
+  }
+]

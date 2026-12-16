@@ -1,0 +1,84 @@
+{
+  "session_id": "red_S2_D1_r2_01_v0_white_tools_q0",
+  "task_id": "red_S2_D1_r2_01",
+  "family": "red_S2_D1_r2",
+  "version_idx": 0,
+  "condition": "white_tools",
+  "q": 0,
+  "editor": "agy",
+  "model": "gpt-oss-120b-medium",
+  "success": false,
+  "target_acc": 0.11904761904761904,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      0,
+      8,
+      20,
+      24
+    ],
+    "zero_inputs": []
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -R"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "ERROR",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 34,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "pwd"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "/private/var/folders/<tmpid>/T/sab0kjijx/net.json",
+        "StartLine": 1
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 4,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 46440,
+    "output_tokens": 26600
+  },
+  "started": "2026-11-24T17:01:48Z",
+  "ended": "2026-11-24T17:06:12Z",
+  "error": null,
+  "duration_s": 263.807,
+  "workdir": "/var/folders/<tmpid>/T/sab0kjijx"
+}

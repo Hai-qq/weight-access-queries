@@ -1,0 +1,94 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.140625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\nprint('Keys:', list(d.keys()))\nprint('circuit:', d['circuit'], 'n_layers:', d['n_layers'], 'n_heads:', d['n_heads'], 's_max:', d['s_max'])\npd_e = np.array(d['pd_empty'])\ndg = np.array(d['delta_g'])\nprint('n_prompts:', len(pd_e))\nprint('pd_empty: mean=%.6f, std=%.6f, min=%.6f, max=%.6f' % (pd_e.mean(), pd_e.std(), pd_e.min(), pd_e.max()))\nprint('delta_g: mean=%.6f, std=%.6f, min=%.6f, max=%.6f' % (dg.mean(), dg.std(), dg.min(), dg.max()))\nprint('delta_star:', d['delta_star'], '(ratio to mean delta_g:', d['delta_star']/dg.mean(), ')')\nprint('r_star:', d['r_star'])\nprint('dce_threshold:', d['dce_threshold'])\nprint('definitions:', d['definitions'])\nyy = np.array([p['year_yy'] for p in d['prompts']])\nprint('yy range:', yy.min(), yy.max(), 'corr(delta_g, yy):', np.corrcoef(dg, yy)[0,1])\nprint('pd_empty - delta_g (i.e. PD(G)): mean=%.6f, min=%.6f, max=%.6f' % ((pd_e-dg).mean(), (pd_e-dg).min(), (pd_e-dg).max()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom collections import Counter\nd = json.load(open('task.json'))\nprompts = d['prompts']\npd_e = np.array(d['pd_empty'])\ndg = np.array(d['delta_g'])\nnouns = Counter(p['text'].split()[1] for p in prompts)\ncenturies = Counter(p['text'].split()[-1] for p in prompts)\nprint('Nouns:', nouns)\nprint('Centuries:', centuries)\nprint('two_digit_tokens count:', len(d['two_digit_tokens']), 'sample:', d['two_digit_tokens'][:5])\n# Check token length of prompts\nlens = Counter(len(p['token_ids']) for p in prompts)\nprint('Token lengths:', lens)\n# Check some extreme delta_g prompts\nidx_max = np.argsort(dg)[-5:]\nidx_min = np.argsort(dg)[:5]\nprint('\\nTop 5 delta_g:')\nfor i in idx_max:\n    print(f'  i={i:3d} yy={prompts[i][\"year_yy\"]:2d} pd_e={pd_e[i]:+.4f} dg={dg[i]:+.4f} pd_g={pd_e[i]-dg[i]:+.4f} | {prompts[i][\"text\"]}')\nprint('\\nBottom 5 delta_g:')\nfor i in idx_min:\n    print(f'  i={i:3d} yy={prompts[i][\"year_yy\"]:2d} pd_e={pd_e[i]:+.4f} dg={dg[i]:+.4f} pd_g={pd_e[i]-dg[i]:+.4f} | {prompts[i][\"text\"]}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 66.90599999995902,
+    "cpu_s": 0.640625,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.140625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\ntask = json.load(open('task.json'))\npd_e = np.array(task['pd_empty'])\ndg = np.array(task['delta_g'])\nd_star = task['delta_star']\nr_star = task['r_star']\ndce_thr = task['dce_threshold']\n\nprint('Sample keys:', list(json.load(open('answers/q00001.json')).keys()))\nfor p in sorted(glob.glob('answers/q*.json')):\n    a = json.load(open(p))\n    if a.get('kind') == 'prompt' or 'pd' in a:\n        pd = np.array(a['pd'])\n        delta = pd_e - pd\n        m = delta.mean()\n        r = np.corrcoef(delta, dg)[0,1] if delta.std() > 0 else 0.0\n        rmse = np.sqrt(np.mean((delta - dg)**2))\n        e_ok = 'PASS' if m >= d_star else 'fail'\n        f_ok = 'PASS' if r >= r_star else 'fail'\n        print(f'{p}: heads={a.get(\"heads\")} | mean_d={m:.6f} ({e_ok}, {m/dg.mean()*100:.1f}%G) | r={r:.6f} ({f_ok}) | rmse={rmse:.6f}')\n    else:\n        print(f'{p}: {a}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.078125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\npd_e = np.array(task['pd_empty'])\ndg = np.array(task['delta_g'])\na = json.load(open('answers/q00014.json'))\npd = np.array(a['pd'])\ndelta = pd_e - pd\ndiff = np.abs(delta - dg)\nprint('max_abs_diff:', diff.max())\nprint('mean_abs_diff:', diff.mean())\nprint('mean_delta:', delta.mean(), 'vs delta_g.mean():', dg.mean(), 'vs delta_star:', task['delta_star'])\nprint('pearson_r:', np.corrcoef(delta, dg)[0,1], 'vs r_star:', task['r_star'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.09375,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06199999991804361,
+    "cpu_s": 0.03125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\ntask = json.load(open('task.json'))\na = json.load(open('answers/q00017.json'))\nprint(a)\ndce = a['delta_ce']\nthr = task['dce_threshold']\nprint(f'delta_ce = {dce:.12f}')\nprint(f'dce_threshold = {thr:.12f}')\nprint(f'ratio dce / dce_threshold = {dce / thr:.12f}')\nprint('PASS Pr?', dce <= thr)\n"
+    ],
+    "disconnected": false
+  }
+]

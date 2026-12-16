@@ -1,0 +1,177 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.015625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:3])[:300])\n        else:\n            print(k, repr(v)[:300])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nfor k in t:\n    if k not in ('pd_empty','delta_g','prompts','two_digit_tokens','definitions'):\n        print(k, t[k])\nprint()\nprint(t['two_digit_tokens'])\nimport numpy as np\npe = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean', pe.mean(), 'min', pe.min(), 'max', pe.max())\nprint('delta_g mean', dg.mean(), 'min', dg.min(), 'max', dg.max(), 'std', dg.std())\nprint('0.9*mean dg', 0.9*dg.mean(), 'delta_star', t['delta_star'])\nyy = [p['year_yy'] for p in t['prompts']]\nprint('yy range', min(yy), max(yy))\nfrom collections import Counter\n# templates\ntemps = Counter()\nfor p in t['prompts']:\n    txt = p['text']\n    import re\n    temps[re.sub(r'\\d+', 'N', txt)] += 1\nfor k,v in temps.items(): print(v, k)\nprint(t['prompts'][0])\nprint(t['prompts'][-1])\nlens = Counter(len(p['token_ids']) for p in t['prompts'])\nprint(lens)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.25,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na = json.load(open('answers/q00001.json'))\nprint({k: (v if not isinstance(v, list) else ('list', len(v), v[:5])) for k, v in a.items()})\nt = json.load(open('task.json'))\npd = np.array(a['pd']); pe = np.array(t['pd_empty'])\nprint('max abs diff vs pd_empty', np.abs(pd - pe).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 243.2029999999795,
+    "cpu_s": 2.8125,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_a.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 262.82800000021234,
+    "cpu_s": 2.953125,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_b.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.1875,
+    "run": 7,
+    "argv": [
+      "tools/singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 262.01599999982864,
+    "cpu_s": 2.53125,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_c.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.234375,
+    "run": 9,
+    "argv": [
+      "tools/singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.296875,
+    "run": 10,
+    "argv": [
+      "tools/singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 53.5,
+    "cpu_s": 0.90625,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/topk.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.265625,
+    "run": 12,
+    "argv": [
+      "tools/show.py",
+      "2"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.296875,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'tools')\nfrom lib import *\nprompt, protect = load_answers()\nfor k in [key(['5.3','5.4','6.7','7.2','8.7','8.10','9.11']), key(['5.3','5.4','6.7','7.2','8.7','9.11','10.2'])]:\n    d = delta(prompt[k])\n    print(fmt(k), 'mean', round(d.mean(),6), 'corr', round(corr(d),6), 'max|d-dG|', float(np.abs(d-DELTA_G).max()), 'min d', round(d.min(),4))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.109375,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.3",
+      "5.4",
+      "6.7",
+      "7.2",
+      "8.7",
+      "8.10",
+      "9.11"
+    ],
+    "disconnected": false
+  }
+]

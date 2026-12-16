@@ -1,0 +1,28 @@
+% 论文附录原表 tab:app_sscan_prereg，原样移自 论文/manuscript/sections/app_sscan.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[h]
+  \centering
+  \caption{Preregistered predictions P1--P10 for the intervention-size sweep and improved group testing.} % src: code/prereg/2026-11-26_batch1.md; code/prereg/2026-11-27_batch2.md; code/prereg/2026-11-28_cpu.md
+  \label{tab:app_sscan_prereg}
+  \vskip 0.08in
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}lp{3.9cm}p{3.1cm}p{2.4cm}p{4.9cm}@{}}
+    \toprule
+    ID & Preregistered prediction & File & Verdict & Supporting numbers \\
+    \midrule
+    P1 & Primary (R1, $r\ge 2$): group-testing median decreases strictly across $s=k > 2k > 4k$ (available levels); 12/12 holds, 11/12 partially holds, else fails. & \texttt{2026-11-26\_batch1.md} & Fails & 5/12 cells strictly decrease (S2 $r=4,5$; S4 $r=3,4,5$). Violating cells: S2 $r=2$ (88, 104.5), S2 $r=3$ (148, 149), S3 $r=2$ (139, 142.5, 162.5), S3 $r=3$ (272, 223.5, 245.5), S3 $r=4$ (738.5, 297.5, 332.5), S3 $r=5$ (1,668.5, 397.5, 411), S4 $r=2$ (238.5, 207, 235.5). \\ % src: code/prereg/2026-11-26_batch1.md L9; code/runs/blackbox/summary_s_scan.txt L80
+    P2 & Complement scan succeeds on all R1 versions in exactly $H+2$ queries ($\le 1$ exception allowed for count-of-ones bf16 drift). & \texttt{2026-11-26\_batch1.md} & Fails & 90/120 succeed and take $H+2$ queries (120/120 take $H+2$; 30 exceptions, all on count-of-ones specifications). \\ % src: code/prereg/2026-11-26_batch1.md L10; code/runs/blackbox/summary_s_scan.txt L81
+    P3 & On D1 $r=2$: complement scan fails on all versions (0/16), and pairwise complement scan solves $\ge 90\%$ with success median $\le 2H$. & \texttt{2026-11-26\_batch1.md} & Fails under the frozen rule (script label: partially holds) & Complement scan 0/16 (met); pairwise complement scan 6/16 (missed; success median 117.5 vs.\ matched $2H$ median 164). \\ % src: code/prereg/2026-11-26_batch1.md L11; code/runs/blackbox/summary_s_scan.txt L82
+    P4 & Descriptive (RT, no verdict): expects complement methods mostly to fail on RT $r=2$ and group testing to discard more queries at $s=2k,4k$ than $s=k$. & \texttt{2026-11-26\_batch1.md} & Descriptive & RT $r=2$: complement scan 0/10, pairwise 0/10 (0/26 all RT). Discarded medians (all RT): $k$ 45.5 ($n=26$, sum 1,203), $2k$ 58 ($n=26$, sum 1,505), $4k$ 93 ($n=10$, sum 6,062); RT $r=2$: 29, 34, 65. \\ % src: code/prereg/2026-11-26_batch1.md L12; code/runs/blackbox/summary_s_scan.txt L83
+    \midrule
+    P5 & Primary (R1 S4 $r=5$, $s=k$): improved group testing solves 8/8 versions with median queries $\le 6{,}000$. & \texttt{2026-11-27\_batch2.md} & Holds & 8/8 succeed, median 3,519.5 (max 4,108). \\ % src: code/prereg/2026-11-27_batch2.md L9; code/runs/blackbox/summary_lower_bound.txt L17, L19
+    P6 & Median ratio (improved / group testing) at $s=k$ is $\le 0.67$ across S3 $r=5$, S4 $r=4$, and S4 $r=5$ (3/3 holds, 2/3 partially holds). & \texttt{2026-11-27\_batch2.md} & Holds & 3/3 met: S3 $r=5$ 0.5894516 (0.59), S4 $r=4$ 0.48691343 (0.49), S4 $r=5$ 0.22249265 (0.22). \\ % src: code/prereg/2026-11-27_batch2.md L10; code/runs/blackbox/summary_lower_bound.txt L20; code/DESIGN.md §5.16 L656
+    P7 & Median ratio at $s=k$ lies in 0.7--1.3 across the 6 cells with $r\in\{2,3\}$ ($\le 1$ exception allowed). & \texttt{2026-11-27\_batch2.md} & Holds & 6/6 met: S2 $r=2$ 1.0511364, S2 $r=3$ 1.0033784, S3 $r=2$ 0.97841727, S3 $r=3$ 0.88051471, S4 $r=2$ 0.93291405, S4 $r=3$ 0.9952957 (range 0.88--1.05). \\ % src: code/prereg/2026-11-27_batch2.md L11; code/runs/blackbox/summary_lower_bound.txt L21; code/DESIGN.md §5.16 L656
+    P8 & Sanity check (R1, $r=2$--$5$, $s=k$): succeeded-version medians of both algorithms $\ge$ \cref{prop:first_signal} lower bound at $\tau=1/2$ in every cell. & \texttt{2026-11-27\_batch2.md} & Holds (diagnostic only: medians of successful runs are not bounds on $Q^*$) & Met in all 12 cells (e.g., S4 $r=5$: bound 84.396028, group testing 15,818.5, improved 3,519.5; \cref{tab:app_lower_bound}). \\ % src: code/prereg/2026-11-27_batch2.md L12; code/runs/blackbox/summary_lower_bound.txt L22-34
+    \midrule
+    P9 & Primary (R1, $s=2k$): improved group testing median $\le$ group testing median on S4 $r=5$, S4 $r=4$, and S3 $r=5$ (each comparable with $\ge 7/8$ successes; 3/3 holds, 2/3 partially holds). & \texttt{2026-11-28\_cpu.md} & Fails & 1/3 met: S3 $r=5$ 390 vs.\ 397.5 (met); S4 $r=4$ 550 vs.\ 516.5 (missed); S4 $r=5$ 924 vs.\ 856.5 (missed). All 12 cells have $s=2k$ ratio 0.9713--1.079 (0.97--1.08). \\ % src: code/prereg/2026-11-28_cpu.md L11-13; code/runs/blackbox/summary_shrink_s.txt L7-23; code/DESIGN.md §5.16 L665
+    P10 & On S4 $r=5$ and S4 $r=4$, improved group testing median at $s=2k$ is strictly less than at $s=k$ (3,519.5 and 1,572). & \texttt{2026-11-28\_cpu.md} & Holds & 2/2 met: S4 $r=5$ 924 vs.\ 3,519.5; S4 $r=4$ 550 vs.\ 1,572. \\ % src: code/prereg/2026-11-28_cpu.md L15-17; code/runs/blackbox/summary_shrink_s.txt L24-26
+    \bottomrule
+  \end{tabular}
+\end{table}

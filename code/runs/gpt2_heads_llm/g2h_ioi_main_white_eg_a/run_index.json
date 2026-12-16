@@ -1,0 +1,91 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 18.5,
+    "cpu_s": 10.015625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, os, torch\nprint('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', hasattr(torch.backends, 'mps') and torch.backends.mps.is_available())\nif torch.cuda.is_available():\n    print('device:', torch.cuda.get_device_name(0))\nprint('cwd:', os.getcwd(), 'ls:', sorted(os.listdir('.')))\nif os.path.exists('gpt2'):\n    print('gpt2:', sorted(os.listdir('gpt2')))\nwith open('task.json') as f:\n    t = json.load(f)\nprint('task keys:', list(t.keys()))\nfor k, v in t.items():\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, sample={str(v[0])[:300] if v else None}')\n    elif isinstance(v, dict):\n        print(f'  {k}: dict keys={list(v.keys())[:20]}')\n    else:\n        print(f'  {k}: {v}')\nwith open('protect_chunks.json') as f:\n    p = json.load(f)\nprint('protect type:', type(p), 'len/keys:', len(p) if isinstance(p, list) else list(p.keys()))\nif isinstance(p, dict):\n    for k, v in p.items():\n        if isinstance(v, list):\n            print(f'  {k}: list len={len(v)}, sample={str(v[0])[:200] if v else None}')\n        else:\n            print(f'  {k}: {v}')\nelif isinstance(p, list):\n    print('  sample[0]:', str(p[0])[:300])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 150.96899999980815,
+    "cpu_s": 277.390625,
+    "run": 2,
+    "argv": [
+      "inspect_setup.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 25.156999999890104,
+    "cpu_s": 12.734375,
+    "run": 3,
+    "argv": [
+      "bench_and_atp.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 62.23400000017136,
+    "cpu_s": 337.65625,
+    "run": 4,
+    "argv": [
+      "bench_and_atp.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 782.0779999999795,
+    "cpu_s": 4029.3125,
+    "run": 5,
+    "argv": [
+      "phase1_analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 8.625,
+    "cpu_s": 6.296875,
+    "run": 6,
+    "argv": [
+      "phase2_find_g.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 416.10899999993853,
+    "cpu_s": 2902.8125,
+    "run": 7,
+    "argv": [
+      "phase2_find_g.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 114.42200000002049,
+    "cpu_s": 652.78125,
+    "run": 8,
+    "argv": [
+      "verify_final.py"
+    ],
+    "disconnected": false
+  }
+]

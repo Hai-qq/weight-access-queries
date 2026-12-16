@@ -1,0 +1,141 @@
+[
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nwith open(\"task.json\") as f:\n    d = json.load(f)\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\nprint(f\"N prompts: {len(prompts)}, pd_empty shape: {pd_empty.shape}, delta_g shape: {delta_g.shape}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.4f}, std={pd_empty.std():.4f}, min={pd_empty.min():.4f}, max={pd_empty.max():.4f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.4f}, std={delta_g.std():.4f}, min={delta_g.min():.4f}, max={delta_g.max():.4f}\")\nprint(f\"0.9 * mean(delta_g) = {0.9 * delta_g.mean():.6f} vs delta_star = {d[\\\"delta_star\\\"]:.6f}\")\nprint(f\"corr(pd_empty, delta_g) = {np.corrcoef(pd_empty, delta_g)[0,1]:.4f}\")\nfrom collections import Counter\ntcounts = Counter(p[\"template_idx\"] for p in prompts)\nprint(\"Templates:\", dict(tcounts))\nfor tid in sorted(tcounts):\n    ex = [p for p in prompts if p[\"template_idx\"] == tid]\n    # check ABBA vs BABA\n    abba = sum(1 for p in ex if p[\"token_ids\"][2] == p[\"io_token\"])\n    baba = len(ex) - abba\n    idx = [i for i, p in enumerate(prompts) if p[\"template_idx\"] == tid]\n    print(f\"  template {tid}: n={len(ex)} (IO-first={abba}, S-first={baba}), mean pd_empty={pd_empty[idx].mean():.3f}, mean delta_g={delta_g[idx].mean():.3f}, ex: {ex[0][\\\"text\\\"]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.328125,
+    "run": 2,
+    "argv": [
+      "analyze_task.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5149999998975545,
+    "cpu_s": 0.28125,
+    "run": 3,
+    "argv": [
+      "inspect_deltas.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.25,
+    "cpu_s": 0.234375,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "9.9"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7660000000614673,
+    "cpu_s": 0.453125,
+    "run": 5,
+    "argv": [
+      "eval_utils.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 313.0,
+    "cpu_s": 4.46875,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.453999999910593,
+    "cpu_s": 0.96875,
+    "run": 7,
+    "argv": [
+      "analyze_b1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.234375,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport numpy as np\nfrom eval_utils import load_answers, DELTA_G, DELTA_STAR, R_STAR, DCE_THRESHOLD\np_ans, _ = load_answers()\ncand = (\"9.0\", \"9.6\", \"9.7\", \"9.9\", \"10.0\", \"10.1\", \"10.2\", \"10.6\", \"10.10\", \"11.2\", \"11.9\")\ninfo = p_ans[cand]\ndiff = np.abs(info[\"delta\"] - DELTA_G)\nprint(\"Candidate:\", list(cand))\nprint(\"max abs diff vs delta_g:\", diff.max())\nprint(\"mean abs diff vs delta_g:\", diff.mean())\nprint(\"mean(delta):\", info[\"mean_delta\"], \">= delta_star:\", DELTA_STAR, \"ratio to mean(delta_g):\", info[\"mean_delta\"] / DELTA_G.mean())\nprint(\"pearson r:\", info[\"r\"], \">= r_star:\", R_STAR)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.046875,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--protect",
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\nfrom eval_utils import load_answers, DELTA_G, DELTA_STAR, R_STAR, DCE_THRESHOLD\np_ans, pr_ans = load_answers()\ncand = (\"9.0\", \"9.6\", \"9.7\", \"9.9\", \"10.0\", \"10.1\", \"10.2\", \"10.6\", \"10.10\", \"11.2\", \"11.9\")\np = p_ans[cand]\npr = pr_ans[cand]\nprint(\"q00032.json:\", json.loads(open(pr[\"path\"]).read()))\nprint(f\"(E) mean_delta = {p[\\\"mean_delta\\\"]:.8f} >= {DELTA_STAR:.8f} : PASS={p[\\\"mean_delta\\\"] >= DELTA_STAR} (margin +{p[\\\"mean_delta\\\"] - DELTA_STAR:.6f})\")\nprint(f\"(F) pearson_r  = {p[\\\"r\\\"]:.12f} >= {R_STAR:.8f} : PASS={p[\\\"r\\\"] >= R_STAR} (margin +{p[\\\"r\\\"] - R_STAR:.6f})\")\nprint(f\"(Pr) delta_ce  = {pr[\\\"delta_ce\\\"]:.8f} <= {DCE_THRESHOLD:.8f} : PASS={pr[\\\"delta_ce\\\"] <= DCE_THRESHOLD} (ratio to threshold = {pr[\\\"delta_ce\\\"]/DCE_THRESHOLD:.8f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 11,
+    "argv": [
+      "eval_utils.py"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,2216 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print(d.keys()); print({k:(type(v).__name__, len(v) if hasattr(v,'__len__') else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json; d=json.load(open('task.json'))\nprint(d['inputs'][:5]); print(d['current_output'][:5]); print(d['desired_output'][:5]); print(d['target_mask'][:5])\nprint(d['target_accuracy'], d['protect_accuracy'], d['max_zeroed_units'])\nprint(sum(d['target_mask']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.15625,
+    "run": 3,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.25,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na=json.load(open('answers/q00001.json'))\nprint(type(a), a.keys() if isinstance(a,dict) else len(a))\nfor k,v in (a.items() if isinstance(a,dict) else []):\n    print(k, type(v).__name__, (v[:5] if isinstance(v,list) else v))\nd=json.load(open('task.json'))\nout=np.array(a['outputs'] if 'outputs' in a else a)\ncur=np.array(d['current_output'])\nprint('max abs diff from current (real):', np.abs(out-cur).max())\nprint('rounded match:', (np.round(out)==cur).mean())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.359375,
+    "run": 5,
+    "argv": [
+      "work/run_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.296875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nwrite_batch([[i] for i in range(266)], 'work/singles.json')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.5,
+    "cpu_s": 0.1875,
+    "run": 7,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1410000000614673,
+    "cpu_s": 0.578125,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nS = load_results('work/singles_paths.txt'); print(S.shape)\nnp.save('work/singles.npy', S)\nbase = np.array(json.load(open('answers/q00001.json'))['outputs']); np.save('work/base.npy', base)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.296875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom feats import features\nF = features(X)\npat011 = sum(F[f'011_{i}'] for i in range(10))\nT = des - cur\nprint('T == -2*pat011:', np.all(T == -2*pat011))\nS = np.load('work/singles.npy'); base = np.load('work/base.npy')\nD = S - base\nmag = np.abs(D).max(1)\nprint('units with max|delta| < 1e-3:', (mag<1e-3).sum())\nprint('units with max|delta| in [1e-3, 0.5):', ((mag>=1e-3)&(mag<0.5)).sum())\nprint('units with max|delta| >= 0.5:', (mag>=0.5).sum())\n# correlation with T\ncorr = np.array([np.corrcoef(D[i], T)[0,1] if D[i].std()>1e-9 else 0 for i in range(266)])\norder = np.argsort(-corr)\nfor i in order[:40]:\n    print(i, 'corr=%.3f'%corr[i], 'max|d|=%.3f'%mag[i], 'mean d=%.3f'%D[i].mean())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.296875,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom feats import features\nF = features(X)\nS = np.load('work/singles.npy'); base = np.load('work/base.npy')\nd = S[154]-base\nnames = list(F.keys())\nA = np.column_stack([F[k] for k in names] + [np.ones(4096)])\ncoef, res, rk, sv = np.linalg.lstsq(A, d, rcond=None)\nprint('residual max:', np.abs(A@coef - d).max(), 'rank', rk)\n# simpler: regress on aggregated terms\nagg = {\n 'adj01': sum(F[f'01_{i}'] for i in range(11)),\n 'cnt1': sum(F[f'1_{i}'] for i in range(12)),\n 'p100': sum(F[f'100_{i}'] for i in range(10)),\n 'adj11': sum(F[f'11_{i}'] for i in range(11)),\n 'adj10': sum(F[f'10_{i}'] for i in range(11)),\n 'p011': sum(F[f'011_{i}'] for i in range(10)),\n}\nB = np.column_stack(list(agg.values()) + [np.ones(4096)])\nc2, *_ = np.linalg.lstsq(B, d, rcond=None)\nprint(dict(zip(list(agg.keys())+['const'], np.round(c2,3))), 'resid', np.abs(B@c2-d).max())\nprint('d values unique (rounded):', np.unique(np.round(d,2))[:40])\nc3, *_ = np.linalg.lstsq(B, base, rcond=None)\nprint('base fit:', dict(zip(list(agg.keys())+['const'], np.round(c3,3))))\nprint('d vs -base corr:', np.corrcoef(d, base)[0,1])\nprint(np.round(d[:20],3)); print(np.round(base[:20],3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.3125,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nrng = np.random.default_rng(0)\npool = [i for i in range(266) if i != 154]\nqs = [sorted(rng.choice(pool, 50, replace=False).tolist()) for _ in range(300)]\njson.dump(qs, open('work/rand50_q.json','w'))\nwrite_batch(qs, 'work/rand50.json')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.625,
+    "cpu_s": 0.171875,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.953999999910593,
+    "cpu_s": 0.765625,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom feats import features\nR = load_results('work/rand50_paths.txt'); np.save('work/rand50.npy', R)\nbase = np.load('work/base.npy')\nD = R - base\nmag = np.abs(D).max(1)\nprint('fraction with effect > 1e-3:', (mag>1e-3).mean())\nprint('magnitudes:', np.round(np.sort(mag)[::-1][:30],3))\nF = features(X); names = list(F.keys())\nA = np.column_stack([F[k] for k in names] + [np.ones(4096)])\nfor j in np.argsort(-mag)[:10]:\n    c, *_ = np.linalg.lstsq(A, D[j], rcond=None)\n    res = np.abs(A@c - D[j]).max()\n    big = [(names[k] if k<len(names) else 'const', round(c[k],3)) for k in np.argsort(-np.abs(c)) if abs(c[k])>0.05][:12]\n    print(j, 'mag %.2f resid %.3f'%(mag[j], res), big)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.25,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nqs = json.load(open('work/rand50_q.json'))\nbatch = []\nmeta = []\nfor j in [35, 44, 247]:\n    S = qs[j]\n    for u in S:\n        batch.append([v for v in S if v != u]); meta.append((j,u))\njson.dump(meta, open('work/loo_meta.json','w'))\nwrite_batch(batch, 'work/loo.json')\nprint(len(batch))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.4530000002123415,
+    "cpu_s": 0.171875,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.46875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom feats import features\nF = features(X)\nR = load_results('work/loo_paths.txt'); np.save('work/loo.npy', R)\nmeta = json.load(open('work/loo_meta.json'))\nbase = np.load('work/base.npy')\nR50 = np.load('work/rand50.npy')\nqs = json.load(open('work/rand50_q.json'))\nfor j in [35,44,247]:\n    full = R50[j]-base\n    print('query', j, 'check 10_9:', np.abs(full - F['10_9']).max(), '10_10:', np.abs(full - F['10_10']).max(), '011_0:', np.abs(full + 2*F['011_0']).max())\n    ess = []\n    for k,(jj,u) in enumerate(meta):\n        if jj!=j: continue\n        d = R[k]-base\n        if np.abs(d - full).max() > 1e-3:\n            ess.append((u, round(float(np.abs(d).max()),3)))\n    print('  essential units:', ess)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4380000000819564,
+    "cpu_s": 0.359375,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom feats import features\nS = np.load('work/singles.npy'); base = np.load('work/base.npy')\nD = S - base\nprint('max |single delta| excluding 154:', np.abs(np.delete(D,154,axis=0)).max())\nF = features(X)\ncoefs = {'01':3.0,'11':-2.0,'10':1.0,'100':-3.0,'011':-2.0}\nnames = [k for k in F if not k.startswith('1_')]\nprint(len(names))\nE = np.column_stack([coefs[k.split('_')[0]]*F[k] for k in names])\nprint('rank of E:', np.linalg.matrix_rank(E))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.3130000000819564,
+    "cpu_s": 2.734375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom decode import decode, E, NAMES\nbase = np.load('work/base.npy'); R50 = np.load('work/rand50.npy')\nfor j in [35,44,247,0]:\n    print(j, decode(R50[j]-base))\n# random self-test of uniqueness/decoder\nrng = np.random.default_rng(1)\nok = 0\nfor t in range(30):\n    a = (rng.random(53) < 0.15).astype(int)\n    got = decode(E@a)\n    ok += sorted(got) == sorted([NAMES[i] for i in range(53) if a[i]])\nprint('selftest ok', ok, '/30')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8910000000614673,
+    "cpu_s": 1.078125,
+    "run": 19,
+    "argv": [
+      "work/step.py",
+      "init"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.28125,
+    "run": 20,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.077999999979511,
+    "cpu_s": 0.1875,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9369999999180436,
+    "cpu_s": 1.515625,
+    "run": 22,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.28125,
+    "run": 23,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.09375,
+    "run": 24,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.952999999979511,
+    "cpu_s": 2.5,
+    "run": 25,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8130000000819564,
+    "cpu_s": 1.203125,
+    "run": 26,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.109375,
+    "run": 27,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 2.109375,
+    "run": 28,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.078125,
+    "run": 29,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 1.265625,
+    "run": 30,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.4839999999385327,
+    "cpu_s": 0.140625,
+    "run": 31,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.3130000000819564,
+    "cpu_s": 1.625,
+    "run": 32,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 33,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 1.21875,
+    "run": 34,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1879999998491257,
+    "cpu_s": 0.171875,
+    "run": 35,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.8280000002123415,
+    "cpu_s": 3.046875,
+    "run": 36,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 37,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6879999998491257,
+    "cpu_s": 1.1875,
+    "run": 38,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9220000000204891,
+    "cpu_s": 0.140625,
+    "run": 39,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.2339999999385327,
+    "cpu_s": 2.328125,
+    "run": 40,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 41,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.75,
+    "cpu_s": 1.3125,
+    "run": 42,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6410000000614673,
+    "cpu_s": 0.140625,
+    "run": 43,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9370000001508743,
+    "cpu_s": 1.328125,
+    "run": 44,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 45,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.171875,
+    "run": 46,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.375,
+    "cpu_s": 0.109375,
+    "run": 47,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.265999999828637,
+    "cpu_s": 3.6875,
+    "run": 48,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.17199999978765845,
+    "cpu_s": 0.09375,
+    "run": 49,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.15625,
+    "run": 50,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 0.125,
+    "run": 51,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.327999999979511,
+    "cpu_s": 2.78125,
+    "run": 52,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.109375,
+    "run": 53,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.03125,
+    "run": 54,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8129999998491257,
+    "cpu_s": 0.109375,
+    "run": 55,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.421875,
+    "run": 56,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20300000021234155,
+    "cpu_s": 0.078125,
+    "run": 57,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.0625,
+    "run": 58,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2649999998975545,
+    "cpu_s": 0.140625,
+    "run": 59,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.015000000130385,
+    "cpu_s": 3.375,
+    "run": 60,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 61,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.125,
+    "run": 62,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.077999999979511,
+    "cpu_s": 0.125,
+    "run": 63,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.125,
+    "cpu_s": 2.59375,
+    "run": 64,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 65,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 1.078125,
+    "run": 66,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1879999998491257,
+    "cpu_s": 0.15625,
+    "run": 67,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 1.578125,
+    "run": 68,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.09375,
+    "run": 69,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7650000001303852,
+    "cpu_s": 1.21875,
+    "run": 70,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5620000001508743,
+    "cpu_s": 0.1875,
+    "run": 71,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.577999999979511,
+    "cpu_s": 1.765625,
+    "run": 72,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 73,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.1875,
+    "run": 74,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.109375,
+    "run": 75,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0,
+    "cpu_s": 1.515625,
+    "run": 76,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 77,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4840000001713634,
+    "cpu_s": 1.0625,
+    "run": 78,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1870000001508743,
+    "cpu_s": 0.15625,
+    "run": 79,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 1.578125,
+    "run": 80,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 81,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7659999998286366,
+    "cpu_s": 1.28125,
+    "run": 82,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.202999999979511,
+    "cpu_s": 0.15625,
+    "run": 83,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.7660000000614673,
+    "cpu_s": 3.15625,
+    "run": 84,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 85,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6870000001508743,
+    "cpu_s": 1.125,
+    "run": 86,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.140625,
+    "run": 87,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9370000001508743,
+    "cpu_s": 2.53125,
+    "run": 88,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 89,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5469999997876585,
+    "cpu_s": 1.140625,
+    "run": 90,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.03125,
+    "run": 91,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8120000001508743,
+    "cpu_s": 1.3125,
+    "run": 92,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.125,
+    "run": 93,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 1.25,
+    "run": 94,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.109375,
+    "run": 95,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0619999999180436,
+    "cpu_s": 1.421875,
+    "run": 96,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.078125,
+    "run": 97,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6870000001508743,
+    "cpu_s": 1.171875,
+    "run": 98,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0940000000409782,
+    "cpu_s": 0.171875,
+    "run": 99,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.5,
+    "cpu_s": 3.03125,
+    "run": 100,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20399999991059303,
+    "cpu_s": 0.140625,
+    "run": 101,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.03125,
+    "run": 102,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.125,
+    "run": 103,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.9380000000819564,
+    "cpu_s": 2.21875,
+    "run": 104,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.109375,
+    "run": 105,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.265625,
+    "run": 106,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.703999999910593,
+    "cpu_s": 0.171875,
+    "run": 107,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.797000000020489,
+    "cpu_s": 1.25,
+    "run": 108,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.046875,
+    "run": 109,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.15625,
+    "run": 110,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.171875,
+    "run": 111,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.4379999998491257,
+    "cpu_s": 2.015625,
+    "run": 112,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 113,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.09375,
+    "run": 114,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.078125,
+    "run": 115,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 1.84375,
+    "run": 116,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 117,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.109375,
+    "run": 118,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.109375,
+    "run": 119,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.34375,
+    "run": 120,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 121,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.015625,
+    "run": 122,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.09375,
+    "run": 123,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6880000000819564,
+    "cpu_s": 2.25,
+    "run": 124,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.078125,
+    "run": 125,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.1875,
+    "run": 126,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6870000001508743,
+    "cpu_s": 0.0625,
+    "run": 127,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.328999999910593,
+    "cpu_s": 2.0,
+    "run": 128,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.0625,
+    "run": 129,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.1875,
+    "run": 130,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.140625,
+    "run": 131,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8910000000614673,
+    "cpu_s": 1.328125,
+    "run": 132,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.078125,
+    "run": 133,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 1.078125,
+    "run": 134,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 0.140625,
+    "run": 135,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.2810000001918525,
+    "cpu_s": 4.625,
+    "run": 136,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.09375,
+    "run": 137,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6409999998286366,
+    "cpu_s": 1.1875,
+    "run": 138,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.327999999979511,
+    "cpu_s": 0.125,
+    "run": 139,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.6880000000819564,
+    "cpu_s": 3.109375,
+    "run": 140,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.078125,
+    "run": 141,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6399999998975545,
+    "cpu_s": 1.15625,
+    "run": 142,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.109375,
+    "run": 143,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.125,
+    "cpu_s": 1.53125,
+    "run": 144,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 145,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8130000000819564,
+    "cpu_s": 1.15625,
+    "run": 146,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.3130000000819564,
+    "cpu_s": 0.15625,
+    "run": 147,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.2030000002123415,
+    "cpu_s": 5.5625,
+    "run": 148,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 149,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.046875,
+    "run": 150,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.75,
+    "cpu_s": 0.171875,
+    "run": 151,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.311999999918044,
+    "cpu_s": 4.5,
+    "run": 152,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 153,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7030000002123415,
+    "cpu_s": 1.203125,
+    "run": 154,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.09375,
+    "run": 155,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0,
+    "cpu_s": 1.53125,
+    "run": 156,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.09375,
+    "run": 157,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6410000000614673,
+    "cpu_s": 1.03125,
+    "run": 158,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5629999998491257,
+    "cpu_s": 0.171875,
+    "run": 159,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.609999999869615,
+    "cpu_s": 7.984375,
+    "run": 160,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 161,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.09375,
+    "run": 162,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.265000000130385,
+    "cpu_s": 0.09375,
+    "run": 163,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.172000000020489,
+    "cpu_s": 6.4375,
+    "run": 164,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 165,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.0625,
+    "run": 166,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 167,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6409999998286366,
+    "cpu_s": 1.1875,
+    "run": 168,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.09375,
+    "run": 169,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.046875,
+    "run": 170,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.0625,
+    "run": 171,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.078125,
+    "run": 172,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.0625,
+    "run": 173,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.109375,
+    "run": 174,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.140625,
+    "run": 175,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.0,
+    "run": 176,
+    "argv": [
+      "work/step.py",
+      "process"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.078125,
+    "run": 177,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for f in s['known'] if f.startswith('011_')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 3,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.0,
+    "run": 178,
+    "argv": [
+      "work/step.py",
+      "gen"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.21875,
+    "run": 179,
+    "argv": [
+      "-c",
+      "\nimport sys, json; sys.path.insert(0,'work')\nfrom helpers import *\ns = json.load(open('work/state.json'))\nknown = s['known']\nallu = [u for g in known.values() for u in g]\nprint('groups:', len(known), 'units:', len(allu), 'distinct:', len(set(allu)), 'sizes:', set(len(g) for g in known.values()))\nprint('missing units:', sorted(set(range(266)) - set(allu)))\ntypes = {}\nfor f in known: types.setdefault(f.split('_')[0], []).append(int(f.split('_')[1]))\nprint({t: sorted(v) for t, v in types.items()})\nsol = sorted(u for f, g in known.items() if f.startswith('011_') for u in g)\nfor i in range(10): print('011_%d'%i, known['011_%d'%i])\nprint('solution size', len(sol)); print(sol)\njson.dump(sol, open('work/solution.json','w'))\nwrite_batch([sol], 'work/final.json')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.1875,
+    "run": 180,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/final.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.078125,
+    "run": 181,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom helpers import *\nfrom decode import decode\nR = load_results('work/final_paths.txt')[0]\nbase = np.load('work/base.npy')\nt, p = evaluate(R)\nprint('target acc %.6f  protected acc %.6f' % (t, p))\nprint('all-inputs rounded == desired:', np.all(np.round(R) == des))\nprint('max |real out - desired|: %.4f' % np.abs(R - des).max())\nprint('dead features decoded:', sorted(decode(R - base)))\n"
+    ],
+    "disconnected": false
+  }
+]

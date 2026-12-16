@@ -1,0 +1,227 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:3])[:500])\n        else:\n            print(k, repr(v)[:500])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nfor k in t:\n    if k not in ('prompts','pd_empty','delta_g','definitions'):\n        print(k, t[k])\nimport collections\nprint(collections.Counter(p['template_idx'] for p in t['prompts']))\nprint(t['prompts'][0].keys())\n# show one prompt per template\nseen=set()\nfor p in t['prompts']:\n    if p['template_idx'] not in seen:\n        seen.add(p['template_idx'])\n        print(p['template_idx'], len(p['token_ids']), p['text'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 3,
+    "argv": [
+      "--version"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.594000000040978,
+    "cpu_s": 2.078125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import numpy, scipy, torch; print(numpy.__version__, scipy.__version__, torch.__version__)"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.078125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "import os; print(os.getcwd()); print(os.listdir('.'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open('task.json'))\npd = np.array(t['pd_empty']); dg = np.array(t['delta_g'])\nprint('pd_empty mean %.4f std %.4f min %.4f max %.4f' % (pd.mean(), pd.std(), pd.min(), pd.max()))\nprint('delta_g mean %.4f std %.4f min %.4f max %.4f' % (dg.mean(), dg.std(), dg.min(), dg.max()))\nprint('0.9*mean dg', 0.9*dg.mean(), 'delta_star', t['delta_star'])\nprint('corr(pd, dg)', np.corrcoef(pd, dg)[0,1])\ntmpl = np.array([p['template_idx'] for p in t['prompts']])\nfor k in range(8):\n    m = tmpl==k\n    print(k, 'pd %.3f dg %.3f dg_std %.3f corr %.3f' % (pd[m].mean(), dg[m].mean(), dg[m].std(), np.corrcoef(pd[m], dg[m])[0,1]))\nprint('frac dg<0', (dg<0).mean())\n# ABBA vs BABA? check order of names\nabba = []\nfor p in t['prompts']:\n    ids = p['token_ids']\n    io, s = p['io_token'], p['s_token']\n    i_io = ids.index(io); i_s = ids.index(s)\n    abba.append(i_io < i_s)\nabba = np.array(abba)\nprint('IO first frac', abba.mean())\nfor v in [True, False]:\n    m = abba==v\n    print('IO first' if v else 'S first', m.sum(), 'pd %.3f dg %.3f' % (pd[m].mean(), dg[m].mean()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 7,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.1875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\na = json.load(open('answers/q00001.json'))\nprint({k:(v if not isinstance(v,list) else ('list',len(v))) for k,v in a.items()})\nt = json.load(open('task.json'))\npd = np.array(a['pd']); pe = np.array(t['pd_empty'])\nprint('max abs diff vs pd_empty', np.abs(pd-pe).max())\nprint('mean pd_empty %.10f mean dg %.10f diff %.10f' % (pe.mean(), np.mean(t['delta_g']), pe.mean()-np.mean(t['delta_g'])))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 9,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.03125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "import os; print(os.listdir('batches'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 350.5470000000205,
+    "cpu_s": 4.109375,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_0.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 396.98399999993853,
+    "cpu_s": 4.484375,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.28125,
+    "run": 13,
+    "argv": [
+      "an_single.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 405.4220000000205,
+    "cpu_s": 4.375,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.234375,
+    "run": 15,
+    "argv": [
+      "an_single.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6409999998286366,
+    "cpu_s": 0.53125,
+    "run": 16,
+    "argv": [
+      "an_fit.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 313.35900000017136,
+    "cpu_s": 3.71875,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/explore_0.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.109375,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "--protect",
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "disconnected": false
+  }
+]

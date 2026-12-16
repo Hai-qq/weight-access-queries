@@ -1,0 +1,140 @@
+[
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.28199999989010394,
+    "cpu_s": 0.109375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g: mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(f\"delta_star / mean(delta_g) = {d[\\\"delta_star\\\"] / delta_g.mean():.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nn_prompts = len(d[\"prompts\"])\nprint(\"n_prompts:\", n_prompts)\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g: mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(f\"delta_star / mean(delta_g) = {d[\\\"delta_star\\\"] / delta_g.mean():.6f}\" if False else f\"delta_star / mean(delta_g) = {d.get(\\\"delta_star\\\")}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.28125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]))\nprint(\"pd_empty: mean=%.6f, std=%.6f, min=%.6f, max=%.6f\" % (pd_empty.mean(), pd_empty.std(), pd_empty.min(), pd_empty.max()))\nprint(\"delta_g: mean=%.6f, std=%.6f, min=%.6f, max=%.6f\" % (delta_g.mean(), delta_g.std(), delta_g.min(), delta_g.max()))\nprint(\"0.9 * mean(delta_g) = %.6f vs delta_star = %.6f\" % (0.9 * delta_g.mean(), d[\"delta_star\"]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.203125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom collections import Counter\n\nd = json.load(open(\"task.json\"))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\npd_g = pd_empty - delta_g\nprompts = d[\"prompts\"]\nyys = np.array([p[\"year_yy\"] for p in prompts])\nnouns = [p[\"text\"].split()[1] for p in prompts]\ncenturies = [p[\"text\"].split()[5][:2] for p in prompts]\n\nprint(\"Unique nouns:\", Counter(nouns))\nprint(\"Unique centuries:\", Counter(centuries))\nprint(\"year_yy range:\", yys.min(), yys.max())\nprint(\"Corr(delta_g, year_yy):\", np.corrcoef(delta_g, yys)[0,1])\nprint(\"Corr(pd_g, year_yy):\", np.corrcoef(pd_g, yys)[0,1])\nprint(\"Corr(pd_empty, year_yy):\", np.corrcoef(pd_empty, yys)[0,1])\nprint(\"pd_g summary: mean=%.4f, std=%.4f, min=%.4f, max=%.4f\" % (pd_g.mean(), pd_g.std(), pd_g.min(), pd_g.max()))\n\nfor lo, hi in [(0,15),(15,30),(30,50),(50,70),(70,85),(85,100)]:\n    m = (yys >= lo) & (yys < hi)\n    print(f\"YY in [{lo:2d},{hi:2d}): n={m.sum():3d}, pd_empty={pd_empty[m].mean():.3f}, pd_g={pd_g[m].mean():.3f}, delta_g={delta_g[m].mean():.3f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 60.85899999993853,
+    "cpu_s": 0.78125,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1410000000614673,
+    "cpu_s": 0.046875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nfrom scipy.stats import pearsonr\n\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_star = task[\"delta_star\"]\nr_star = task[\"r_star\"]\ndce_thr = task[\"dce_threshold\"]\n\nprint(\"Sample answer keys:\", list(json.load(open(\"answers/q00001.json\")).keys()))\nsample = json.load(open(\"answers/q00001.json\"))\nfor k, v in sample.items():\n    if isinstance(v, list):\n        print(f\"  {k}: list len={len(v)}, first 3={v[:3]}\")\n    else:\n        print(f\"  {k}: {v}\")\n\nprint(\"\\n--- Results ---\")\nprint(f\"Targets: mean_delta >= {delta_star:.6f} (G={delta_g.mean():.6f}), r >= {r_star:.6f}, dce <= {dce_thr:.6f}\")\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    heads = d.get(\"heads\")\n    if d.get(\"kind\") == \"prompt\" or \"pd\" in d:\n        pd = np.array(d[\"pd\"])\n        delta = pd_empty - pd\n        m = delta.mean()\n        r = pearsonr(delta, delta_g)[0] if delta.std() > 0 else 0.0\n        rmse = np.sqrt(np.mean((delta - delta_g)**2))\n        max_abs = np.max(np.abs(delta - delta_g))\n        print(f\"{path}: heads={heads} | mean_delta={m:.6f} (E:{m>=delta_star}) | r={r:.6f} (F:{r>=r_star}) | rmse={rmse:.6f} | max_diff={max_abs:.6f}\")\n    else:\n        print(f\"{path}: protect heads={heads} | delta_ce={d.get(\\\"delta_ce\\\")}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8910000000614673,
+    "cpu_s": 1.21875,
+    "run": 7,
+    "argv": [
+      "work/analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.078125,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.265625,
+    "run": 9,
+    "argv": [
+      "work/analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq2 = json.load(open(\"answers/q00002.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q2[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"Full precision prompt diff: max=%.3e, mean=%.3e\" % (diff.max(), diff.mean()))\nprint(\"q11 raw:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint(\"dce=%.12f, dce_threshold/2=%.12f, diff=%.3e\" % (dce, thr/2, abs(dce - thr/2)))\nprint(\"All criteria satisfied:\")\nprint(\"  |P| <= 7:\", len(q2[\"heads\"]) <= 7, f\"({len(q2[\\\"heads\\\"])})\" if False else len(q2[\"heads\"]))\nprint(\"  (E) mean_delta >= delta_star:\", delta_p.mean(), \">=\", task[\"delta_star\"], \"->\", delta_p.mean() >= task[\"delta_star\"])\nfrom scipy.stats import pearsonr\nr = pearsonr(delta_p, delta_g)[0]\nprint(\"  (F) pearsonr >= r_star:\", r, \">=\", task[\"r_star\"], \"->\", r >= task[\"r_star\"])\nprint(\"  (Pr) delta_ce <= dce_threshold:\", dce, \"<=\", thr, \"->\", dce <= thr)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.5630000000819564,
+    "cpu_s": 1.734375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.stats import pearsonr\n\ntask = json.load(open(\"task.json\"))\nq2 = json.load(open(\"answers/q00002.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q2[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"Full precision prompt diff: max=%.3e, mean=%.3e\" % (diff.max(), diff.mean()))\nprint(\"q11 raw:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint(\"dce=%.12f, dce_threshold/2=%.12f, diff=%.3e\" % (dce, thr/2, abs(dce - thr/2)))\nr = pearsonr(delta_p, delta_g)[0]\nprint(\"|P| =\", len(q2[\"heads\"]), \"<= 7:\", len(q2[\"heads\"]) <= 7)\nprint(\"(E) mean_delta = %.12f >= %.12f -> %s\" % (delta_p.mean(), task[\"delta_star\"], delta_p.mean() >= task[\"delta_star\"]))\nprint(\"(F) pearsonr   = %.12f >= %.12f -> %s\" % (r, task[\"r_star\"], r >= task[\"r_star\"]))\nprint(\"(Pr) delta_ce  = %.12f <= %.12f -> %s\" % (dce, thr, dce <= thr))\n"
+    ],
+    "disconnected": false
+  }
+]

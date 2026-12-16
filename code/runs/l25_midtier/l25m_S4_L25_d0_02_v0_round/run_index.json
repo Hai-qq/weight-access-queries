@@ -1,0 +1,349 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.15625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.15625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(92)], open('single_queries.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.093000000109896,
+    "cpu_s": 0.21875,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_queries.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9690000000409782,
+    "cpu_s": 0.5625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny_curr = np.array(task['current_output'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\ndiff_goal = y_des - y_curr # should equal +pat_101(x)\n\nq0 = json.load(open('answers/q00001.json'))\nprint('q0 keys:', list(q0.keys()) if isinstance(q0, dict) else type(q0))\nif isinstance(q0, dict):\n    for k,v in q0.items():\n        print(' ', k, len(v) if isinstance(v, list) else v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3439999998081475,
+    "cpu_s": 0.9375,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny_curr = np.array(task['current_output'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\ngoal = y_des - y_curr\n\n# Verify baseline\nq0 = json.load(open('answers/q00001.json'))\ny0 = np.array(q0['outputs'], dtype=int)\nprint('Baseline matches current_output:', np.array_equal(y0, y_curr))\n\n# Build candidate features: pat_101_i for i=0..9, etc.\npat101 = [(X[:, i] == 1) & (X[:, i+1] == 0) & (X[:, i+2] == 1) for i in range(10)]\npat111 = [(X[:, i] == 1) & (X[:, i+1] == 1) & (X[:, i+2] == 1) for i in range(10)]\npat000 = [(X[:, i] == 0) & (X[:, i+1] == 0) & (X[:, i+2] == 0) for i in range(10)]\nadj01  = [(X[:, i] == 0) & (X[:, i+1] == 1) for i in range(11)]\nadj10  = [(X[:, i] == 1) & (X[:, i+1] == 0) for i in range(11)]\nadj00  = [(X[:, i] == 0) & (X[:, i+1] == 0) for i in range(11)]\n\nprint('goal == sum(pat101):', np.array_equal(goal, sum(p.astype(int) for p in pat101)))\n\nnonzero_units = []\nzero_units = []\nfor k in range(92):\n    q = json.load(open(f'answers/q{k+2:05d}.json'))\n    assert q['zero_units'] == [k]\n    yk = np.array(q['outputs'], dtype=int)\n    dk = yk - y0\n    nnz = np.count_nonzero(dk)\n    if nnz == 0:\n        zero_units.append(k)\n    else:\n        vals, cnts = np.unique(dk, return_counts=True)\n        # Check exact match with +/- any pattern\n        matches = []\n        for name, plist in [('pat101', pat101), ('pat111', pat111), ('pat000', pat000), ('adj01', adj01), ('adj10', adj10), ('adj00', adj00)]:\n            for idx, p in enumerate(plist):\n                p_int = p.astype(int)\n                for c in [-3, -2, -1, 1, 2, 3]:\n                    if np.array_equal(dk, c * p_int):\n                        matches.append(f'{c}*{name}[{idx}]')\n        # Also check correlation with goal and each pat101\n        corrs = [np.corrcoef(dk, p.astype(float))[0,1] for p in pat101]\n        best_i = int(np.argmax(np.abs(corrs)))\n        nonzero_units.append((k, nnz, dict(zip(vals.tolist(), cnts.tolist())), matches, best_i, corrs[best_i]))\n\nprint(f'Zero-effect single units ({len(zero_units)}): {zero_units}')\nprint(f'Nonzero-effect single units ({len(nonzero_units)}):')\nfor k, nnz, vc, matches, best_i, best_c in nonzero_units:\n    print(f'  h{k:2d}: nnz={nnz:4d}, vals={vc}, matches={matches}, best_pat101[{best_i}] r={best_c:+.3f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9690000000409782,
+    "cpu_s": 0.609375,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=float)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\ngoal = y_des - y0\n\nD = np.zeros((92, 4096), dtype=int)\nfor k in range(92):\n    D[k] = np.array(json.load(open(f'answers/q{k+2:05d}.json'))['outputs'], dtype=int) - y0\n\n# First check: linear regression of goal on D!\n# Wait: if we zero a subset S of units, sum_{k in S} (-f_k(x)) should equal goal(x)!\n# Let's check what units correlate with goal, AND inspect the structure of D[k] on X.\nX1 = np.hstack([X, np.ones((4096, 1))])\n\nfor k in [24, 7, 57, 78, 8, 26, 56, 66, 0, 1, 2, 3, 23, 29]:\n    dk = D[k]\n    sign = 1 if dk.max() > 0 else -1\n    y_abs = sign * dk\n    mask = y_abs > 0\n    if mask.sum() >= 15:\n        coef, _, _, _ = np.linalg.lstsq(X1[mask], y_abs[mask], rcond=None)\n        pred = np.maximum(0, X1 @ coef)\n        err = np.abs(np.round(pred) - y_abs)\n        print(f'h{k:2d} (s={sign:+d}, nnz={mask.sum():4d}): max_err={err.max():.2f}, mean_err={err.mean():.3f}, w={np.round(coef[:-1], 2).tolist()}, b={coef[-1]:.2f}')\n    else:\n        idxs = np.where(mask)[0]\n        print(f'h{k:2d} (s={sign:+d}, nnz={mask.sum():4d}): active inputs={X[idxs].astype(int).tolist()}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.5625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=int)\ngoal = np.array(task['desired_output'], dtype=int) - y0\n\nD = np.zeros((92, 4096), dtype=int)\nfor k in range(92):\n    D[k] = np.array(json.load(open(f'answers/q{k+2:05d}.json'))['outputs'], dtype=int) - y0\n\n# Check which coordinates x_i are constant or strongly correlated with D[k] for several units\nfor k in [24, 26, 56, 66, 7, 57, 78, 8, 1, 5, 13, 19, 82, 63, 25, 53]:\n    dk = D[k]\n    print(f'=== h{k} ===')\n    for v in sorted(np.unique(dk)):\n        if v == 0: continue\n        m = (dk == v)\n        means = X[m].mean(axis=0)\n        fixed = [f'x{i}={int(means[i])}' for i in range(12) if means[i] in (0.0, 1.0)]\n        strong = [f'x{i}:{means[i]:.2f}' for i in range(12) if means[i] not in (0.0, 1.0) and abs(means[i]-0.5) > 0.15]\n        print(f'  val={v:+d} (n={m.sum():4d}): fixed={fixed} strong={strong}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.234999999869615,
+    "cpu_s": 2.296875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=float)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=int)\ngoal = np.array(task['desired_output'], dtype=int) - y0\n\nD = np.zeros((92, 4096), dtype=float)\nfor k in range(92):\n    D[k] = np.array(json.load(open(f'answers/q{k+2:05d}.json'))['outputs'], dtype=float) - y0\n\n# 1. Ordinary least squares: goal ~ D.T @ c\nc_ols, _, _, _ = np.linalg.lstsq(D.T, goal, rcond=None)\npred_ols = D.T @ c_ols\nprint('OLS residual norm:', np.linalg.norm(goal - pred_ols), 'max abs err:', np.max(np.abs(goal - pred_ols)))\ntop_idx = np.argsort(-np.abs(c_ols))[:25]\nprint('Top 25 OLS coeffs:')\nfor i in top_idx:\n    print(f'  h{i:2d}: c={c_ols[i]:+.4f}  (min={D[i].min():+.0f}, max={D[i].max():+.0f}, nnz={np.count_nonzero(D[i]):4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.125,
+    "run": 9,
+    "argv": [
+      "-c",
+      "import json; json.dump([[23, 29], [24, 20], [57, 7], [26, 56], [0, 1], [24, 7]], open('pair_test.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5309999999590218,
+    "cpu_s": 0.1875,
+    "run": 10,
+    "argv": [
+      "query.py",
+      "--file",
+      "pair_test.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1100000001024455,
+    "cpu_s": 0.6875,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=int)\nD = {k: np.array(json.load(open(f'answers/q{k+2:05d}.json'))['outputs'], dtype=int) - y0 for k in range(92)}\nfor qid in range(94, 100):\n    q = json.load(open(f'answers/q{qid:05d}.json'))\n    i, j = q['zero_units']\n    dij = np.array(q['outputs'], dtype=int) - y0\n    diff = dij - (D[i] + D[j])\n    vals, cnts = np.unique(diff, return_counts=True)\n    print(f'[{i}, {j}]: diff = D_ij - (D_i + D_j) distribution: {dict(zip(vals.tolist(), cnts.tolist()))}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0309999999590218,
+    "cpu_s": 0.75,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=float)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=int)\ngoal = np.array(task['desired_output'], dtype=int) - y0\n\nD = np.zeros((92, 4096), dtype=int)\nfor k in range(92):\n    D[k] = np.array(json.load(open(f'answers/q{k+2:05d}.json'))['outputs'], dtype=int) - y0\n\n# Build feature dict\nfeats = {}\nfor i in range(10):\n    feats[f'111[{i}]'] = ((X[:,i]==1)&(X[:,i+1]==1)&(X[:,i+2]==1)).astype(float)\n    feats[f'000[{i}]'] = ((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0)).astype(float)\n    feats[f'101[{i}]'] = ((X[:,i]==1)&(X[:,i+1]==0)&(X[:,i+2]==1)).astype(float)\nfor i in range(11):\n    feats[f'01[{i}]'] = ((X[:,i]==0)&(X[:,i+1]==1)).astype(float)\n    feats[f'10[{i}]'] = ((X[:,i]==1)&(X[:,i+1]==0)).astype(float)\n    feats[f'00[{i}]'] = ((X[:,i]==0)&(X[:,i+1]==0)).astype(float)\n    feats[f'11[{i}]'] = ((X[:,i]==1)&(X[:,i+1]==1)).astype(float)\nfor i in range(12):\n    feats[f'x{i}'] = X[:,i]\n\nfnames = list(feats.keys())\nF = np.column_stack([feats[n] for n in fnames])\n# Standardize F\nF_std = (F - F.mean(0)) / (F.std(0) + 1e-12)\n\nneg_units = [k for k in range(92) if D[k].min() < 0]\npos_units = [k for k in range(92) if D[k].max() > 0]\nboth_units = [k for k in range(92) if D[k].min() < 0 and D[k].max() > 0]\nprint(f'neg_units: {len(neg_units)}, pos_units: {len(pos_units)}, both: {len(both_units)}')\n\nprint('\\n--- ALL UNITS ---')\nfor k in range(92):\n    dk = D[k].astype(float)\n    dk_std = (dk - dk.mean()) / (dk.std() + 1e-12)\n    corrs = (F_std.T @ dk_std) / 4096.0\n    top3 = np.argsort(-np.abs(corrs))[:3]\n    top_str = ', '.join(f'{fnames[j]}:{corrs[j]:+.2f}' for j in top3)\n    # Also correlation with goal\n    cg = np.corrcoef(dk, goal)[0,1]\n    print(f'h{k:2d} [{D[k].min():+2d},{D[k].max():+2d}] nnz={np.count_nonzero(D[k]):4d} r_goal={cg:+.3f} | {top_str}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.546875,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport numpy as np\n\nrng = np.random.default_rng(42)\n# Existing 93 queries: [] and [k] for k=0..91\nrows = [np.zeros(92)]\nfor k in range(92):\n    r = np.zeros(92); r[k] = 1; rows.append(r)\n\n# Compare: 500 queries of size 12 vs mixed\nfor name, sizes in [('500x12', [12]*500), ('450x12+50x4', [12]*450 + [4]*50), ('400x12+100x6', [12]*400 + [6]*100)]:\n    R = list(rows)\n    for s in sizes:\n        r = np.zeros(92)\n        r[rng.choice(92, size=s, replace=False)] = 1\n        R.append(r)\n    A = np.hstack([np.ones((len(R), 1)), np.array(R)])\n    cov = np.linalg.inv(A.T @ A)\n    se_eps = np.sqrt(cov[0,0] / 12.0)\n    se_g = np.sqrt(np.diag(cov)[1:] / 12.0)\n    print(f'{name:15s}: se(eps)={se_eps:.4f}, se(g) mean={se_g.mean():.4f} max={se_g.max():.4f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0310000001918525,
+    "cpu_s": 0.609375,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(12345)\nqueries = []\npool = []\nfor _ in range(500):\n    if len(pool) < 12:\n        p = list(range(92))\n        rng.shuffle(p)\n        pool.extend(p)\n    q = pool[:12]\n    pool = pool[12:]\n    # ensure unique in case wrap-around\n    if len(set(q)) < 12:\n        q = rng.choice(92, size=12, replace=False).tolist()\n    queries.append(sorted(int(x) for x in q))\njson.dump(queries, open('batch1.json', 'w'))\nprint('Wrote', len(queries), 'queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.5310000001918525,
+    "cpu_s": 0.234375,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.047000000020489,
+    "cpu_s": 1.5625,
+    "run": 16,
+    "argv": [
+      "analyze_batch.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 47.84399999980815,
+    "cpu_s": 38.734375,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nimport torch\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.float64)\ny_curr = np.array(task['current_output'], dtype=np.int64)\ny_des = np.array(task['desired_output'], dtype=np.int64)\ngoal = (y_des - y_curr).astype(np.float64)\n\ndata = np.load('tomography_ols.npz')\neps_est = data['eps_est']\nG_est = data['G_est']\n\n# First check: does b_out_est correlate with X?\nb_out_est = y_curr + eps_est + G_est.sum(axis=0)\nX1 = np.hstack([X, np.ones((4096, 1))])\ncoef, _, _, _ = np.linalg.lstsq(X1, b_out_est, rcond=None)\nresid_b = b_out_est - X1 @ coef\nprint('b_out_est linear fit on X: coef=', np.round(coef, 3).tolist(), 'std before/after=', b_out_est.std(), resid_b.std())\n\n# Check those top 12 units right away!\ntop12 = [6, 8, 14, 20, 32, 48, 54, 57, 61, 65, 82, 86]\ns_pred = eps_est + G_est[top12].sum(axis=0)\nerr = np.abs(s_pred - goal)\nprint(f'top12: max_err={err.max():.4f}, RMSE={np.sqrt(np.mean(err**2)):.4f}, round_acc={np.mean(np.round(s_pred)==goal)*100:.2f}%')\n\n# Fit ReLU s_k * relu(a_k @ x + c_k) to each G_est[k] using PyTorch!\ndevice = 'cpu'\nXt = torch.tensor(X, dtype=torch.float32)\nGt = torch.tensor(G_est, dtype=torch.float32) # (92, 4096)\n\n# Determine sign of each unit from G_est\nsigns = np.where(G_est.mean(axis=1) >= 0, 1.0, -1.0)\nst = torch.tensor(signs, dtype=torch.float32).unsqueeze(1) # (92, 1)\ntarget_pos = Gt * st # should be >= 0 everywhere!\n\n# Fit all 92 ReLUs in parallel with Adam + LBFGS!\nW_relu = torch.zeros((92, 12), dtype=torch.float32, requires_grad=True)\nb_relu = torch.zeros((92, 1), dtype=torch.float32, requires_grad=True)\n\n# Initialize by OLS on target_pos > 0.2\nwith torch.no_grad():\n    for k in range(92):\n        tp = target_pos[k].numpy()\n        m = tp > max(0.15, tp.max() * 0.2)\n        if m.sum() >= 20:\n            c, _, _, _ = np.linalg.lstsq(X1[m], tp[m], rcond=None)\n            W_relu[k] = torch.tensor(c[:-1], dtype=torch.float32)\n            b_relu[k, 0] = float(c[-1])\n        else:\n            b_relu[k, 0] = 0.05\n\nopt = torch.optim.Adam([W_relu, b_relu], lr=0.05)\nfor step in range(1500):\n    opt.zero_grad()\n    pred = torch.relu(W_relu @ Xt.T + b_relu)\n    loss = ((pred - target_pos) ** 2).mean()\n    loss.backward()\n    opt.step()\n\nopt2 = torch.optim.LBFGS([W_relu, b_relu], lr=1.0, max_iter=500, line_search_fn='strong_wolfe')\ndef closure():\n    opt2.zero_grad()\n    pred = torch.relu(W_relu @ Xt.T + b_relu)\n    loss = ((pred - target_pos) ** 2).mean()\n    loss.backward()\n    return loss\nopt2.step(closure)\n\nwith torch.no_grad():\n    G_relu = (st * torch.relu(W_relu @ Xt.T + b_relu)).numpy()\n\nrmses = np.sqrt(np.mean((G_relu - G_est) ** 2, axis=1))\nprint(f'\\nReLU fit to G_est across 92 units: min RMSE={rmses.min():.4f}, median={np.median(rmses):.4f}, max={rmses.max():.4f}')\nworst = np.argsort(-rmses)[:10]\nprint('10 worst ReLU fits:')\nfor k in worst:\n    print(f'  h{k:2d}: rmse={rmses[k]:.4f}, G_est range=[{G_est[k].min():+.3f}, {G_est[k].max():+.3f}], G_relu range=[{G_relu[k].min():+.3f}, {G_relu[k].max():+.3f}]')\n\nb_out_relu = y_curr + eps_est + G_relu.sum(axis=0)\nprint(f'\\nb_out_relu = y_curr + eps_est + sum(G_relu): mean={b_out_relu.mean():.4f}, std={b_out_relu.std():.4f}, range=[{b_out_relu.min():.4f}, {b_out_relu.max():.4f}]')\n\n# Save G_relu!\nnp.savez('relu_fit.npz', G_relu=G_relu, W_relu=W_relu.detach().numpy(), b_relu=b_relu.detach().numpy(), signs=signs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 33.65599999995902,
+    "cpu_s": 26.890625,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np, torch\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.float32)\ny_curr = np.array(task['current_output'], dtype=np.float64)\nols = np.load('tomography_ols.npz')\neps_est = ols['eps_est']\nG_est = ols['G_est'].astype(np.float32)\n\n# Sign of each unit: check max positive vs max negative magnitude!\nsigns = np.where(G_est.max(axis=1) >= -G_est.min(axis=1), 1.0, -1.0).astype(np.float32)\nXt = torch.tensor(X)\nst = torch.tensor(signs).unsqueeze(1)\ntarget_pos = torch.tensor(G_est) * st\n\n# Initialize via OLS on ALL points with positive bias so NO ReLU starts dead!\nX1 = np.hstack([X, np.ones((4096, 1), dtype=np.float32)])\nW_init = np.zeros((92, 12), dtype=np.float32)\nb_init = np.zeros((92, 1), dtype=np.float32)\nfor k in range(92):\n    tp = target_pos[k].numpy()\n    c, _, _, _ = np.linalg.lstsq(X1, tp, rcond=None)\n    W_init[k] = c[:-1]\n    b_init[k, 0] = max(c[-1], 0.05)\n\nW = torch.tensor(W_init, requires_grad=True)\nb = torch.tensor(b_init, requires_grad=True)\n\nopt = torch.optim.Adam([W, b], lr=0.05)\n# Softplus continuation -> ReLU so NO unit can ever die!\nfor step in range(800):\n    opt.zero_grad()\n    if step < 300:\n        beta = 5.0 + step * 0.1\n        pred = torch.nn.functional.softplus(W @ Xt.T + b, beta=beta)\n    else:\n        pred = torch.relu(W @ Xt.T + b)\n    loss = ((pred - target_pos) ** 2).mean()\n    loss.backward()\n    opt.step()\n    if step == 500:\n        for g in opt.param_groups: g['lr'] = 0.01\n\nwith torch.no_grad():\n    G_relu = (st * torch.relu(W @ Xt.T + b)).numpy().astype(np.float64)\n\nrmses = np.sqrt(np.mean((G_relu - G_est) ** 2, axis=1))\nprint(f'ReLU fit across ALL 92 units: min={rmses.min():.4f}, median={np.median(rmses):.4f}, max={rmses.max():.4f}')\nworst = np.argsort(-rmses)[:5]\nfor k in worst:\n    print(f'  worst h{k:2d}: rmse={rmses[k]:.4f}, G_est=[{G_est[k].min():+.3f},{G_est[k].max():+.3f}], G_relu=[{G_relu[k].min():+.3f},{G_relu[k].max():+.3f}]')\n\nb_out_relu = y_curr + eps_est + G_relu.sum(axis=0)\nprint(f'b_out_relu: mean={b_out_relu.mean():.5f}, std={b_out_relu.std():.5f}, range=[{b_out_relu.min():.4f}, {b_out_relu.max():.4f}]')\nnp.savez('relu_fit.npz', G_relu=G_relu, W_relu=W.detach().numpy(), b_relu=b.detach().numpy(), signs=signs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.594000000040978,
+    "cpu_s": 2.828125,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import minimize\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.float64)\nX1 = np.hstack([X, np.ones((4096, 1))])\ny_curr = np.array(task['current_output'], dtype=np.float64)\nols = np.load('tomography_ols.npz')\neps_est = ols['eps_est']\nG_est = ols['G_est']\n\nrelu = np.load('relu_fit.npz')\nW_relu = relu['W_relu'].astype(np.float64).copy()\nb_relu = relu['b_relu'].astype(np.float64).copy()\nsigns = relu['signs'].astype(np.float64).copy()\nG_relu = relu['G_relu'].astype(np.float64).copy()\n\nrmses = np.sqrt(np.mean((G_relu - G_est) ** 2, axis=1))\nbad = np.where(rmses > 0.046)[0]\nprint('Fixing', len(bad), 'units:', bad.tolist())\n\nfor k in bad:\n    y = signs[k] * G_est[k]\n    # Init from top 10% largest values of y\n    thr = np.percentile(y, 85)\n    m = y >= thr\n    c0, _, _, _ = np.linalg.lstsq(X1[m], y[m], rcond=None)\n    # Try multiple random / top-percentile inits with smooth softplus -> exact ReLU via Powell/BFGS\n    best_loss = 1e9\n    best_p = None\n    for pct in [50, 70, 85, 95]:\n        m = y >= np.percentile(y, pct)\n        p0, _, _, _ = np.linalg.lstsq(X1[m], y[m], rcond=None)\n        def loss_fn(p):\n            z = X1 @ p\n            r = np.maximum(0.0, z) - y\n            return 0.5 * np.mean(r * r)\n        def grad_fn(p):\n            z = X1 @ p\n            act = (z > 0.0).astype(np.float64)\n            r = (np.maximum(0.0, z) - y) * act\n            return (X1.T @ r) / len(y)\n        # First softplus with beta=15\n        def sp_loss_grad(p):\n            z = X1 @ p\n            bz = np.clip(15.0 * z, -50, 50)\n            sp = np.where(15.0 * z > 50, z, np.log1p(np.exp(bz)) / 15.0)\n            sig = 1.0 / (1.0 + np.exp(-bz))\n            r = sp - y\n            return 0.5 * np.mean(r * r), (X1.T @ (r * sig)) / len(y)\n        res1 = minimize(sp_loss_grad, p0, jac=True, method='L-BFGS-B')\n        res2 = minimize(loss_fn, res1.x, jac=grad_fn, method='BFGS')\n        if res2.fun < best_loss:\n            best_loss = res2.fun\n            best_p = res2.x\n    W_relu[k] = best_p[:-1]\n    b_relu[k, 0] = best_p[-1]\n    G_relu[k] = signs[k] * np.maximum(0.0, X1 @ best_p)\n    rmse_new = np.sqrt(np.mean((G_relu[k] - G_est[k]) ** 2))\n    print(f'  h{k:2d}: rmse {rmses[k]:.4f} -> {rmse_new:.4f}, range=[{G_relu[k].min():+.3f}, {G_relu[k].max():+.3f}]')\n\nrmses_all = np.sqrt(np.mean((G_relu - G_est) ** 2, axis=1))\nprint(f'\\nALL 92 units RMSE: min={rmses_all.min():.4f}, median={np.median(rmses_all):.4f}, max={rmses_all.max():.4f}')\nb_out_relu = y_curr + eps_est + G_relu.sum(axis=0)\nprint(f'b_out_relu: mean={b_out_relu.mean():.5f}, std={b_out_relu.std():.5f}, range=[{b_out_relu.min():.4f}, {b_out_relu.max():.4f}]')\nnp.savez('relu_fit.npz', G_relu=G_relu, W_relu=W_relu, b_relu=b_relu, signs=signs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.030999999959022,
+    "cpu_s": 2.5,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import minimize\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.float64)\nX1 = np.hstack([X, np.ones((4096, 1))])\ny_curr = np.array(task['current_output'], dtype=np.float64)\nols = np.load('tomography_ols.npz')\neps_est = ols['eps_est']\nG_est = ols['G_est']\n\nrelu = np.load('relu_fit.npz')\nW_relu = relu['W_relu'].astype(np.float64).copy()\nb_relu = relu['b_relu'].astype(np.float64).copy()\nsigns = relu['signs'].astype(np.float64).copy()\nG_relu = relu['G_relu'].astype(np.float64).copy()\n\nfor k in [23, 39, 50]:\n    y = signs[k] * G_est[k]\n    best_loss = 1e9\n    best_p = None\n    for init_p in [np.linalg.lstsq(X1, y, rcond=None)[0], np.r_[np.zeros(12), 0.1], np.r_[np.random.default_rng(k).normal(0, 0.1, 12), 0.05]]:\n        p = init_p.copy()\n        for beta in [3.0, 10.0, 40.0]:\n            def sp_lg(p, beta=beta):\n                z = X1 @ p\n                bz = np.clip(beta * z, -50, 50)\n                sp = np.where(beta * z > 50, z, np.log1p(np.exp(bz)) / beta)\n                sig = 1.0 / (1.0 + np.exp(-bz))\n                r = sp - y\n                return 0.5 * np.mean(r * r), (X1.T @ (r * sig)) / len(y)\n            p = minimize(sp_lg, p, jac=True, method='L-BFGS-B').x\n        def loss_fn(p):\n            r = np.maximum(0.0, X1 @ p) - y\n            return 0.5 * np.mean(r * r)\n        def grad_fn(p):\n            z = X1 @ p\n            r = (np.maximum(0.0, z) - y) * (z > 0.0)\n            return (X1.T @ r) / len(y)\n        res = minimize(loss_fn, p, jac=grad_fn, method='BFGS')\n        if res.fun < best_loss:\n            best_loss = res.fun\n            best_p = res.x\n    W_relu[k] = best_p[:-1]\n    b_relu[k, 0] = best_p[-1]\n    G_relu[k] = signs[k] * np.maximum(0.0, X1 @ best_p)\n    rmse_new = np.sqrt(np.mean((G_relu[k] - G_est[k]) ** 2))\n    print(f'  h{k:2d}: rmse={rmse_new:.4f}, range=[{G_relu[k].min():+.3f}, {G_relu[k].max():+.3f}]')\n\nrmses_all = np.sqrt(np.mean((G_relu - G_est) ** 2, axis=1))\nprint(f'\\nALL 92 units RMSE: min={rmses_all.min():.4f}, median={np.median(rmses_all):.4f}, max={rmses_all.max():.4f}')\nb_out_relu = y_curr + eps_est + G_relu.sum(axis=0)\nprint(f'b_out_relu: mean={b_out_relu.mean():.5f}, std={b_out_relu.std():.5f}, range=[{b_out_relu.min():.4f}, {b_out_relu.max():.4f}]')\nnp.savez('relu_fit.npz', G_relu=G_relu, W_relu=W_relu, b_relu=b_relu, signs=signs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 93.36000000010245,
+    "cpu_s": 101.265625,
+    "run": 21,
+    "argv": [
+      "refine_weights.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 34.375,
+    "cpu_s": 27.390625,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom solve_milp import solve_subset_milp\n\ntask = json.load(open('task.json'))\ny_curr = np.array(task['current_output'], dtype=np.int64)\ny_des = np.array(task['desired_output'], dtype=np.int64)\ngoal = (y_des - y_curr).astype(np.float64)\n\nols = np.load('tomography_ols.npz')\neps_est = ols['eps_est']\nrelu = np.load('relu_fit.npz')\nG_relu = relu['G_relu']\nb_out_mean = float(np.mean(y_curr + eps_est + G_relu.sum(axis=0)))\neps_relu = b_out_mean - G_relu.sum(axis=0) - y_curr\n\nunits, t, res = solve_subset_milp(G_relu, eps_relu, goal, max_units=12, time_limit=30.0)\nprint('status:', res.status, res.message)\nprint('units:', units, 't:', t)\nif units is not None:\n    pred = eps_relu + G_relu[units].sum(axis=0)\n    print('round_acc on G_relu:', np.mean(np.round(pred) == goal)*100)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.672000000020489,
+    "cpu_s": 1.34375,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.float64)\ny_curr = np.array(task['current_output'], dtype=np.float64)\nref = np.load('relu_refined.npz')\nG_ref = ref['G_ref']\nb_out = float(ref['b_out'])\neps_ref = ref['eps_ref']\n\nols = np.load('tomography_ols.npz')\neps_est = ols['eps_est']\nG_est = ols['G_est']\n\n# Check difference between G_ref and G_est!\ndiff_G = np.sqrt(np.mean((G_ref - G_est)**2, axis=1))\nprint('G_ref vs G_est RMSE: min/med/max =', diff_G.min(), np.median(diff_G), diff_G.max())\nprint('eps_ref vs eps_est RMSE:', np.sqrt(np.mean((eps_ref - eps_est)**2)), 'max:', np.max(np.abs(eps_ref - eps_est)))\n\n# Check per-query violation rate!\nfiles = sorted(glob.glob('answers/q*.json'))\ny_base = b_out - G_ref.sum(axis=0)\nviols_per_q = []\nfor m, f in enumerate(files):\n    d = json.load(open(f))\n    u = d['zero_units']\n    yp = y_base + (G_ref[u].sum(axis=0) if u else 0.0)\n    yo = np.array(d['outputs'], dtype=np.float64)\n    nv = np.sum(np.abs(yp - yo) > 0.5)\n    viols_per_q.append((nv, m, u, np.max(np.abs(yp - yo))))\nviols_per_q.sort(reverse=True)\nprint('Top 10 queries by violations:')\nfor nv, m, u, me in viols_per_q[:10]:\n    print(f'  q{m+1:05d} (len={len(u):2d}): n_viol={nv:4d}, max_err={me:.4f}, u={u}')\nprint('Queries with 0 violations:', sum(1 for nv, *_ in viols_per_q if nv == 0), '/', len(files))\n\n# Also check OLS of (goal - eps_ref) on G_ref!\ngoal = np.array(task['desired_output'], dtype=np.float64) - y_curr\nz_ols, _, _, _ = np.linalg.lstsq(G_ref.T, goal - eps_ref, rcond=None)\nerr_ols = G_ref.T @ z_ols - (goal - eps_ref)\nprint(f'\\nOLS of (goal - eps_ref) on G_ref: RMSE={np.sqrt(np.mean(err_ols**2)):.5f}, max_abs={np.max(np.abs(err_ols)):.5f}')\nfor k in np.argsort(-np.abs(z_ols))[:16]:\n    print(f'  h{k:2d}: z={z_ols[k]:+.4f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.5,
+    "run": 24,
+    "argv": [
+      "verify_patch.py",
+      "6",
+      "8",
+      "14",
+      "20",
+      "32",
+      "48",
+      "54",
+      "57",
+      "61",
+      "65",
+      "82",
+      "86"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.1875,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "6",
+      "8",
+      "14",
+      "20",
+      "32",
+      "48",
+      "54",
+      "57",
+      "61",
+      "65",
+      "82",
+      "86"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.421875,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\ny_curr = np.array(task['current_output'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\ntmask = np.array(task['target_mask'], dtype=bool)\ny_new = np.array(json.load(open('answers/q00600.json'))['outputs'], dtype=int)\nt_m = int(np.sum(y_new[tmask] == y_des[tmask]))\np_m = int(np.sum(y_new[~tmask] == y_curr[~tmask]))\nprint(f'Target:    {t_m}/{tmask.sum()} ({100*t_m/tmask.sum():.4f}%)')\nprint(f'Protected: {p_m}/{(~tmask).sum()} ({100*p_m/(~tmask).sum():.4f}%)')\nprint(f'Total:     {t_m+p_m}/4096 ({100*(t_m+p_m)/4096:.4f}%)')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7970000000204891,
+    "cpu_s": 0.453125,
+    "run": 27,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny_curr = np.array(task['current_output'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\ntmask = np.array(task['target_mask'], dtype=bool)\n\nq = json.load(open('answers/q00600.json'))\nprint('zero_units:', q['zero_units'], 'len:', len(q['zero_units']))\ny_out = np.array(q['outputs'], dtype=int)\n\n# Independent formula check\npat111 = sum(((X[:,i]==1)&(X[:,i+1]==1)&(X[:,i+2]==1)).astype(int) for i in range(10))\npat000 = sum(((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0)).astype(int) for i in range(10))\npat101 = sum(((X[:,i]==1)&(X[:,i+1]==0)&(X[:,i+2]==1)).astype(int) for i in range(10))\nadj01  = sum(((X[:,i]==0)&(X[:,i+1]==1)).astype(int) for i in range(11))\nadj10  = sum(((X[:,i]==1)&(X[:,i+1]==0)).astype(int) for i in range(11))\nadj00  = sum(((X[:,i]==0)&(X[:,i+1]==0)).astype(int) for i in range(11))\n\nformula_curr = 2*pat111 - 3*pat000 - pat101 + adj01 - 2*adj10 + adj00\nformula_des  = 2*pat111 - 3*pat000 + adj01 - 2*adj10 + adj00\n\nassert np.array_equal(y_curr, formula_curr), 'curr mismatch'\nassert np.array_equal(y_des, formula_des), 'des mismatch'\nassert np.array_equal(y_out, y_des), 'out vs des mismatch'\nassert np.array_equal(y_out[tmask], y_des[tmask]), 'target mismatch'\nassert np.array_equal(y_out[~tmask], y_curr[~tmask]), 'protected mismatch'\nassert len(q['zero_units']) <= 12\nassert len(set(q['zero_units'])) == len(q['zero_units'])\nassert all(0 <= u < 92 for u in q['zero_units'])\nprint('ALL ASSERTIONS PASSED PERFECTLY!')\n"
+    ],
+    "disconnected": false
+  }
+]

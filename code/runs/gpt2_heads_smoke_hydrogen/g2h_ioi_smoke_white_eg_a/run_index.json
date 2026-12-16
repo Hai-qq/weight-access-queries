@@ -1,0 +1,94 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.702999999979511,
+    "cpu_s": 8.828125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import torch, transformers, numpy, scipy; print('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', hasattr(torch.backends, 'mps') and torch.backends.mps.is_available(), 'transformers:', transformers.__version__)"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.311999999918044,
+    "cpu_s": 7.078125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, os, torch\nprint('CPUs:', os.cpu_count(), 'torch threads:', torch.get_num_threads())\nprint('cwd:', os.getcwd(), 'ls gpt2:', os.listdir('gpt2') if os.path.exists('gpt2') else 'NO gpt2')\nwith open('task.json') as f:\n    t = json.load(f)\nprint('task keys:', list(t.keys()))\nfor k, v in t.items():\n    if isinstance(v, list):\n        print(f'  {k}: list len={len(v)}, elem0={str(v[0])[:120]}')\n    else:\n        print(f'  {k}: {v}')\nwith open('protect_chunks.json') as f:\n    p = json.load(f)\nprint('protect len:', len(p), 'elem0 keys:', list(p[0].keys()), 'len token_ids:', [len(x['token_ids']) for x in p[:5]], 'min/max len:', min(len(x['token_ids']) for x in p), max(len(x['token_ids']) for x in p))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 42.73400000017136,
+    "cpu_s": 335.65625,
+    "run": 3,
+    "argv": [
+      "check_setup.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 72.35999999986961,
+    "cpu_s": 343.953125,
+    "run": 4,
+    "argv": [
+      "diag_model.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 70.46899999980815,
+    "cpu_s": 463.390625,
+    "run": 5,
+    "argv": [
+      "analyze_heads.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 9.437000000150874,
+    "cpu_s": 6.890625,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport inspect, psutil if False else os\nfrom transformers import GPT2LMHeadModel\nfrom transformers.models.gpt2 import modeling_gpt2\nm = GPT2LMHeadModel.from_pretrained('gpt2', local_files_only=True)\nprint('=== GPT2Model.forward ===')\nprint(inspect.getsource(m.transformer.forward))\nprint('=== GPT2Block.forward ===')\nprint(inspect.getsource(m.transformer.h[0].forward))\nprint('=== eager_attention_forward ===')\nprint(inspect.getsource(modeling_gpt2.eager_attention_forward))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.563000000081956,
+    "cpu_s": 6.578125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport inspect\nfrom transformers import GPT2LMHeadModel\nfrom transformers.models.gpt2 import modeling_gpt2\nm = GPT2LMHeadModel.from_pretrained('gpt2', local_files_only=True)\nprint('=== GPT2Model.forward ===')\nprint(inspect.getsource(m.transformer.forward))\nprint('=== GPT2Block.forward ===')\nprint(inspect.getsource(m.transformer.h[0].forward))\nprint('=== eager_attention_forward ===')\nprint(inspect.getsource(modeling_gpt2.eager_attention_forward))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 48.29600000008941,
+    "cpu_s": 409.046875,
+    "run": 8,
+    "argv": [
+      "test_speed_and_exact.py"
+    ],
+    "disconnected": false
+  }
+]

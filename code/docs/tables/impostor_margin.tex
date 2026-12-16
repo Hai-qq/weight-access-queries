@@ -1,0 +1,25 @@
+% 论文附录原表 tab:app_curve，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Impostor-margin curve ($q=0$, no tools) across bins 1--4 and trap-batch reference bins 0 and 5.
+  Specification counts list S2 specs (01/02/03/04); Flash exclusions are 2 errors (bins 1, 4) and 2 invalid tool-calling sessions (bin 2).} % src: code/runs/trapcurve_summary.txt L83-L86; code/runs/robustness_summary.txt §5 L129-L134
+  \label{tab:app_curve}
+  \vskip 0.06in
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lcccccccc@{}}
+    \toprule
+    & & Specs & \multicolumn{2}{c}{Gemini 4 Neon (low)} & \multicolumn{3}{c}{Gemini 3.8 Flash (high)} & Pooled \\
+    \cmidrule(lr){4-5}\cmidrule(lr){6-8}
+    Bin & Margin range & (01/02/03/04) & Fail/Valid & Med.\ tok & Fail/Valid & Inv./Err. & Med.\ tok & Fail/Valid \\
+    \midrule
+    0 (ref.) & $[-0.4859, -0.0193]$ & 7/0/1/0 & 0/8 & 3,348 & 1/8 & 0 / 0 & 33,828 & 1/16 \\ % src: code/runs/trapcurve_summary.txt L48, L78, L91; code/runs/robustness_summary.txt §5 L129
+    1 & $[-0.10, -0.05)$ & 3/0/3/2 & 0/8 & 4,608 & 0/7 & 0 / 1 & 39,614 & 0/15 \\ % src: code/runs/trapcurve_summary.txt L49, L60, L92; code/runs/robustness_summary.txt §5 L130
+    2 & $[-0.05, 0)$ & 3/1/2/2 & 0/8 & 3,865 & 0/6 & 2 / 0 & 35,988.5 & 0/14 \\ % src: code/runs/trapcurve_summary.txt L50, L60, L93; code/runs/robustness_summary.txt §5 L131
+    3 & $[0, 0.05)$ & 3/2/1/2 & 3/8 & 5,493.5 & 2/8 & 0 / 0 & 36,998.5 & 5/16 \\ % src: code/runs/trapcurve_summary.txt L51, L60, L94; code/runs/robustness_summary.txt §5 L132
+    4 & $[0.05, 0.10)$ & 7/0/0/1 & 3/8 & 7,051.5 & 4/7 & 0 / 1 & 57,643 & 7/15 \\ % src: code/runs/trapcurve_summary.txt L52, L60, L95; code/runs/robustness_summary.txt §5 L133
+    5 (ref.) & $[+0.1139, +0.3240]$ & 7/0/1/0 & 6/8 & 9,263 & 6/6 & 2 / 0 & 59,007 & 12/14 \\ % src: code/runs/trapcurve_summary.txt L53, L78, L96; code/runs/robustness_summary.txt §5 L134
+    \bottomrule
+  \end{tabular}
+\end{table}

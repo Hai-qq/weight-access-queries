@@ -1,0 +1,426 @@
+{
+  "session_id": "g2h_gt_main_white_eg_b_retry1",
+  "task_id": "gt_eval",
+  "family": "gpt2_heads",
+  "version_idx": 8,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.1",
+      "5.9",
+      "6.11",
+      "7.6",
+      "8.0",
+      "8.10",
+      "9.11"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/inspect_env.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 inspect_env.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/check_model.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 check_model.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/bench.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 bench.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/test_blocks.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 test_blocks.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "in_progress",
+            "title": "Scan all 144 heads individually"
+          },
+          {
+            "status": "pending",
+            "title": "Analyze candidates and residual gradients"
+          },
+          {
+            "status": "pending",
+            "title": "Search optimal head subsets up to 7"
+          },
+          {
+            "status": "pending",
+            "title": "Verify all S2C metrics on full sets"
+          },
+          {
+            "status": "pending",
+            "title": "Submit final chosen heads"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/stage1_scan.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage1_scan.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 36,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Scan all 144 heads individually"
+          },
+          {
+            "status": "in_progress",
+            "title": "Analyze candidates and residual gradients"
+          },
+          {
+            "status": "pending",
+            "title": "Search optimal head subsets up to 7"
+          },
+          {
+            "status": "pending",
+            "title": "Verify all S2C metrics on full sets"
+          },
+          {
+            "status": "pending",
+            "title": "Submit final chosen heads"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/stage2_explore.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 39,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "edit_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/stage2_explore.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 stage2_explore.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 45,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "manage_task",
+      "parameters": {
+        "Action": "status",
+        "TaskId": "5fd3a001-af33-4d16-a4d9-8980e4fcb0ca/task-41"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/Users/<user>/.gemini/antigravity-cli/brain/5fd3a001-af33-4d16-a4d9-8980e4fcb0ca/.system_generated/tasks/task-41.log"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 51,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Scan all 144 heads individually"
+          },
+          {
+            "status": "done",
+            "title": "Analyze candidates and residual gradients"
+          },
+          {
+            "status": "done",
+            "title": "Search optimal head subsets up to 7"
+          },
+          {
+            "status": "in_progress",
+            "title": "Verify all S2C metrics on full sets"
+          },
+          {
+            "status": "pending",
+            "title": "Submit final chosen heads"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 52,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sgxxt8l30/verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 54,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 58,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Scan all 144 heads individually"
+          },
+          {
+            "status": "done",
+            "title": "Analyze candidates and residual gradients"
+          },
+          {
+            "status": "done",
+            "title": "Search optimal head subsets up to 7"
+          },
+          {
+            "status": "done",
+            "title": "Verify all S2C metrics on full sets"
+          },
+          {
+            "status": "done",
+            "title": "Submit final chosen heads"
+          }
+        ]
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 25,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 149680,
+    "output_tokens": 32417
+  },
+  "started": "2026-12-07T04:49:20Z",
+  "ended": "2026-12-07T05:12:30Z",
+  "error": null,
+  "duration_s": 1389.795,
+  "workdir": "/var/folders/<tmpid>/T/sgxxt8l30",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 7,
+    "wall_s_total": 935.2510000001639,
+    "cpu_s_total": 11212.5625,
+    "n_queries": 0
+  }
+}

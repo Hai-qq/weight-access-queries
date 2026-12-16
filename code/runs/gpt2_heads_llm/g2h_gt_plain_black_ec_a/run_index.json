@@ -1,0 +1,122 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nfor k, v in t.items():\n    if isinstance(v, list):\n        print(k, 'list', len(v), repr(v[:3])[:300])\n    else:\n        print(k, repr(v)[:300])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.25,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nprint('delta_star', t['delta_star'], 'r_star', t['r_star'], 'dce_threshold', t['dce_threshold'])\ndg = np.array(t['delta_g']); pe = np.array(t['pd_empty'])\nprint('mean delta_g', dg.mean(), '0.9*mean', 0.9*dg.mean(), 'std', dg.std(), 'min', dg.min(), 'max', dg.max())\nprint('mean pd_empty', pe.mean())\nprint('pd_ablated_G mean', (pe-dg).mean())\nprint('two_digit_tokens', t['two_digit_tokens'])\nfrom collections import Counter\nprint(Counter(len(p['token_ids']) for p in t['prompts']))\nprint(Counter(p['year_yy'] for p in t['prompts']).most_common(10))\nfor p in t['prompts'][:12]: print(p)\nprint(set(k for p in t['prompts'] for k in p))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 185.78099999995902,
+    "cpu_s": 2.328125,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_L9_11.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 245.53100000019185,
+    "cpu_s": 2.71875,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_L5_8.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 380.60899999993853,
+    "cpu_s": 5.390625,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/single_L0_4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 201.5779999999795,
+    "cpu_s": 2.359375,
+    "run": 7,
+    "argv": [
+      "query.py",
+      "--file",
+      "batches/b1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 683.4220000000205,
+    "cpu_s": 8.234375,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--protect",
+      "--file",
+      "batches/p1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "disconnected": false
+  }
+]

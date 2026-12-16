@@ -1,0 +1,2458 @@
+{
+  "mode": "计分",
+  "thresholds": {
+    "LG1": {
+      "holds_max": 3,
+      "partial_max": 7,
+      "median_max": 198
+    },
+    "LG2": {
+      "holds_max": 0,
+      "partial_max": 2
+    },
+    "LG3": {
+      "holds_min": 8,
+      "median_max": 208,
+      "partial_min": 6
+    },
+    "LG4": {
+      "holds_min": 3,
+      "partial_min": 1
+    },
+    "LG5": {
+      "holds_max": 0,
+      "partial_max": 1
+    },
+    "LG6": {
+      "holds_min": 5,
+      "partial_min": 2
+    }
+  },
+  "LG0": {
+    "verdict": "通过",
+    "reference_checks": {
+      "eval": {
+        "circuit": "gt",
+        "n": 29,
+        "max_abs_diff": 0.0,
+        "passed": true
+      },
+      "seed200": {
+        "circuit": "ioi",
+        "n": 22,
+        "max_abs_diff": 0.0,
+        "passed": true
+      }
+    }
+  },
+  "verdicts": {
+    "LG1": {
+      "verdict": "成立",
+      "runs": 10,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG2": {
+      "verdict": "成立",
+      "runs": 10,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG3": {
+      "verdict": "成立",
+      "runs": 10,
+      "successes": 10,
+      "median_billed": 97.0,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG4": {
+      "verdict": "成立",
+      "runs": 10,
+      "successes": 4,
+      "median_billed": 253.0,
+      "missing": 0,
+      "extra": 0
+    },
+    "LG5": {
+      "verdict": "成立",
+      "runs": 10,
+      "successes": 0,
+      "median_billed": null,
+      "missing": 0,
+      "extra": 0,
+      "ioi_ir2": {
+        "verdict": "成立",
+        "median_billed": 73.5
+      }
+    },
+    "LG6": {
+      "verdict": "成立",
+      "runs": {
+        "gt/raw": 10,
+        "gt/r0.1": 10,
+        "ioi/raw": 10,
+        "ioi/r0.1": 10
+      },
+      "drops": {
+        "gt": 10,
+        "ioi": 0
+      }
+    }
+  },
+  "K1": {
+    "verdict": "通过",
+    "checked": 74,
+    "failed": []
+  },
+  "K2": {
+    "verdict": "通过",
+    "details": [
+      {
+        "circuit": "gt",
+        "seed": 0,
+        "match": true,
+        "actual": {
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "total_billed": 60
+        },
+        "expected": {
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "total_billed": 60
+        }
+      },
+      {
+        "circuit": "gt",
+        "seed": 1,
+        "match": true,
+        "actual": {
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "total_billed": 66
+        },
+        "expected": {
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "total_billed": 66
+        }
+      },
+      {
+        "circuit": "ioi",
+        "seed": 0,
+        "match": true,
+        "actual": {
+          "final_set": [
+            "3.0",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.6"
+          ],
+          "total_billed": 257
+        },
+        "expected": {
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "7.3",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.6"
+          ],
+          "total_billed": 257
+        }
+      },
+      {
+        "circuit": "ioi",
+        "seed": 1,
+        "match": true,
+        "actual": {
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.0",
+            "6.9",
+            "7.3",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0",
+            "10.6"
+          ],
+          "total_billed": 80
+        },
+        "expected": {
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "10.0",
+            "10.6",
+            "6.0"
+          ],
+          "total_billed": 80
+        }
+      }
+    ]
+  },
+  "K3": "见 tests/test_gpt2_ladder.py",
+  "descriptions": {
+    "gt/raw": {
+      "n": 10,
+      "successes": 10,
+      "censored": 0,
+      "successful_billed": {
+        "min": 58,
+        "q1": 63.0,
+        "median": 66.0,
+        "q3": 68.0,
+        "max": 76
+      },
+      "censored_median_billed": 66.0,
+      "first_o_billed": {
+        "min": 57,
+        "q1": 62.0,
+        "median": 65.0,
+        "q3": 66.5,
+        "max": 75
+      },
+      "restart_distribution": {
+        "0": 10
+      },
+      "runs": [
+        {
+          "run_id": "group_split_s7_seed0",
+          "success": true,
+          "total_billed": 60,
+          "first_o_billed": 59,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed1",
+          "success": true,
+          "total_billed": 66,
+          "first_o_billed": 65,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed2",
+          "success": true,
+          "total_billed": 68,
+          "first_o_billed": 67,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed3",
+          "success": true,
+          "total_billed": 74,
+          "first_o_billed": 65,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed4",
+          "success": true,
+          "total_billed": 58,
+          "first_o_billed": 57,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed5",
+          "success": true,
+          "total_billed": 68,
+          "first_o_billed": 67,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed6",
+          "success": true,
+          "total_billed": 66,
+          "first_o_billed": 65,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed7",
+          "success": true,
+          "total_billed": 76,
+          "first_o_billed": 75,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed8",
+          "success": true,
+          "total_billed": 63,
+          "first_o_billed": 62,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        },
+        {
+          "run_id": "group_split_s7_seed9",
+          "success": true,
+          "total_billed": 63,
+          "first_o_billed": 62,
+          "n_restarts": 0,
+          "final_set": [
+            "5.1",
+            "5.5",
+            "6.9",
+            "7.10",
+            "8.11",
+            "9.1",
+            "10.7"
+          ],
+          "overlap_with_G": 6
+        }
+      ]
+    },
+    "gt/r0.1": {
+      "n": 10,
+      "successes": 0,
+      "censored": 10,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "3": 10
+      },
+      "runs": [
+        {
+          "run_id": "r0.1_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "6.0",
+            "6.1",
+            "6.9",
+            "7.4",
+            "7.10",
+            "8.8",
+            "9.1"
+          ],
+          "overlap_with_G": 4
+        },
+        {
+          "run_id": "r0.1_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "2.4",
+            "2.6",
+            "6.7",
+            "7.10",
+            "9.1",
+            "9.9",
+            "10.11"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "4.10",
+            "5.2",
+            "7.10",
+            "8.8",
+            "9.1",
+            "9.4",
+            "9.7"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed3",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "3.5",
+            "5.3",
+            "5.4",
+            "6.5",
+            "7.6",
+            "7.10",
+            "9.1"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed4",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "4.7",
+            "5.4",
+            "7.10",
+            "9.0",
+            "9.1",
+            "10.3",
+            "11.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed5",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.8",
+            "7.9",
+            "7.10",
+            "8.4",
+            "8.10",
+            "9.1",
+            "11.10"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed6",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.8",
+            "3.6",
+            "4.0",
+            "5.4",
+            "7.10",
+            "9.1",
+            "9.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed7",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.5",
+            "2.1",
+            "2.5",
+            "4.5",
+            "7.10",
+            "9.1",
+            "10.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed8",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.2",
+            "0.10",
+            "2.11",
+            "4.0",
+            "7.10",
+            "8.5",
+            "9.1"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed9",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.8",
+            "2.3",
+            "2.10",
+            "3.7",
+            "7.10",
+            "8.9",
+            "9.1"
+          ],
+          "overlap_with_G": 2
+        }
+      ]
+    },
+    "gt/r0.5": {
+      "n": 10,
+      "successes": 0,
+      "censored": 10,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "3": 10
+      },
+      "runs": [
+        {
+          "run_id": "r0.5_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.4",
+            "3.8",
+            "3.11",
+            "6.1",
+            "9.7",
+            "10.3",
+            "10.4"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.11",
+            "6.0",
+            "6.10",
+            "8.9",
+            "9.8",
+            "10.4",
+            "11.6"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.4",
+            "5.7",
+            "7.1",
+            "8.8",
+            "9.1",
+            "9.5",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.5_seed3",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.4",
+            "1.7",
+            "2.0",
+            "5.4",
+            "6.8",
+            "8.10",
+            "10.10"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed4",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.0",
+            "0.6",
+            "3.1",
+            "4.6",
+            "7.9",
+            "10.2",
+            "11.11"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed5",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.0",
+            "2.1",
+            "5.3",
+            "8.5",
+            "9.4",
+            "9.11",
+            "11.4"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed6",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.5",
+            "0.7",
+            "1.11",
+            "4.11",
+            "5.1",
+            "9.1",
+            "11.4"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.5_seed7",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "2.3",
+            "2.7",
+            "6.4",
+            "7.8",
+            "9.4",
+            "9.11",
+            "10.10"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed8",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "1.4",
+            "3.0",
+            "4.5",
+            "6.5",
+            "8.11",
+            "9.9",
+            "10.8"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "r0.5_seed9",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 3,
+          "final_set": [
+            "0.7",
+            "3.0",
+            "3.4",
+            "5.0",
+            "9.10",
+            "10.0",
+            "10.7"
+          ],
+          "overlap_with_G": 0
+        }
+      ]
+    },
+    "gt/binary": {
+      "n": 10,
+      "successes": 0,
+      "censored": 10,
+      "successful_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": null,
+        "q1": null,
+        "median": null,
+        "q3": null,
+        "max": null
+      },
+      "restart_distribution": {
+        "0": 10
+      },
+      "runs": [
+        {
+          "run_id": "binary_legacy0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "0.3",
+            "1.9",
+            "4.7",
+            "5.11",
+            "9.0",
+            "10.11",
+            "11.1"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_legacy1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "1.2",
+            "2.2",
+            "4.11",
+            "10.2",
+            "10.3",
+            "10.4",
+            "11.10"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_legacy2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "1.9",
+            "3.6",
+            "4.5",
+            "6.8",
+            "10.8",
+            "11.3",
+            "11.4"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "0.7",
+            "1.1",
+            "2.3",
+            "3.5",
+            "4.3",
+            "5.7",
+            "7.5"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "0.6",
+            "2.6",
+            "5.5",
+            "6.1",
+            "9.9",
+            "10.1",
+            "10.10"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "1.9",
+            "2.7",
+            "3.7",
+            "6.0",
+            "7.3",
+            "7.4",
+            "9.6"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_seed3",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "4.0",
+            "6.10",
+            "8.2",
+            "8.7",
+            "9.7",
+            "11.1",
+            "11.8"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_seed4",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "1.9",
+            "4.10",
+            "5.2",
+            "7.6",
+            "9.1",
+            "10.8",
+            "11.2"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_seed5",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "0.7",
+            "2.5",
+            "4.0",
+            "8.3",
+            "8.4",
+            "10.4",
+            "11.0"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_seed6",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": null,
+          "n_restarts": 0,
+          "final_set": [
+            "0.1",
+            "0.9",
+            "0.10",
+            "3.10",
+            "5.5",
+            "7.10",
+            "9.5"
+          ],
+          "overlap_with_G": 2
+        }
+      ]
+    },
+    "ioi/raw": {
+      "n": 10,
+      "successes": 10,
+      "censored": 0,
+      "successful_billed": {
+        "min": 80,
+        "q1": 83.5,
+        "median": 104.0,
+        "q3": 225.0,
+        "max": 269
+      },
+      "censored_median_billed": 104.0,
+      "first_o_billed": {
+        "min": 70,
+        "q1": 80.0,
+        "median": 84.0,
+        "q3": 93.0,
+        "max": 106
+      },
+      "restart_distribution": {
+        "0": 10
+      },
+      "runs": [
+        {
+          "run_id": "group_split_s11_seed0",
+          "success": true,
+          "total_billed": 257,
+          "first_o_billed": 78,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "7.3",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.6"
+          ],
+          "overlap_with_G": 4
+        },
+        {
+          "run_id": "group_split_s11_seed1",
+          "success": true,
+          "total_billed": 80,
+          "first_o_billed": 70,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "10.0",
+            "10.6",
+            "6.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed2",
+          "success": true,
+          "total_billed": 269,
+          "first_o_billed": 86,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed3",
+          "success": true,
+          "total_billed": 180,
+          "first_o_billed": 94,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed4",
+          "success": true,
+          "total_billed": 101,
+          "first_o_billed": 100,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "5.9",
+            "9.7",
+            "10.0",
+            "10.6",
+            "6.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed5",
+          "success": true,
+          "total_billed": 81,
+          "first_o_billed": 80,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0",
+            "5.8"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed6",
+          "success": true,
+          "total_billed": 91,
+          "first_o_billed": 90,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0",
+            "6.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed7",
+          "success": true,
+          "total_billed": 81,
+          "first_o_billed": 80,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.6"
+          ],
+          "overlap_with_G": 4
+        },
+        {
+          "run_id": "group_split_s11_seed8",
+          "success": true,
+          "total_billed": 107,
+          "first_o_billed": 106,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0",
+            "0.10"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "group_split_s11_seed9",
+          "success": true,
+          "total_billed": 240,
+          "first_o_billed": 82,
+          "n_restarts": 0,
+          "final_set": [
+            "8.6",
+            "8.10",
+            "5.5",
+            "7.9",
+            "3.0",
+            "6.9",
+            "7.3",
+            "5.9",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        }
+      ]
+    },
+    "ioi/r0.1": {
+      "n": 10,
+      "successes": 10,
+      "censored": 0,
+      "successful_billed": {
+        "min": 83,
+        "q1": 86.5,
+        "median": 97.0,
+        "q3": 122.0,
+        "max": 280
+      },
+      "censored_median_billed": 97.0,
+      "first_o_billed": {
+        "min": 78,
+        "q1": 82.5,
+        "median": 88.0,
+        "q3": 94.0,
+        "max": 112
+      },
+      "restart_distribution": {
+        "0": 10
+      },
+      "runs": [
+        {
+          "run_id": "r0.1_seed0",
+          "success": true,
+          "total_billed": 280,
+          "first_o_billed": 86,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed1",
+          "success": true,
+          "total_billed": 95,
+          "first_o_billed": 94,
+          "n_restarts": 0,
+          "final_set": [
+            "0.10",
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed2",
+          "success": true,
+          "total_billed": 263,
+          "first_o_billed": 78,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "6.0",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed3",
+          "success": true,
+          "total_billed": 125,
+          "first_o_billed": 94,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed4",
+          "success": true,
+          "total_billed": 113,
+          "first_o_billed": 112,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.8",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.1_seed5",
+          "success": true,
+          "total_billed": 83,
+          "first_o_billed": 82,
+          "n_restarts": 0,
+          "final_set": [
+            "5.5",
+            "5.8",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed6",
+          "success": true,
+          "total_billed": 99,
+          "first_o_billed": 98,
+          "n_restarts": 0,
+          "final_set": [
+            "0.10",
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "r0.1_seed7",
+          "success": true,
+          "total_billed": 91,
+          "first_o_billed": 90,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "6.9",
+            "7.3",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.10"
+          ],
+          "overlap_with_G": 4
+        },
+        {
+          "run_id": "r0.1_seed8",
+          "success": true,
+          "total_billed": 83,
+          "first_o_billed": 82,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "9.9",
+            "10.0",
+            "10.10"
+          ],
+          "overlap_with_G": 4
+        },
+        {
+          "run_id": "r0.1_seed9",
+          "success": true,
+          "total_billed": 85,
+          "first_o_billed": 84,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "5.8",
+            "5.9",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        }
+      ]
+    },
+    "ioi/r0.5": {
+      "n": 10,
+      "successes": 4,
+      "censored": 6,
+      "successful_billed": {
+        "min": 103,
+        "q1": 109.0,
+        "median": 253.0,
+        "q3": 456.25,
+        "max": 640
+      },
+      "censored_median_billed": "+∞",
+      "first_o_billed": {
+        "min": 80,
+        "q1": 87.0,
+        "median": 95.0,
+        "q3": 108.0,
+        "max": 118
+      },
+      "restart_distribution": {
+        "0": 2,
+        "1": 1,
+        "2": 1,
+        "3": 6
+      },
+      "runs": [
+        {
+          "run_id": "r0.5_seed0",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 100,
+          "n_restarts": 3,
+          "final_set": [
+            "0.11",
+            "3.0",
+            "4.2",
+            "4.10",
+            "5.5",
+            "6.9",
+            "7.5",
+            "7.9",
+            "8.6",
+            "8.10",
+            "10.1"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "r0.5_seed1",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 84,
+          "n_restarts": 3,
+          "final_set": [
+            "1.8",
+            "3.0",
+            "3.3",
+            "3.6",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "11.7"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed2",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 86,
+          "n_restarts": 3,
+          "final_set": [
+            "1.6",
+            "2.4",
+            "3.0",
+            "3.2",
+            "3.10",
+            "4.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed3",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 90,
+          "n_restarts": 3,
+          "final_set": [
+            "3.0",
+            "3.6",
+            "4.10",
+            "5.1",
+            "5.5",
+            "7.3",
+            "7.9",
+            "8.1",
+            "8.6",
+            "8.10",
+            "11.6"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed4",
+          "success": true,
+          "total_billed": 111,
+          "first_o_billed": 110,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.5",
+            "6.6",
+            "6.9",
+            "7.2",
+            "7.3",
+            "7.6",
+            "7.9",
+            "8.6",
+            "10.10",
+            "11.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "r0.5_seed5",
+          "success": true,
+          "total_billed": 395,
+          "first_o_billed": 112,
+          "n_restarts": 1,
+          "final_set": [
+            "3.11",
+            "4.4",
+            "5.2",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "11.3",
+            "11.8",
+            "11.9"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "r0.5_seed6",
+          "success": true,
+          "total_billed": 103,
+          "first_o_billed": 102,
+          "n_restarts": 0,
+          "final_set": [
+            "3.0",
+            "5.4",
+            "5.5",
+            "6.8",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "8.11",
+            "11.3"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed7",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 118,
+          "n_restarts": 3,
+          "final_set": [
+            "1.2",
+            "3.0",
+            "3.11",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.7",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.11"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed8",
+          "success": false,
+          "total_billed": 1000,
+          "first_o_billed": 90,
+          "n_restarts": 3,
+          "final_set": [
+            "1.2",
+            "3.0",
+            "5.5",
+            "6.6",
+            "6.9",
+            "7.2",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.1"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "r0.5_seed9",
+          "success": true,
+          "total_billed": 640,
+          "first_o_billed": 80,
+          "n_restarts": 2,
+          "final_set": [
+            "0.9",
+            "3.0",
+            "5.5",
+            "6.9",
+            "7.3",
+            "7.9",
+            "8.6",
+            "8.10",
+            "9.3",
+            "11.9",
+            "11.11"
+          ],
+          "overlap_with_G": 1
+        }
+      ]
+    },
+    "ioi/binary": {
+      "n": 30,
+      "successes": 30,
+      "censored": 0,
+      "successful_billed": {
+        "min": 4,
+        "q1": 42.5,
+        "median": 73.5,
+        "q3": 159.75,
+        "max": 409
+      },
+      "censored_median_billed": 73.5,
+      "first_o_billed": {
+        "min": 1,
+        "q1": 4.0,
+        "median": 6.5,
+        "q3": 10.75,
+        "max": 60
+      },
+      "restart_distribution": {
+        "0": 30
+      },
+      "runs": [
+        {
+          "run_id": "binary_random_seed0",
+          "success": true,
+          "total_billed": 40,
+          "first_o_billed": 9,
+          "n_restarts": 0,
+          "final_set": [
+            "1.10",
+            "4.3",
+            "4.7",
+            "6.5",
+            "6.11",
+            "7.9",
+            "8.10",
+            "9.2",
+            "10.0",
+            "11.4",
+            "11.5"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed8",
+          "success": true,
+          "total_billed": 74,
+          "first_o_billed": 8,
+          "n_restarts": 0,
+          "final_set": [
+            "2.6",
+            "3.9",
+            "3.11",
+            "4.0",
+            "4.7",
+            "5.8",
+            "6.2",
+            "6.3",
+            "8.10",
+            "9.7",
+            "10.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed16",
+          "success": true,
+          "total_billed": 104,
+          "first_o_billed": 17,
+          "n_restarts": 0,
+          "final_set": [
+            "1.0",
+            "1.3",
+            "4.8",
+            "5.8",
+            "5.11",
+            "6.9",
+            "7.2",
+            "8.4",
+            "8.6",
+            "10.0",
+            "10.1"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed24",
+          "success": true,
+          "total_billed": 6,
+          "first_o_billed": 5,
+          "n_restarts": 0,
+          "final_set": [
+            "2.10",
+            "3.0",
+            "3.7",
+            "4.0",
+            "5.7",
+            "5.9",
+            "6.9",
+            "7.4",
+            "8.6",
+            "10.3",
+            "11.2"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed1",
+          "success": true,
+          "total_billed": 62,
+          "first_o_billed": 29,
+          "n_restarts": 0,
+          "final_set": [
+            "2.2",
+            "5.9",
+            "5.11",
+            "6.0",
+            "6.4",
+            "6.7",
+            "7.4",
+            "7.9",
+            "8.2",
+            "8.8",
+            "10.0"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed9",
+          "success": true,
+          "total_billed": 409,
+          "first_o_billed": 4,
+          "n_restarts": 0,
+          "final_set": [
+            "1.10",
+            "2.1",
+            "3.2",
+            "3.4",
+            "3.9",
+            "3.11",
+            "5.8",
+            "8.6",
+            "9.7",
+            "10.0",
+            "11.9"
+          ],
+          "overlap_with_G": 3
+        },
+        {
+          "run_id": "binary_random_seed17",
+          "success": true,
+          "total_billed": 73,
+          "first_o_billed": 10,
+          "n_restarts": 0,
+          "final_set": [
+            "0.4",
+            "5.3",
+            "6.1",
+            "8.2",
+            "8.6",
+            "8.8",
+            "8.10",
+            "9.2",
+            "9.4",
+            "10.0",
+            "11.8"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed25",
+          "success": true,
+          "total_billed": 188,
+          "first_o_billed": 8,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "2.7",
+            "3.0",
+            "3.8",
+            "4.7",
+            "4.10",
+            "5.6",
+            "7.4",
+            "8.6",
+            "8.11",
+            "11.2"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed2",
+          "success": true,
+          "total_billed": 74,
+          "first_o_billed": 8,
+          "n_restarts": 0,
+          "final_set": [
+            "0.10",
+            "1.4",
+            "2.4",
+            "3.4",
+            "5.3",
+            "5.9",
+            "7.9",
+            "8.6",
+            "8.7",
+            "11.7",
+            "11.11"
+          ],
+          "overlap_with_G": 0
+        },
+        {
+          "run_id": "binary_random_seed10",
+          "success": true,
+          "total_billed": 308,
+          "first_o_billed": 3,
+          "n_restarts": 0,
+          "final_set": [
+            "1.8",
+            "2.3",
+            "4.5",
+            "6.7",
+            "6.9",
+            "8.3",
+            "8.4",
+            "8.6",
+            "9.9",
+            "10.0",
+            "11.8"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed18",
+          "success": true,
+          "total_billed": 132,
+          "first_o_billed": 60,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "2.10",
+            "3.0",
+            "4.6",
+            "4.10",
+            "5.5",
+            "7.2",
+            "7.8",
+            "8.0",
+            "9.4",
+            "10.0"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed26",
+          "success": true,
+          "total_billed": 347,
+          "first_o_billed": 11,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "3.6",
+            "5.2",
+            "5.11",
+            "6.0",
+            "7.9",
+            "8.6",
+            "10.0",
+            "10.2",
+            "10.4",
+            "10.9"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed3",
+          "success": true,
+          "total_billed": 369,
+          "first_o_billed": 5,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "2.0",
+            "2.3",
+            "3.0",
+            "5.1",
+            "5.5",
+            "6.8",
+            "7.9",
+            "8.9",
+            "10.1",
+            "11.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed11",
+          "success": true,
+          "total_billed": 94,
+          "first_o_billed": 24,
+          "n_restarts": 0,
+          "final_set": [
+            "1.3",
+            "2.8",
+            "4.0",
+            "4.10",
+            "5.8",
+            "6.0",
+            "8.6",
+            "8.10",
+            "9.11",
+            "10.8",
+            "11.2"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed19",
+          "success": true,
+          "total_billed": 173,
+          "first_o_billed": 1,
+          "n_restarts": 0,
+          "final_set": [
+            "3.2",
+            "4.8",
+            "5.5",
+            "5.6",
+            "7.3",
+            "8.5",
+            "9.3",
+            "10.0",
+            "10.5",
+            "11.0",
+            "11.8"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed27",
+          "success": true,
+          "total_billed": 248,
+          "first_o_billed": 1,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "2.4",
+            "3.4",
+            "4.6",
+            "4.8",
+            "5.1",
+            "7.9",
+            "7.10",
+            "8.10",
+            "9.9",
+            "11.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed4",
+          "success": true,
+          "total_billed": 106,
+          "first_o_billed": 39,
+          "n_restarts": 0,
+          "final_set": [
+            "0.11",
+            "2.2",
+            "4.7",
+            "6.9",
+            "7.1",
+            "8.6",
+            "8.9",
+            "8.10",
+            "9.10",
+            "10.0",
+            "10.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed12",
+          "success": true,
+          "total_billed": 98,
+          "first_o_billed": 10,
+          "n_restarts": 0,
+          "final_set": [
+            "0.8",
+            "2.6",
+            "4.0",
+            "4.8",
+            "5.5",
+            "5.8",
+            "7.9",
+            "8.9",
+            "9.7",
+            "10.11",
+            "11.2"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed20",
+          "success": true,
+          "total_billed": 70,
+          "first_o_billed": 2,
+          "n_restarts": 0,
+          "final_set": [
+            "1.6",
+            "2.5",
+            "4.7",
+            "6.4",
+            "6.8",
+            "7.7",
+            "7.9",
+            "8.10",
+            "9.11",
+            "11.2",
+            "11.4"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed28",
+          "success": true,
+          "total_billed": 50,
+          "first_o_billed": 9,
+          "n_restarts": 0,
+          "final_set": [
+            "1.3",
+            "1.4",
+            "3.5",
+            "3.6",
+            "5.5",
+            "6.0",
+            "7.3",
+            "8.8",
+            "8.10",
+            "9.5",
+            "11.2"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed5",
+          "success": true,
+          "total_billed": 56,
+          "first_o_billed": 28,
+          "n_restarts": 0,
+          "final_set": [
+            "1.8",
+            "1.11",
+            "2.10",
+            "3.7",
+            "4.2",
+            "4.6",
+            "5.5",
+            "6.9",
+            "6.10",
+            "8.3",
+            "10.0"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed13",
+          "success": true,
+          "total_billed": 5,
+          "first_o_billed": 4,
+          "n_restarts": 0,
+          "final_set": [
+            "0.9",
+            "3.2",
+            "4.2",
+            "4.3",
+            "4.7",
+            "6.4",
+            "6.7",
+            "8.6",
+            "10.0",
+            "11.4",
+            "11.9"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed21",
+          "success": true,
+          "total_billed": 7,
+          "first_o_billed": 4,
+          "n_restarts": 0,
+          "final_set": [
+            "0.5",
+            "1.9",
+            "2.9",
+            "7.5",
+            "7.8",
+            "8.2",
+            "8.6",
+            "8.10",
+            "10.0",
+            "10.6",
+            "10.8"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed29",
+          "success": true,
+          "total_billed": 58,
+          "first_o_billed": 1,
+          "n_restarts": 0,
+          "final_set": [
+            "0.4",
+            "1.5",
+            "1.7",
+            "2.8",
+            "2.10",
+            "3.5",
+            "7.2",
+            "8.6",
+            "10.0",
+            "11.3",
+            "11.5"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed6",
+          "success": true,
+          "total_billed": 4,
+          "first_o_billed": 3,
+          "n_restarts": 0,
+          "final_set": [
+            "1.1",
+            "2.8",
+            "3.8",
+            "4.1",
+            "6.9",
+            "7.5",
+            "7.9",
+            "8.10",
+            "11.2",
+            "11.6",
+            "11.8"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed14",
+          "success": true,
+          "total_billed": 6,
+          "first_o_billed": 5,
+          "n_restarts": 0,
+          "final_set": [
+            "0.7",
+            "1.9",
+            "3.10",
+            "4.4",
+            "5.8",
+            "6.11",
+            "7.4",
+            "8.6",
+            "10.0",
+            "10.1",
+            "11.0"
+          ],
+          "overlap_with_G": 2
+        },
+        {
+          "run_id": "binary_random_seed22",
+          "success": true,
+          "total_billed": 25,
+          "first_o_billed": 17,
+          "n_restarts": 0,
+          "final_set": [
+            "2.2",
+            "3.6",
+            "3.10",
+            "5.1",
+            "5.5",
+            "6.0",
+            "6.7",
+            "7.3",
+            "8.0",
+            "8.10",
+            "10.0"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed7",
+          "success": true,
+          "total_billed": 169,
+          "first_o_billed": 3,
+          "n_restarts": 0,
+          "final_set": [
+            "5.9",
+            "6.5",
+            "6.9",
+            "7.3",
+            "8.6",
+            "8.8",
+            "8.10",
+            "9.2",
+            "10.0",
+            "10.3",
+            "10.9"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed15",
+          "success": true,
+          "total_billed": 25,
+          "first_o_billed": 5,
+          "n_restarts": 0,
+          "final_set": [
+            "1.5",
+            "3.6",
+            "4.4",
+            "5.9",
+            "6.1",
+            "6.5",
+            "8.3",
+            "8.6",
+            "9.0",
+            "9.1",
+            "10.9"
+          ],
+          "overlap_with_G": 1
+        },
+        {
+          "run_id": "binary_random_seed23",
+          "success": true,
+          "total_billed": 64,
+          "first_o_billed": 5,
+          "n_restarts": 0,
+          "final_set": [
+            "0.2",
+            "2.9",
+            "5.1",
+            "5.6",
+            "7.1",
+            "7.9",
+            "8.6",
+            "8.10",
+            "10.8",
+            "10.9",
+            "11.3"
+          ],
+          "overlap_with_G": 0
+        }
+      ]
+    }
+  },
+  "visibility": {
+    "gt": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 78,
+          "negative": 66
+        },
+        "r0.1": {
+          "positive": 2,
+          "negative": 0
+        },
+        "r0.5": {
+          "positive": 0,
+          "negative": 0
+        }
+      }
+    },
+    "ioi": {
+      "profiled_heads": 144,
+      "unprofiled_heads": 0,
+      "counts": {
+        "raw": {
+          "positive": 76,
+          "negative": 68
+        },
+        "r0.1": {
+          "positive": 21,
+          "negative": 6
+        },
+        "r0.5": {
+          "positive": 7,
+          "negative": 3
+        }
+      },
+      "delta_g": 1.8813002691827183
+    }
+  },
+  "gt_binary_rate": {
+    "samples": 10000,
+    "successes": 0,
+    "rate": 0.0,
+    "wilson_95_upper": 0.00038399837067659573,
+    "expected_queries_lower": 2604.1777162700573,
+    "historical_samples": 3000,
+    "budget_exhausted_at_protect": 0
+  },
+  "heldout": {
+    "gt": {
+      "n": 10,
+      "successes": 10,
+      "missing": 0,
+      "stale": 0
+    },
+    "ioi": {
+      "n": 54,
+      "successes": 25,
+      "missing": 0,
+      "stale": 0
+    }
+  },
+  "scored_missing": {}
+}

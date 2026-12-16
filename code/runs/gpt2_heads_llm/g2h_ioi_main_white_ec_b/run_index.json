@@ -1,0 +1,270 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.7030000002123415,
+    "cpu_s": 3.921875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport os, sys, platform\nprint(sys.version)\nprint(platform.platform())\nprint('cwd', os.getcwd())\nprint(os.listdir('.'))\nimport torch, transformers, numpy, scipy\nprint('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'mps', getattr(torch.backends,'mps',None) and torch.backends.mps.is_available())\nprint('threads', torch.get_num_threads(), 'cpus', os.cpu_count())\nprint('transformers', transformers.__version__, 'numpy', numpy.__version__, 'scipy', scipy.__version__)\nfor root in ['gpt2', '../gpt2', os.path.expanduser('~/gpt2')]:\n    if os.path.isdir(root):\n        print(root, os.listdir(root))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 60.32799999997951,
+    "cpu_s": 418.046875,
+    "run": 2,
+    "argv": [
+      "s01_check.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 101.73499999986961,
+    "cpu_s": 835.078125,
+    "run": 3,
+    "argv": [
+      "s02_bench.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.7969999997876585,
+    "cpu_s": 3.84375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport inspect\nfrom transformers.models.gpt2 import modeling_gpt2 as m\nprint(inspect.getsource(m.GPT2Attention.forward))\nprint(inspect.getsource(m.GPT2Block.forward))\nsrc = inspect.getsource(m.GPT2Model.forward)\nprint(src)\nprint(inspect.getsource(m.eager_attention_forward))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 76.73399999993853,
+    "cpu_s": 513.8125,
+    "run": 5,
+    "argv": [
+      "s03_verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 21.765999999828637,
+    "cpu_s": 96.171875,
+    "run": 6,
+    "argv": [
+      "s04_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 360.4680000001099,
+    "cpu_s": 2966.953125,
+    "run": 7,
+    "argv": [
+      "s04_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 17.32799999997951,
+    "cpu_s": 101.09375,
+    "run": 8,
+    "argv": [
+      "s05_roles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.813000000081956,
+    "cpu_s": 5.671875,
+    "run": 9,
+    "argv": [
+      "s06_tables.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 311.125,
+    "cpu_s": 2395.609375,
+    "run": 10,
+    "argv": [
+      "evalsets.py",
+      "sets/role1.json",
+      "--dce",
+      "256"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.687000000150874,
+    "cpu_s": 5.5625,
+    "run": 11,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 30.937000000150874,
+    "cpu_s": 166.359375,
+    "run": 12,
+    "argv": [
+      "s07_verify_pool.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 757.688000000082,
+    "cpu_s": 5661.46875,
+    "run": 13,
+    "argv": [
+      "search.py",
+      "r_from7",
+      "r",
+      "--pool",
+      "sets/pool1.json",
+      "--start",
+      "8.4,7.9,8.3,7.4,9.5,9.10,10.11",
+      "--budget",
+      "700"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 206.9220000000205,
+    "cpu_s": 1450.4375,
+    "run": 14,
+    "argv": [
+      "evalsets.py",
+      "sets/cand1.json",
+      "--dce",
+      "256"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 568.6720000000205,
+    "cpu_s": 4476.78125,
+    "run": 15,
+    "argv": [
+      "search2.py",
+      "mse_from11",
+      "mse",
+      "--pool",
+      "all",
+      "--start",
+      "8.4,7.9,8.3,7.4,9.5,9.10,10.11,11.0,11.6,10.10,10.5",
+      "--maxsize",
+      "40",
+      "--budget",
+      "560",
+      "--nsub",
+      "16",
+      "--topk",
+      "6"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 621.9220000000205,
+    "cpu_s": 3716.609375,
+    "run": 16,
+    "argv": [
+      "search2.py",
+      "mse_from11",
+      "mse",
+      "--pool",
+      "all",
+      "--maxsize",
+      "40",
+      "--budget",
+      "580",
+      "--nsub",
+      "16",
+      "--topk",
+      "6"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 42.0,
+    "cpu_s": 197.09375,
+    "run": 17,
+    "argv": [
+      "evalsets.py",
+      "sets/hyp1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 190.90599999995902,
+    "cpu_s": 1130.171875,
+    "run": 18,
+    "argv": [
+      "s08_subsets.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 155.23400000017136,
+    "cpu_s": 1099.828125,
+    "run": 19,
+    "argv": [
+      "evalsets.py",
+      "sets/final1.json",
+      "--dce",
+      "256"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 268.23399999993853,
+    "cpu_s": 2121.078125,
+    "run": 20,
+    "argv": [
+      "s09_final_hf.py",
+      "sets/final2.json",
+      "--variants"
+    ],
+    "disconnected": false
+  }
+]

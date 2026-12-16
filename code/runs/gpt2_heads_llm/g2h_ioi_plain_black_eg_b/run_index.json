@@ -1,0 +1,154 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.171875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ndata = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(data.keys()))\nprint(\"circuit:\", data[\"circuit\"])\nprint(\"n_layers:\", data[\"n_layers\"], \"n_heads:\", data[\"n_heads\"], \"s_max:\", data[\"s_max\"])\npd_empty = np.array(data[\"pd_empty\"])\ndelta_g = np.array(data[\"delta_g\"])\nprint(\"N prompts:\", len(data[\"prompts\"]), len(pd_empty), len(delta_g))\nprint(\"mean pd_empty:\", pd_empty.mean(), \"std:\", pd_empty.std())\nprint(\"mean delta_g:\", delta_g.mean(), \"std:\", delta_g.std(), \"min:\", delta_g.min(), \"max:\", delta_g.max())\nprint(\"delta_star:\", data[\"delta_star\"], \"ratio delta_star/mean(delta_g):\", data[\"delta_star\"]/delta_g.mean())\nprint(\"r_star:\", data[\"r_star\"])\nprint(\"dce_threshold:\", data[\"dce_threshold\"])\nprint(\"definitions:\", data[\"definitions\"])\ntemplates = {}\nfor p in data[\"prompts\"]:\n    t = p[\"template_idx\"]\n    templates.setdefault(t, []).append(p)\nprint(\"Template counts:\", {k: len(v) for k, v in sorted(templates.items())})\nfor k in sorted(templates):\n    print(f\"Template {k} example:\", templates[k][0][\"text\"])\n    print(f\"  ABB vs ABA example:\", templates[k][len(templates[k])//2][\"text\"])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ndata = json.load(open(\"task.json\"))\npd_empty = np.array(data[\"pd_empty\"])\ndelta_g = np.array(data[\"delta_g\"])\nprompts = data[\"prompts\"]\n\n# Classify ABB vs ABA\nis_abb = []\nfor p in prompts:\n    toks = p[\"token_ids\"]\n    io = p[\"io_token\"]\n    s = p[\"s_token\"]\n    io_pos = toks.index(io)\n    s_pos = toks.index(s)\n    is_abb.append(io_pos < s_pos)\nis_abb = np.array(is_abb)\nprint(\"ABB count:\", is_abb.sum(), \"ABA count:\", (~is_abb).sum())\nprint(\"ABB mean pd_empty:\", pd_empty[is_abb].mean(), \"mean delta_g:\", delta_g[is_abb].mean(), \"std delta_g:\", delta_g[is_abb].std())\nprint(\"ABA mean pd_empty:\", pd_empty[~is_abb].mean(), \"mean delta_g:\", delta_g[~is_abb].mean(), \"std delta_g:\", delta_g[~is_abb].std())\n\nprint(\"\\nBy template:\")\nfor t in range(8):\n    idx = np.array([p[\"template_idx\"] == t for p in prompts])\n    abb_t = idx & is_abb\n    aba_t = idx & (~is_abb)\n    print(f\"T{t}: pd_empty={pd_empty[idx].mean():.3f}, delta_g={delta_g[idx].mean():.3f} (std={delta_g[idx].std():.3f}) | ABB dg={delta_g[abb_t].mean():.3f}, ABA dg={delta_g[aba_t].mean():.3f}\")\n\nprint(\"\\nCorr(pd_empty, delta_g):\", np.corrcoef(pd_empty, delta_g)[0,1])\nprint(\"Percentiles of delta_g:\", np.percentile(delta_g, [0, 5, 10, 25, 50, 75, 90, 95, 100]))\nprint(\"Fraction delta_g < 0:\", (delta_g < 0).mean())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 87.23499999986961,
+    "cpu_s": 1.359375,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "pilot.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.203125,
+    "run": 4,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.078125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfiles = sorted(glob.glob(\"answers/q*.json\"))\ndeltas = []\nnames = []\nfor f in files:\n    d = json.load(open(f))\n    deltas.append(pd_empty - np.array(d[\"pd\"]))\n    names.append(f\"{f[-11:]} ({len(d[\\\"heads\\\"])}) {d[\\\"heads\\\"]}\")\ndeltas = np.array(deltas)\n\n# Partial correlation controlling for pd_empty\ndef partial_corr(x, y, z):\n    # regress z out of x and y\n    X = np.column_stack([np.ones_like(z), z])\n    rx = x - X @ np.linalg.lstsq(X, x, rcond=None)[0]\n    ry = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]\n    return np.corrcoef(rx, ry)[0, 1]\n\nprint(\"Corr(pd_empty, delta_g):\", np.corrcoef(pd_empty, delta_g)[0,1])\nfor i, (d, name) in enumerate(zip(deltas, names)):\n    r = np.corrcoef(d, delta_g)[0, 1]\n    r_pd = np.corrcoef(d, pd_empty)[0, 1]\n    pr = partial_corr(d, delta_g, pd_empty)\n    print(f\"q{i+1}: r(dg)={r:+.4f} | r(pd_empty)={r_pd:+.4f} | partial_r(dg|pd_empty)={pr:+.4f} | {name}\")\n\n# Check linear combination of disjoint groups q1..q7 to predict delta_g!\nX = np.column_stack([np.ones(len(delta_g))] + [deltas[i] for i in range(7)])\ncoef, _, _, _ = np.linalg.lstsq(X, delta_g, rcond=None)\npred = X @ coef\nprint(\"\\nOLS fit of delta_g from q1..q7: R^2 =\", np.corrcoef(pred, delta_g)[0,1]**2, \"r =\", np.corrcoef(pred, delta_g)[0,1])\nfor i, c in enumerate(coef):\n    lbl = \"intercept\" if i == 0 else f\"q{i}\"\n    print(f\"  {lbl:10s}: {c:+.4f}\")\n\n# Check by template!\nprint(\"\\nTemplate-wise mean delta:\")\ntemplates = np.array([p[\"template_idx\"] for p in task[\"prompts\"]])\nis_abb = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in task[\"prompts\"]])\nfor lbl, vec in [(\"delta_g\", delta_g)] + [(f\"q{i+1}\", deltas[i]) for i in range(9)]:\n    t_str = \" \".join([f\"{vec[templates==t].mean():+5.2f}\" for t in range(8)])\n    t2_abb = vec[(templates==2)&is_abb].mean()\n    t2_aba = vec[(templates==2)&(~is_abb)].mean()\n    print(f\"{lbl:8s}: {t_str} | T2 ABB={t2_abb:+5.2f} ABA={t2_aba:+5.2f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.3125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfiles = sorted(glob.glob(\"answers/q*.json\"))\ndeltas = []\nnames = []\nfor f in files:\n    d = json.load(open(f))\n    deltas.append(pd_empty - np.array(d[\"pd\"]))\n    h = d[\"heads\"]\n    names.append(f\"{f[-11:]} ({len(h)}) {h}\")\ndeltas = np.array(deltas)\n\ndef partial_corr(x, y, z):\n    X = np.column_stack([np.ones_like(z), z])\n    rx = x - X @ np.linalg.lstsq(X, x, rcond=None)[0]\n    ry = y - X @ np.linalg.lstsq(X, y, rcond=None)[0]\n    return np.corrcoef(rx, ry)[0, 1]\n\nprint(\"Corr(pd_empty, delta_g):\", np.corrcoef(pd_empty, delta_g)[0,1])\nfor i, (d, name) in enumerate(zip(deltas, names)):\n    r = np.corrcoef(d, delta_g)[0, 1]\n    r_pd = np.corrcoef(d, pd_empty)[0, 1]\n    pr = partial_corr(d, delta_g, pd_empty)\n    print(f\"q{i+1}: r(dg)={r:+.4f} | r(pd_empty)={r_pd:+.4f} | partial_r(dg|pd_empty)={pr:+.4f} | {name}\")\n\nX = np.column_stack([np.ones(len(delta_g))] + [deltas[i] for i in range(7)])\ncoef, _, _, _ = np.linalg.lstsq(X, delta_g, rcond=None)\npred = X @ coef\nprint(\"\\nOLS fit of delta_g from q1..q7: R^2 =\", np.corrcoef(pred, delta_g)[0,1]**2, \"r =\", np.corrcoef(pred, delta_g)[0,1])\nfor i, c in enumerate(coef):\n    lbl = \"intercept\" if i == 0 else f\"q{i}\"\n    print(f\"  {lbl:10s}: {c:+.4f}\")\n\nprint(\"\\nTemplate-wise mean delta:\")\ntemplates = np.array([p[\"template_idx\"] for p in task[\"prompts\"]])\nis_abb = np.array([p[\"token_ids\"].index(p[\"io_token\"]) < p[\"token_ids\"].index(p[\"s_token\"]) for p in task[\"prompts\"]])\nfor lbl, vec in [(\"delta_g\", delta_g)] + [(f\"q{i+1}\", deltas[i]) for i in range(9)]:\n    t_str = \" \".join([f\"{vec[templates==t].mean():+5.2f}\" for t in range(8)])\n    t2_abb = vec[(templates==2)&is_abb].mean()\n    t2_aba = vec[(templates==2)&(~is_abb)].mean()\n    print(f\"{lbl:8s}: {t_str} | T2 ABB={t2_abb:+5.2f} ABA={t2_aba:+5.2f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 7,
+    "argv": [
+      "query.py",
+      "9.6",
+      "9.9",
+      "10.0",
+      "9.0",
+      "9.7",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5319999998901039,
+    "cpu_s": 0.265625,
+    "run": 8,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.34375,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq10 = json.load(open(\"answers/q00010.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q10[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"max |delta(P) - delta_g|:\", diff.max())\nprint(\"mean |delta(P) - delta_g|:\", diff.mean())\nprint(\"mean(delta(P)):\", delta_p.mean(), \"vs delta_star:\", task[\"delta_star\"], \"ratio to mean(delta_g):\", delta_p.mean()/delta_g.mean())\nprint(\"pearson r:\", np.corrcoef(delta_p, delta_g)[0,1], \"vs r_star:\", task[\"r_star\"])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.171875,
+    "run": 10,
+    "argv": [
+      "query.py",
+      "--protect",
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json\ntask = json.load(open(\"task.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\nprint(\"q11:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint(f\"delta_ce(P) = {dce:.12f}\")\nprint(f\"dce_threshold = {thr:.12f}\")\nprint(f\"dce_threshold / 2 = {thr/2:.12f}\")\nprint(f\"diff from thr/2 = {abs(dce - thr/2):.12e}\")\nprint(\"PASS (Pr)?\", dce <= thr)\n"
+    ],
+    "disconnected": false
+  }
+]

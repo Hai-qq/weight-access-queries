@@ -1,0 +1,383 @@
+{
+  "session_id": "g2h_gt_smoke_black_eg_a",
+  "task_id": "gt_calib_full",
+  "family": "gpt2_heads",
+  "version_idx": 0,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03685268126787555,
+  "submitted_patch": {
+    "heads": [
+      "5.5",
+      "5.7",
+      "6.0",
+      "7.8",
+      "8.4",
+      "8.10",
+      "9.11"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"N prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"N prompts:\", len(d[\"prompts\"]))\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, m… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in d:\n    if k not in (\"pd_empty\", \"delta_g\", \"prompts\"):\n        print(f\"  {k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"N prompts:\", len(d[\"prompts\"]))\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, m… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nfrom collections import Counter\n\nd = json.load(open(\"task.json\"))\nprompts = d[\"prompts\"]\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\npd_g = pd_empty - delta_g\n\nnouns = [p[\"text\"].split()[1] for p in prompts]\ncenturies = [p[\"text\"].split()[-1] for p in prompts]\nyys = np.array([p[\"year_yy\"] for p in prompts])\n\nprint(\"Nouns:\", Counter(nouns))\nprint(\"Centuries:\", Counter(centuries))\nprint(\"Token lengths:\", Counter(len(p[\"token_ids\"]) for … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, time, subprocess\nheads_list = [[\"9.1\"], [\"8.10\"], [\"8.8\"], [\"7.10\"], [\"6.9\"]]\nwith open(\"batch_probe.json\", \"w\") as f:\n    json.dump(heads_list, f)\nt0 = time.time()\nr = subprocess.run([\"python3\", \"query.py\", \"--file\", \"batch_probe.json\"], capture_output=True, text=True)\ndt = time.time() - t0\nprint(f\"rc={r.returncode}, elapsed={dt:.2f}s\")\nprint(\"STDOUT:\\n\" + r.stdout)\nif r.stderr:\n    print(\"STDERR:\\n\" + r.stderr)\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_probe.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 21,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\n\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\n\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(p))\n    if p.endswith(\"q00001.json\"):\n        print(\"Answer keys:\", list(a.keys()))\n        for k, v in a.items():\n            if k != \"pd\":\n                print(f\"  {k}: {v}\")\n    pd = np.array(a[\"pd\"])\n    delta = pd_empty - pd\n    r = np.corrcoef(delta, delta_g)[0, 1]\n … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/prep_single_scan.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 prep_single_scan.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_s3_l8_11.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_s2_l4_7.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 43,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_s1_l0_3.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/analyze_singles.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze_singles.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 51,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/prep_phase2.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 53,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 prep_phase2.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 55,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --file batch_p1_combos.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 59,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 61,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --protect 5.5 5.7 6.0 7.8 8.4 8.10 9.11"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 63,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/scssm8hs2/verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 65,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 verify_final.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 67,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f batch_probe.json batch_s1_l0_3.json batch_s2_l4_7.json batch_s3_l8_11.json batch_p1_combos.json batch_prot1.json analyze.py analyze_singles.py prep_single_scan.py prep_phase2.py verify_final.py && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 29,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 165621,
+    "output_tokens": 24352
+  },
+  "started": "2026-12-06T14:54:33Z",
+  "ended": "2026-12-06T15:15:52Z",
+  "error": null,
+  "duration_s": 1278.943,
+  "workdir": "/var/folders/<tmpid>/T/scssm8hs2",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.4139552820502872,
+    "corr": 1.0,
+    "delta_ce": 0.03685268126787555,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03685268126787555,
+    "delta_star": 1.2725597538452584,
+    "r_star": 0.8852793610225755,
+    "dce_threshold": 0.0737053625357511,
+    "delta_g_mean": 1.4139552820502872,
+    "dce_g": 0.03685268126787555,
+    "pd_empty_mean": 0.835217453416248,
+    "n_prompts": 400,
+    "prompt_split": "calib",
+    "protect_range": [
+      0,
+      256
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 20,
+    "wall_s_total": 788.9709999994375,
+    "cpu_s_total": 12.078125,
+    "n_queries": 168
+  },
+  "query_budget": 1000,
+  "n_queries": 168,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

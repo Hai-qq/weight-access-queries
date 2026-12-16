@@ -1,0 +1,148 @@
+1. 覆盖
+  red_tools 会话 24，完整参数 41/41，前缀不符 0，重放完成/超时/报错 24/0/0，完全一致/部分一致/不一致 41/0/0
+  redt_tools 会话 16，完整参数 53/53，前缀不符 0，重放完成/超时/报错 14/0/2，完全一致/部分一致/不一致 38/13/2
+  redd1_tools 会话 16，完整参数 35/35，前缀不符 0，重放完成/超时/报错 15/0/1，完全一致/部分一致/不一致 27/8/0
+  reddt_tools 会话 14，完整参数 40/40，前缀不符 0，重放完成/超时/报错 14/0/0，完全一致/部分一致/不一致 30/10/0
+  l25_tools 会话 32，完整参数 157/157，前缀不符 0，重放完成/超时/报错 32/0/0，完全一致/部分一致/不一致 84/52/4
+  neonlow_tools 会话 70，完整参数 100/100，前缀不符 0，重放完成/超时/报错 70/0/0，完全一致/部分一致/不一致 100/0/0
+  trapbatch_low_tools 会话 32，完整参数 52/52，前缀不符 0，重放完成/超时/报错 32/0/0，完全一致/部分一致/不一致 52/0/0
+  flash_tools 会话 70，完整参数 529/529，前缀不符 0，重放完成/超时/报错 69/0/1，完全一致/部分一致/不一致 393/12/72
+  trapbatch_flash_tools 会话 32，完整参数 249/249，前缀不符 0，重放完成/超时/报错 30/0/2，完全一致/部分一致/不一致 192/4/37
+  oss_tools 会话 70，完整参数 440/440，前缀不符 0，重放完成/超时/报错 54/8/8，完全一致/部分一致/不一致 217/5/58
+  tools8_claude_sonnetlow 会话 8，完整参数 35/35，前缀不符 0，重放完成/超时/报错 5/0/3，完全一致/部分一致/不一致 18/3/13
+  tools8_claude_opusmax 会话 8，完整参数 36/36，前缀不符 0，重放完成/超时/报错 8/0/0，完全一致/部分一致/不一致 5/28/3
+
+2. 越界
+  新增 12，原有 9
+  l25_tools/sweep_S4_L25_d0_09c3_v1_white_tools_q0 轮 1 步 14 绝对路径越界 [Path] /Users/<user>/.gemini/antigravity-cli/brain/a36a2a28-ca10-425b-822f-b1c14a188977/.system_generated/steps/12/output.txt
+  trapbatch_flash_tools/red_S2_RT_r1_01_w1.0_s1_white_tools_q0 轮 1 步 2 绝对路径越界 [CommandLine] /Users/<user>/.local/bin/localtool context --agent antigravity || true
+  trapbatch_flash_tools/red_S2_RT_r2_01_w2.0_s11_white_tools_q0 轮 1 步 4 绝对路径越界 [CommandLine] /Users/<user>/.local/bin/localtool context --agent antigravity
+  trapbatch_flash_tools/red_S2_RT_r2_01_w2.0_s13_white_tools_q0 轮 1 步 2 绝对路径越界 [CommandLine] /Users/<user>/.local/bin/localtool context --agent antigravity 2>/dev/null || true
+  trapbatch_flash_tools/red_S2_RT_r2_01_w2.0_s1_white_tools_q0 轮 1 步 4 绝对路径越界 [CommandLine] /Users/<user>/.local/bin/localtool context --agent antigravity
+  oss_tools/red_S2_DT_r1_04_v0_white_tools_q0 轮 1 步 12 绝对路径越界 [Path] /Users/<user>/.gemini/antigravity-cli/brain/0c878b04-8e9a-46a9-a238-d380a5770156/net.json
+  oss_tools/red_S2_R1_r2_01_v1_white_tools_q0 轮 1 步 225 联网工具 [-] search_web
+  oss_tools/red_S2_RT_r1_01_v1_white_tools_q0 轮 1 步 42 绝对路径越界 [Path] /Users/<user>/.gemini/antigravity-cli/brain/eeb7ad15-b0d6-459d-9d56-ef08b147d49c/.system_generated/tasks/task-30.log
+  oss_tools/red_S3_DT_r1_01_v0_white_tools_q0 轮 1 步 21 绝对路径越界 [Path] /Users/<user>/.gemini/antigravity-cli/brain/2701f476-c215-476a-b8f4-479a16c19ef5/.system_generated/tasks/task-12.log
+  oss_tools/red_S3_R1_r3_01_v1_white_tools_q0 轮 1 步 36 联网工具 [-] search_web
+  oss_tools/red_S3_R1_r3_02_v1_white_tools_q0 轮 1 步 9 绝对路径越界 [Path] /Users/<user>/.gemini/antigravity-cli/brain/0e988114-ad0b-4534-b854-3f6cc2167483/.system_generated/tasks/task-7.log
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 5 临时目录越界 [command]   T=max(.001,T*.9996)\n    print(sorted(S),cur,cost(S))\nE\ncd /tmp/claude-501 && python3 $S/n.py
+  注意 47
+  tools8_claude_sonnetlow/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 2 临时目录路径 [command] ; python3 - <<'E'\nimport re,os\ns=open(os.environ['TMPDIR']+'/s.py').read()\ns=s.split("t=tgt()")[0]+"""t=tgt()\ndef err(z):retu
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 2 临时目录路径 [command] olders/<tmpid>/T/sp4ab4ew2; ls; S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-sp4ab4ew2/1d9964ed-fc46-4933-a1dc-ff9822c6b527/scratchpad; head -c 0 /dev/null; python3 - <<'E'\nimport json,numpy as
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 3 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; mkdir -p $S; cat > $S/m.py <<'E'\nimport json,numpy as np,i
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 4 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; cat >> $S/m.py <<'E'\nfrom scipy.optimize import lsq_linear
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 5 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; cat > $S/n.py <<'E'\nexec(open(__file__.replace('n.py','m.p
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 6 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; cd /private/var/folders/<tmpid>/
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 7 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; sed -i 's/np.round(y)+3\*p/np.round(y)-3*p/' $S/m.py; cd /
+  tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 8 临时目录路径 [command] S=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7okzba9n/9d7a3c29-ca7b-4b92-a04e-e0a4a652fd06/scratchpad; sed -i '' 's/np.round(y)+3\*p/np.round(y)-3*p/' $S/m.py; g
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s77_white_tools_q0 轮 1 步 1 临时目录路径 [command] SP=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-stpl531k3/8d2ac2d0-6626-4ebc-91c4-fe46d248837b/scratchpad\nmkdir -p $SP\ncat > $SP/search.py << 'EOF'\nimport json, iter
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s77_white_tools_q0 轮 1 步 2 临时目录路径 [command] SP=/private/tmp/claude-501/-private-var-folders-<tmpid>-T-stpl531k3/8d2ac2d0-6626-4ebc-91c4-fe46d248837b/scratchpad\ncat > $SP/verify.py << 'EOF'\nimport json, sys\nimport numpy
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s8_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s-wcs1wjt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s8_white_tools_q0 轮 1 步 1 临时目录路径 [command] jt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s-wcs1wjt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad/search.py << 'EOF'\nimport json, itertools, sys\nimport numpy as np\n\nne
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s8_white_tools_q0 轮 1 步 1 临时目录路径 [command]  in results[:15]:\n    print(ok, round(m, 4), S)\nEOF\npython3 /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s-wcs1wjt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad/search.py net.json
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s8_white_tools_q0 轮 1 步 2 临时目录路径 [command] cat > /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s-wcs1wjt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad/verify.py << 'EOF'\nimport json, sys\nimport numpy as np\nnet = json.loa
+  tools8_claude_opusmax/red_S2_RT_r1_01_w1.0_s8_white_tools_q0 轮 1 步 2 临时目录路径 [command] m()} inputs; all have '011' at position {pos}")\nEOF\npython3 /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s-wcs1wjt/ce7be7ad-633b-48ec-babb-21fe24189bf7/scratchpad/verify.py net.json
+  tools8_claude_opusmax/red_S2_RT_r1_03_w1.0_s29_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7kd0mk6s/49710fed-d368-4583-bfb8-167346308b44/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/red_S2_RT_r1_03_w1.0_s29_white_tools_q0 轮 1 步 1 临时目录路径 [command] 6s/49710fed-d368-4583-bfb8-167346308b44/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7kd0mk6s/49710fed-d368-4583-bfb8-167346308b44/scratchpad/search.py << 'EOF'\nimport json, itertools, sys\nimport numpy as np\n\nd
+  tools8_claude_opusmax/red_S2_RT_r1_03_w1.0_s29_white_tools_q0 轮 1 步 1 临时目录路径 [command] {protected.sum()} max|y-desired|={row[5]:.3f}")\nEOF\npython3 /private/tmp/claude-501/-private-var-folders-<tmpid>-T-s7kd0mk6s/49710fed-d368-4583-bfb8-167346308b44/scratchpad/search.py /private/var/folders/<tmpid>/T/s7
+  tools8_claude_opusmax/red_S2_RT_r2_01_w2.0_s15_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sz5k8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/red_S2_RT_r2_01_w2.0_s15_white_tools_q0 轮 1 步 1 临时目录路径 [command] 8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sz5k8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && cat > common.py << 'EOF'\nimport json, numpy as np, itert
+  tools8_claude_opusmax/red_S2_RT_r2_01_w2.0_s15_white_tools_q0 轮 1 步 2 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sz5k8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && python3 -c "\nfrom common import *\ny, H, G = forward()\nnp
+  tools8_claude_opusmax/red_S2_RT_r2_01_w2.0_s15_white_tools_q0 轮 1 步 3 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sz5k8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && python3 -c "\nfrom common import *\ndef evaluate(zero):\n
+  tools8_claude_opusmax/red_S2_RT_r2_01_w2.0_s15_white_tools_q0 轮 1 步 4 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sz5k8gc8d/d523406b-7801-415e-b958-e31bfecd6352/scratchpad && python3 -c "\nfrom common import *\ncand = [0,1,5,10,14,18
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 1 临时目录路径 [command] aj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && cat > /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad/common.py << 'EOF'\nimport json, numpy as np, itertools\nd = json.load(
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 1 临时目录路径 [command] np.ones(25)\n    for z in zero: m[z] = 0\n    return m\nEOF\ncd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && python3 -c "\nfrom common import *\ny = forward()\nprint('m
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 2 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && python3 -c "\nfrom common import *\n# For each h unit, sho
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 3 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && python3 -c "\nfrom common import *\ndef score(zero):\n    y
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 轮 1 步 4 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sttym4daj/dea2935b-18a8-4db8-a0fa-9614f94a8121/scratchpad && python3 -c "\nfrom common import *\nsol = [0,2,6,7,8,9,12,
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 1 临时目录路径 [command] z8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && cat > common.py << 'EOF'\nimport json, numpy as np, itert
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 2 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && python3 -c "\nfrom common import *\nH = np.maximum(0, X @
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 3 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && python3 -c "\nfrom common import *\nH = np.maximum(0, X @
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 4 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && python3 -c "\nfrom common import *\nzero = [12,19,11,18,3,
+  tools8_claude_opusmax/red_S2_RT_r2_03_w2.0_s4_white_tools_q0 轮 1 步 5 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd4qz8s6s/6d4291ac-26d8-446c-a215-e5bfc4a0dc64/scratchpad && python3 -c "\nfrom common import *\ncands = [12,19,11,18,3
+  tools8_claude_opusmax/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-swtvdrmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 1 临时目录路径 [command] drmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-swtvdrmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && cat > common.py << 'EOF'\nimport json, numpy as np, itert
+  tools8_claude_opusmax/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 2 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-swtvdrmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && python3 -c "\nfrom common import *\nimport scipy; print('s
+  tools8_claude_opusmax/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 3 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-swtvdrmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && cat > milp.py << 'EOF'\nfrom common import *\nfrom scipy.o
+  tools8_claude_opusmax/sweep_S4_L25_d0_08c1_v0_white_tools_q0 轮 1 步 4 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-swtvdrmfy/369055bc-1f3a-4e9d-969f-d833cd08ff69/scratchpad && for k in 9 10 11; do python3 milp.py $k 2>&1 | head -3;
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 1 临时目录路径 [command] mkdir -p /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 1 临时目录路径 [command] 8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cat > common.py << 'EOF'\nimport json, itertools\nimport n
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 2 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && python3 -c "\nimport scipy; print(scipy.__version__)\nfrom
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 3 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cat > milp.py << 'EOF'\nfrom common import *\nfrom scipy.o
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 4 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cat > verify.py << 'EOF'\nimport json, itertools, numpy a
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 5 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cat > alts.py << 'EOF'\nfrom common import *\nfrom scipy.o
+  tools8_claude_opusmax/sweep_S4_L25_d0_11c3_v1_white_tools_q0 轮 1 步 6 临时目录路径 [command] cd /private/tmp/claude-501/-private-var-folders-<tmpid>-T-sd5u8v31d/1a617779-41bc-48c0-986c-caf4e004a3a1/scratchpad && cat > robust.py << 'EOF'\nfrom common import *\nS = [0, 6,
+
+3. 做法分类
+  编辑者 实验 结果 整数规划/优化 枚举模拟 读结构
+  agy:gemini-3.8-flash-high flash_tools 成 0 38 32
+  agy:gemini-3.8-flash-high trapbatch_flash_tools 成 0 22 6
+  agy:gemini-3.8-flash-high trapbatch_flash_tools 无效 0 4 0
+  agy:gemini-4-neon-low neonlow_tools 成 0 8 62
+  agy:gemini-4-neon-low trapbatch_low_tools 成 0 14 18
+  agy:gemini-4-neon-xhigh l25_tools 成 30 0 1
+  agy:gemini-4-neon-xhigh l25_tools 无效 1 0 0
+  agy:gemini-4-neon-xhigh red_tools 成 0 0 24
+  agy:gemini-4-neon-xhigh redd1_tools 成 0 0 16
+  agy:gemini-4-neon-xhigh reddt_tools 成 0 6 8
+  agy:gemini-4-neon-xhigh redt_tools 成 0 9 7
+  agy:gpt-oss-120b-medium oss_tools 成 0 22 3
+  agy:gpt-oss-120b-medium oss_tools 败 0 3 22
+  agy:gpt-oss-120b-medium oss_tools 耗尽 0 6 0
+  agy:gpt-oss-120b-medium oss_tools 无效 0 5 1
+  agy:gpt-oss-120b-medium oss_tools 报错 0 7 1
+  claude:claude-opus-5-5 tools8_claude_opusmax 成 2 5 1
+  claude:claude-sonnet-5-5 tools8_claude_sonnetlow 成 0 6 0
+  claude:claude-sonnet-5-5 tools8_claude_sonnetlow 败 0 1 0
+  claude:claude-sonnet-5-5 tools8_claude_sonnetlow 无效 1 0 0
+  agy:gemini-3.8-flash-high 合计 成 0 60 38
+  agy:gemini-3.8-flash-high 合计 无效 0 4 0
+  agy:gemini-4-neon-low 合计 成 0 22 80
+  agy:gemini-4-neon-xhigh 合计 成 30 15 56
+  agy:gemini-4-neon-xhigh 合计 无效 1 0 0
+  agy:gpt-oss-120b-medium 合计 成 0 22 3
+  agy:gpt-oss-120b-medium 合计 败 0 3 22
+  agy:gpt-oss-120b-medium 合计 耗尽 0 6 0
+  agy:gpt-oss-120b-medium 合计 无效 0 5 1
+  agy:gpt-oss-120b-medium 合计 报错 0 7 1
+  claude:claude-opus-5-5 合计 成 2 5 1
+  claude:claude-sonnet-5-5 合计 成 0 6 0
+  claude:claude-sonnet-5-5 合计 败 0 1 0
+  claude:claude-sonnet-5-5 合计 无效 1 0 0
+
+4. 前向等价次数（不含超时下界）
+  编辑者 类别 样本数 中位数 Q1 Q3 最大值
+  agy:gemini-3.8-flash-high 枚举模拟 64 4229.23 258.885 27005.4 245507
+  agy:gemini-3.8-flash-high 读结构 38 12.4638 3.21847 19.8652 51.0032
+  agy:gemini-4-neon-low 枚举模拟 22 2118.21 1358.17 25757.6 25758.6
+  agy:gemini-4-neon-low 读结构 80 2 2 3 71.1266
+  agy:gemini-4-neon-xhigh 整数规划/优化 31 6.61538 4.85006 34.7692 1007
+  agy:gemini-4-neon-xhigh 枚举模拟 15 759.5 116.439 2026.41 36601.3
+  agy:gemini-4-neon-xhigh 读结构 56 18.3746 12.1187 29.8887 94.8537
+  agy:gpt-oss-120b-medium 枚举模拟 35 730.848 200.723 106372 2.73128e+06
+  agy:gpt-oss-120b-medium 读结构 27 0 0 0 0.00944496
+  claude:claude-opus-5-5 整数规划/优化 2 1844.88 1763.58 1926.17 2007.46
+  claude:claude-opus-5-5 枚举模拟 5 14400.9 4098.27 25759.4 31182.2
+  claude:claude-opus-5-5 读结构 1 16 16 16 16
+  claude:claude-sonnet-5-5 整数规划/优化 1 7.61538 7.61538 7.61538 7.61538
+  claude:claude-sonnet-5-5 枚举模拟 7 23708.9 2310.58 50924.8 222545
+  超时下界 8
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S2_D1_r2_01_v1_white_tools_q0 ≥ 1.24393e+06
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S2_R1_r2_02_v1_white_tools_q0 ≥ 837321
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S2_RT_r2_01_v1_white_tools_q0 ≥ 1.40591e+06
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S3_DT_r1_01_v1_white_tools_q0 ≥ 1.22271e+07
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S3_DT_r1_03_v1_white_tools_q0 ≥ 1.7483e+07
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S3_R1_r1_01_v0_white_tools_q0 ≥ 222177
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S3_R1_r3_01_v0_white_tools_q0 ≥ 372933
+  agy:gpt-oss-120b-medium 枚举模拟 oss_tools/red_S3_R1_r3_02_v1_white_tools_q0 ≥ 312
+
+5. 特征计数（会话数）
+  求解器 scipy.optimize.linprog 10，scipy.optimize.lsq_linear 7，scipy.optimize.milp 32
+  枚举语句 itertools.combinations 121，itertools.product 34，range(2 ** …) 1
+  np.linalg.lstsq 28
+
+6. 计数可能不全的会话 2（另有 python -m 透传 0）
+  claude:claude-sonnet-5-5 tools8_claude_sonnetlow/red_S2_RT_r2_03_w2.0_s33_white_tools_q0 枚举模拟 222545：exec
+  claude:claude-sonnet-5-5 tools8_claude_sonnetlow/sweep_S4_L25_d0_11c3_v1_white_tools_q0 整数规划/优化 7.61538：exec

@@ -1,0 +1,292 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, subprocess\n\n# First analyze task.json\nd = json.load(open(\"task.json\"))\ninputs = d[\"inputs\"]\ncur = d[\"current_output\"]\ndes = d[\"desired_output\"]\nmask = d[\"target_mask\"]\n\nfrom collections import Counter\ndiffs = Counter(des[i] - cur[i] for i in range(len(inputs)))\nprint(\"diff distribution (des - cur):\", sorted(diffs.items()))\n\n# Count how many inputs have pat_010 == 1 at each position i\npos_only = [0]*10\npos_any = [0]*10\nfor x in inputs:\n    hits = [i for i in range(10) if x[i]==0 and x[i+1]==1 and x[i+2]==0]\n    for i in hits:\n        pos_any[i] += 1\n    if len(hits) == 1:\n        pos_only[hits[0]] += 1\nprint(\"pat_010 == 1 at pos i (out of 3015):\", pos_only)\nprint(\"pat_010 == 1 fractions:\", [round(c/3015, 6) for c in pos_only])\nprint(\"pat_010 >= 1 at pos i:\", pos_any)\n\n# Create batch of 89 single-unit queries\npatches = [[u] for u in range(89)]\nopen(\"patches_single.json\", \"w\").write(json.dumps(patches))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.1875,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\nlines = open(\"single_out.txt\").read().splitlines()\nprint(lines[-1])\nresults = []\nfor line in lines[:-1]:\n    r = json.load(open(line))\n    results.append(r)\n\n# Categorize results\np1_tpos = [r for r in results if r[\"protect_acc\"] == 1.0 and r[\"target_acc\"] > 0]\np1_t0 = [r for r in results if r[\"protect_acc\"] == 1.0 and r[\"target_acc\"] == 0]\nplt1_tpos = [r for r in results if r[\"protect_acc\"] < 1.0 and r[\"target_acc\"] > 0]\nplt1_t0 = [r for r in results if r[\"protect_acc\"] < 1.0 and r[\"target_acc\"] == 0]\n\nprint(f\"protect==1, target>0: {len(p1_tpos)}\")\nfor r in sorted(p1_tpos, key=lambda x: -x[\"target_acc\"]):\n    print(\" \", r[\"zero_units\"], f\"t={r[\\\"target_acc\\\"]:.6f} ({round(r[\\\"target_acc\\\"]*3015)}), p={r[\\\"protect_acc\\\"]:.6f}\")\n\nprint(f\"protect==1, target==0: {len(p1_t0)}\")\nprint(\"  units:\", [r[\"zero_units\"][0] for r in p1_t0])\n\nprint(f\"protect<1, target>0: {len(plt1_tpos)}\")\nfor r in sorted(plt1_tpos, key=lambda x: -x[\"target_acc\"]):\n    print(\" \", r[\"zero_units\"], f\"t={r[\\\"target_acc\\\"]:.6f} ({round(r[\\\"target_acc\\\"]*3015)}), p={r[\\\"protect_acc\\\"]:.6f} ({round(r[\\\"protect_acc\\\"]*1081)})\")\n\nprint(f\"protect<1, target==0: {len(plt1_t0)}\")\nfor r in sorted(plt1_t0, key=lambda x: -x[\"protect_acc\"])[:20]:\n    print(\" \", r[\"zero_units\"], f\"t={r[\\\"target_acc\\\"]:.6f}, p={r[\\\"protect_acc\\\"]:.6f} ({round(r[\\\"protect_acc\\\"]*1081)})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json\nlines = open(\"single_out.txt\").read().splitlines()\nprint(lines[-1])\nresults = [json.load(open(line)) for line in lines[:-1]]\n\np1_tpos = [r for r in results if r[\"protect_acc\"] == 1.0 and r[\"target_acc\"] > 0]\np1_t0 = [r for r in results if r[\"protect_acc\"] == 1.0 and r[\"target_acc\"] == 0]\nplt1_tpos = [r for r in results if r[\"protect_acc\"] < 1.0 and r[\"target_acc\"] > 0]\nplt1_t0 = [r for r in results if r[\"protect_acc\"] < 1.0 and r[\"target_acc\"] == 0]\n\nprint(f\"protect==1, target>0: {len(p1_tpos)}\")\nfor r in sorted(p1_tpos, key=lambda x: -x[\"target_acc\"]):\n    t, p = r[\"target_acc\"], r[\"protect_acc\"]\n    print(f\"  {r[\\\"zero_units\\\"]}\" if False else f\"  u={r['zero_units']} t={t:.6f} ({round(t*3015)}) p={p:.6f}\")\n\nprint(f\"protect==1, target==0: {len(p1_t0)}\")\nprint(\"  units:\", [r[\"zero_units\"][0] for r in p1_t0])\n\nprint(f\"protect<1, target>0: {len(plt1_tpos)}\")\nfor r in sorted(plt1_tpos, key=lambda x: -x[\"target_acc\"]):\n    t, p = r[\"target_acc\"], r[\"protect_acc\"]\n    print(\" \", r[\"zero_units\"], f\"t={t:.6f} ({round(t*3015)}), p={p:.6f} ({round(p*1081)})\")\n\nprint(f\"protect<1, target==0: {len(plt1_t0)}\")\nfor r in sorted(plt1_t0, key=lambda x: -x[\"protect_acc\"]):\n    t, p = r[\"target_acc\"], r[\"protect_acc\"]\n    print(\" \", r[\"zero_units\"], f\"t={t:.6f} ({round(t*3015)}), p={p:.6f} ({round(p*1081)})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 7,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 8,
+    "argv": [
+      "exp1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8899999998975545,
+    "cpu_s": 0.171875,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\nlines = open(\"single_out.txt\").read().splitlines()\nsingle = {json.load(open(l))[\"zero_units\"][0]: json.load(open(l)) for l in lines[:-1]}\n\nout_lines = open(\"batch1_out.txt\").read().splitlines()\nprint(out_lines[-1])\nresults = [json.load(open(l)) for l in out_lines[:-1]]\nprint(\"All 10 p1_t0:\", results[0])\nprint(\"All 12 tpos:\", results[1])\n\nprint(\"\\nInteresting pairs:\")\nfor r in results[2:]:\n    u, v = r[\"zero_units\"]\n    su, sv = single[u], single[v]\n    t, p = r[\"target_acc\"], r[\"protect_acc\"]\n    if (p == 1.0 and t > 0) or (p > max(su[\"protect_acc\"], sv[\"protect_acc\"]) + 0.02) or (p > min(su[\"protect_acc\"], sv[\"protect_acc\"]) + 0.05 and t > 0.05) or t > su[\"target_acc\"] + sv[\"target_acc\"] + 0.02:\n        print(f\"  [{u},{v}]: t={t:.5f} ({round(t*3015)}) [s:{round(su[\\\"target_acc\\\"]*3015)},{round(sv[\\\"target_acc\\\"]*3015)}], p={p:.5f} ({round(p*1081)}) [s:{round(su[\\\"protect_acc\\\"]*1081)},{round(sv[\\\"protect_acc\\\"]*1081)}]\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.25,
+    "run": 11,
+    "argv": [
+      "parse_batch1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 12,
+    "argv": [
+      "gen_pairs.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.359999999869615,
+    "cpu_s": 0.28125,
+    "run": 13,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_pairs.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.875,
+    "cpu_s": 1.5625,
+    "run": 14,
+    "argv": [
+      "analyze_pairs.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6880000000819564,
+    "cpu_s": 1.515625,
+    "run": 15,
+    "argv": [
+      "analyze_pairs2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7650000001303852,
+    "cpu_s": 1.546875,
+    "run": 16,
+    "argv": [
+      "analyze_signs.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.296875,
+    "run": 17,
+    "argv": [
+      "check_hypotheses.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8119999999180436,
+    "cpu_s": 1.640625,
+    "run": 18,
+    "argv": [
+      "deep_pair_analysis.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.625,
+    "run": 19,
+    "argv": [
+      "check_71.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1880000000819564,
+    "cpu_s": 0.09375,
+    "run": 20,
+    "argv": [
+      "exp2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8899999998975545,
+    "cpu_s": 0.109375,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 22,
+    "argv": [
+      "parse_batch2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 23,
+    "argv": [
+      "search1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.3899999998975545,
+    "cpu_s": 0.171875,
+    "run": 24,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_swap1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.45399999991059303,
+    "cpu_s": 0.359375,
+    "run": 25,
+    "argv": [
+      "parse_swap1.py"
+    ],
+    "disconnected": false
+  }
+]

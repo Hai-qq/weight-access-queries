@@ -1,0 +1,24 @@
+% 论文附录原表 tab:app_prereg_early，原样移自 论文/manuscript/sections/app_prereg.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Pre-session predictions recorded only in \texttt{code/DESIGN.md} prior to standalone hashed freezes (session logs show run start times, not when predictions were written).}
+  \label{tab:app_prereg_early}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}l l p{6.2cm} p{3.6cm}@{}}
+    \toprule
+    Experiment & Design sec. & Pre-session predictions & Mechanical verdict \\
+    \midrule
+    Coefficient pairing Batch~2 & \S5.3 & P1 (version-pair $|c|=3 > |c|=1$); P2 (spec-pair $|c|=3 > |c|=1$); P3 ($|c|=1$ lower $\mathrm{mag\_ratio}$ in $\ge 10/12$ pairs, known from weights pre-session); P4 (all 56 S4 L2.5 $\mathrm{mag\_ratio}$ higher in passes, MW $p<0.05$). & All 4 hold (P1: 9 vs.\ 1 discordant version pairs, McNemar $p=0.0215$; P3 pre-determined: 11/12; 9/10 unseen; P4's pool includes the Batch~1 sessions that motivated it). \\ % src: code/DESIGN.md §5.3 L161-L168; code/runs/coefpairs2_mechanism.txt L76-L80
+    S4 L2.5 $q=2$ accuracy trials & \S5.4 & P1 ($\ge 22/32$ pass and accuracy beats binary); P2 ($\ge 1/3$ first-trial misses recover); P3 (exhausted $\le 6$). & P1 fails (19/32, 0 vs.\ 0); P2 fails (2/9); P3 holds (6). \\ % src: code/DESIGN.md §5.4 L182-L190
+    Redundant-family trap probe & \S5.10 & Held-out 8 unseen RT versions (4 trap, 4 clean), no tools, for Gemini 4 Neon (low) and Gemini 3.8 Flash (high). & Descriptive / weak signal (low 0/4 vs.\ 0/4; Flash 1/4 vs.\ 0/4). \\ % src: code/DESIGN.md §5.10 L360; code/runs/redundant_traps_summary.txt L95-L97
+    Trap batch (no tools) & \S5.10 & Primary (Gemini 4 Neon (low) and Gemini 3.8 Flash (high) Fisher $p<0.05$); magnitude (traps $\ge 3/8$, controls $\le 1/8$, xhigh $\le 1$); patch mechanism (camouflage and impostor). & Primary holds (2/2); magnitude holds (10/10); camo.\ holds (14/14); impostor partially holds (10/12). \\ % src: code/DESIGN.md §5.10 L382-L394; code/runs/trapbatch_summary.txt L104-L108
+    Trap batch (code tools) & \S5.10 & Rescue (one-sided sign test $p<0.05$; pairing over all trap versions valid in both conditions was clarified after results, verdict unchanged); magnitude (trap and control failure $\le 1/16$); cost (lower median tokens on traps). & All 3 hold (2/2: $p=1.22\times10^{-4}$, $2.44\times10^{-4}$; 4/4; 2/2). \\ % src: code/DESIGN.md §5.10 L399-L418; code/runs/trapbatch_tools_summary.txt L79-L82
+    Trap dose pilot & \S5.10 & Primary (xhigh $\le 2$ misses); cost (higher xhigh tokens than $r=2$ camo.); reference (mid-tier $\ge 6/8$ single, all multi); mechanism (omit camo.\ copy). & Primary holds (0/11); cost fails; ref.\ partially holds (1/4); mechanism holds (6/6). \\ % src: code/DESIGN.md §5.10 L432-L446; code/runs/trapdose_summary.txt L57-L61
+    Impostor-margin curve & \S5.10 & P1 (B3+B4 $>$ B1+B2 per editor); P2 (pooled B0 $<$ B3+B4 $<$ B5); P3 (pooled CA $p<0.05$; per-editor $p$ descriptive); P4 ($\ge 2/3$ B3--B4 failures omit true unit and zero impostor). & All 4 pass their recorded thresholds (2/2; 1/16 $<$ 12/31 $<$ 12/14; $p=1.10\times10^{-4}$, not corrected for the same versions appearing once per editor; 11/12). \\ % src: code/DESIGN.md §5.10 L465-L472; code/runs/trapcurve_summary.txt L76-L80
+    S4 RT $r=1$ & \S5.8 & Expected $\ge 6/8$ pass on 8 planned versions (descriptive). & Not scored (only 3 of 8 planned versions converged; 3/3 pass). \\ % src: code/DESIGN.md §5.8 L286-L288
+    \bottomrule
+  \end{tabular}
+\end{table}

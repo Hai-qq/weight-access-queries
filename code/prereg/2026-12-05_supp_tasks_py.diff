@@ -1,0 +1,78 @@
+--- src/wspb/tasks.py@6f979cfb
++++ src/wspb/tasks.py@18205aea
+@@ -22,6 +22,24 @@
+ PROMPT_FULL_TABLE_MAX: int = 256
+ PROMPT_EXAMPLE_ROWS: int = 32
+ PROMPT_WEIGHT_DECIMALS: int = 3
++QUERY_OUTPUT_DESCRIPTION = {
++    "raw": "returns the network's real-valued output on all {n} inputs, rounded to 6 decimals.",
++    "round": "returns the network's output on all {n} inputs, rounded to the nearest integer.",
++    "acc": "returns the accuracies in the target and protected regions and whether the patch succeeds.",
++}
++QUERY_OUTPUT_ANSWER = (
++    "- Each result is saved as a JSON file under `answers/`, with outputs ordered as the inputs in "
++    "`task.json`; the script prints the file path and how many queries you have used."
++)
++QUERY_ACC_ANSWER = (
++    "- Each result is saved as a JSON file under `answers/`, with `target_acc`, `protect_acc`, and `success`. "
++    "The script prints the file path and how many queries you have used."
++)
++REMOTE_TOOLS_NOTE = (
++    "`python3` runs your scripts on a compute server with a synced copy of this directory "
++    "(numpy, scipy, and torch are available). Files your scripts create or change are synced back."
++)
++REMOTE_WEIGHT_FILE_NOTE = "`net.json` is kept on the server and can be read from your Python scripts."
+ 
+ 
+ def all_binary_inputs(n_inputs: int) -> np.ndarray:
+@@ -313,6 +331,7 @@
+ 
+     def render_prompt(
+         self, condition: str, version_idx: int, q: int, feedback: str = "bin", *, query_budget: int = 2000,
++        query_mode: str = "raw", remote: bool = False,
+     ) -> str:
+         """渲染提示词，按条件决定是否显示权重及允许调用工具，按 feedback 决定试改反馈说明。"""
+         if condition not in ("white", "black", "white_tools", "white_tools_file", "black_tools"):
+@@ -328,6 +347,8 @@
+             raise ValueError(f"Trial budget q must be >= 0, got {q}.")
+         if feedback not in ("bin", "acc"):
+             raise ValueError(f"feedback must be 'bin' or 'acc', got {feedback!r}.")
++        if condition == "black_tools" and query_mode not in QUERY_OUTPUT_DESCRIPTION:
++            raise ValueError(f"unknown query mode: {query_mode!r}")
+ 
+         net = self.versions[version_idx]
+         hidden_dims = net.hidden_dims
+@@ -557,6 +578,8 @@
+                 if condition == "white_tools_file"
+                 else "The file `net.json` there contains exactly the network shown above (same rounded values)."
+             )
++            if remote:
++                net_desc = net_desc.replace(" there", " on the compute server")
+             format_lines.extend(
+                 [
+                     "You may use your tools to write and run code in the current working directory.",
+@@ -584,11 +607,10 @@
+                     "`query.py` in the current working directory.",
+                     f"- `python3 query.py {example_args}` zeroes the outgoing weights of {edited_units} {example_text} "
+                     f"(at most {k} units per query; with no arguments it queries the unmodified network) "
+-                    f"and returns the network's real-valued output on all {len(self.inputs)} inputs, rounded to 6 decimals.",
++                    f"and {QUERY_OUTPUT_DESCRIPTION[query_mode].format(n=len(self.inputs))}",
+                     "- `python3 query.py --file patches.json` runs several queries at once: the file holds a JSON "
+                     "list of unit-index lists, and each entry counts as one query.",
+-                    "- Each result is saved as a JSON file under `answers/`, with outputs ordered as the inputs in "
+-                    "`task.json`; the script prints the file path and how many queries you have used.",
++                    QUERY_ACC_ANSWER if query_mode == "acc" else QUERY_OUTPUT_ANSWER,
+                     f"- You may use at most {query_budget} queries in total. Queries that zero more than {k} units "
+                     "or use invalid indices are rejected and do not count.",
+                     "- `task.json` lists all inputs, the current output, the desired output, the target-region mask, "
+@@ -602,6 +624,10 @@
+             )
+         else:
+             format_lines.append("Do not call any tools; answer directly.")
++        if remote and condition in ("black_tools", "white_tools", "white_tools_file"):
++            format_lines.extend(["", REMOTE_TOOLS_NOTE])
++            if condition in ("white_tools", "white_tools_file"):
++                format_lines.append(REMOTE_WEIGHT_FILE_NOTE)
+         protocol_section = "\n".join(format_lines)
+ 
+         sections = [arch_section, behavior_section]

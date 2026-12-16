@@ -1,0 +1,164 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.1399999998975545,
+    "cpu_s": 5.609375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:2])[:300])\n        else:\n            print(k, repr(v)[:300])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.625,
+    "cpu_s": 5.375,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nfor k in t:\n    if k not in ('pd_empty','delta_g','prompts','reference_prompts','two_digit_tokens','definitions'):\n        print(k, t[k])\nprint('two_digit_tokens', t['two_digit_tokens'])\nprint()\nimport collections\nlens = collections.Counter(len(p['token_ids']) for p in t['prompts'])\nprint('prompt lens', lens)\nrlens = collections.Counter(len(p['token_ids']) for p in t['reference_prompts'])\nprint('ref lens', rlens)\nfor i in range(0, 400, 40):\n    print(i, t['prompts'][i]['text'], '|', t['reference_prompts'][i]['text'], '|', t['prompts'][i]['year_yy'])\nprint(t['prompts'][0].keys(), t['reference_prompts'][0].keys())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.327999999979511,
+    "cpu_s": 6.453125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json\nt = json.load(open('protect_chunks.json'))\nprint(type(t))\nif isinstance(t, dict):\n    for k, v in t.items():\n        if isinstance(v, list):\n            print(k, 'list', len(v), repr(v[:1])[:500])\n        else:\n            print(k, repr(v)[:500])\nelif isinstance(t, list):\n    print(len(t), repr(t[0])[:500])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.077999999979511,
+    "cpu_s": 6.671875,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, collections\nt = json.load(open('protect_chunks.json'))\nprint(t[0].keys())\nprint(collections.Counter(len(c['token_ids']) for c in t))\nprint(t[0]['token_ids'][:10])\nprint(sum(1 for c in t if c['token_ids'][0]==50256))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.359000000171363,
+    "cpu_s": 7.53125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "import sys, os; print(sys.version); print(sys.executable); print(os.getcwd()); print(os.listdir('.'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.390000000130385,
+    "cpu_s": 7.765625,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport os, torch, transformers, numpy, scipy\nprint('torch', torch.__version__, 'cuda', torch.cuda.is_available())\nif torch.cuda.is_available():\n    print(torch.cuda.get_device_name(0))\nprint('transformers', transformers.__version__, 'numpy', numpy.__version__, 'scipy', scipy.__version__)\nprint(os.listdir('gpt2'))\nprint('threads', torch.get_num_threads(), os.cpu_count())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 20.983999999938533,
+    "cpu_s": 161.515625,
+    "run": 7,
+    "argv": [
+      "s1_verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 374.1569999998901,
+    "cpu_s": 2279.25,
+    "run": 8,
+    "argv": [
+      "s2_single.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 78.0,
+    "cpu_s": 410.84375,
+    "run": 9,
+    "argv": [
+      "s3_bench.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 826.3289999999106,
+    "cpu_s": 7094.875,
+    "run": 10,
+    "argv": [
+      "s4_greedy.py",
+      "greedy_mean",
+      "7",
+      "mean"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.0,
+    "cpu_s": 3.3125,
+    "run": 11,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 17.844000000040978,
+    "cpu_s": 166.140625,
+    "run": 12,
+    "argv": [
+      "s8_search.py",
+      "eval",
+      "sets1.json",
+      "res_eval1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 53.563000000081956,
+    "cpu_s": 584.6875,
+    "run": 13,
+    "argv": [
+      "s7_final_check.py",
+      "5.3",
+      "5.7",
+      "6.1",
+      "7.0",
+      "8.4",
+      "8.8",
+      "9.11"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,35 @@
+--- a/src/wspb/harness/editors.py
++++ b/src/wspb/harness/editors.py
+@@ -80,9 +80,23 @@
+     ("too many requests", re.compile(r"too\s+many\s+requests", re.IGNORECASE)),
+     # Claude 命令行额度用完时的原话（2.1.327 包里：You've hit your session limit / monthly spend limit、out of usage credits）
+     ("hit your limit", re.compile(r"\bhit your (?:[\w']+ ){0,3}limit\b|out of usage credits", re.IGNORECASE)),
++)
++
++
++# 连不上模型服务（12-05 11:47 起约半小时：agy 报 Eligibility check failed、要求重新登录，claude 报 ECONNRESET）。
++# 只在编辑者命令非零退出时查：当额度熔断处理，停止派发、不写 result.json，
++# 免得一段中断把余下会话和它们唯一一次重跑全部耗成「报错」。
++_UNREACHABLE_PATTERN = re.compile(
++    r"eligibility check failed|authentication required|ECONNRESET|ECONNREFUSED|ETIMEDOUT|connection dropped",
++    re.IGNORECASE,
+ )
+ 
+ 
++def detect_service_unreachable(text: str) -> str | None:
++    """编辑者非零退出时，检查报错是否是连不上模型服务，命中返回 "service unreachable"。"""
++    return "service unreachable" if text and _UNREACHABLE_PATTERN.search(text) else None
++
++
+ def detect_quota_error(text: str) -> str | None:
+     """检查文本是否包含额度或限流关键字，命中时返回对应关键字名。"""
+     if not text:
+@@ -614,6 +628,8 @@
+                 error_sources.append(self._quota_scan_stdout(raw_stdout))
+         combined_error_blob = "\n".join(part for part in error_sources if part).strip()
+         quota_kw = detect_quota_error(combined_error_blob)
++        if quota_kw is None and returncode != 0 and not timed_out:
++            quota_kw = detect_service_unreachable(combined_error_blob)
+         if quota_kw is not None:
+             message = (
+                 f"{self.editor_name} hit quota ({quota_kw}) before timeout"

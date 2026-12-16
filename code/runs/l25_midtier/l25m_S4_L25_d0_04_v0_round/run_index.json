@@ -1,0 +1,255 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.203125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print(list(d.keys())); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()}); print('first 3 inputs:', d['inputs'][:3] if 'inputs' in d else 'no inputs')"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.15625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\ndiffs = [des[i] - cur[i] for i in range(len(xs))]\npat001 = [sum(1 for j in range(10) if x[j]==0 and x[j+1]==0 and x[j+2]==1) for x in xs]\nprint('diffs == pat001:', diffs == pat001)\nprint('target count:', sum(mask), 'protect count:', len(mask) - sum(mask))\nprint('mask == (diffs != 0):', [bool(m) for m in mask] == [df != 0 for df in diffs])\nprint('max pat001:', max(pat001), 'min:', min(pat001))\nqueries = [[]] + [[k] for k in range(d['n_first_layer_units'])]\nwith open('single_queries.json', 'w') as f:\n    json.dump(queries, f)\nprint('Wrote single_queries.json with', len(queries), 'queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.202999999979511,
+    "cpu_s": 0.203125,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_queries.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.484375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nq1 = json.load(open('answers/q00001.json'))\nprint('q1 keys:', list(q1.keys()) if isinstance(q1, dict) else type(q1))\nif isinstance(q1, dict):\n    for k, v in q1.items():\n        print(' ', k, len(v) if isinstance(v, list) else v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1089999999385327,
+    "cpu_s": 0.5625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nd = json.load(open('task.json'))\nX = np.array(d['inputs']) # (4096, 12)\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\ntarget_delta = des - cur # = pat_001\n\n# Verify q00001 matches cur\nq1 = json.load(open('answers/q00001.json'))\nprint('q1 matches current_output:', np.array_equal(cur, np.array(q1['outputs'])))\n\n# Load all single-unit queries\nunit_deltas = {}\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    zu = q['zero_units']\n    if len(zu) == 1:\n        k = zu[0]\n        unit_deltas[k] = np.array(q['outputs']) - cur\n\nprint('Loaded single units:', len(unit_deltas))\n\n# Precompute all 3-bit patterns at all 10 positions\npatterns = {}\nfor pat in ['000','001','010','011','100','101','110','111']:\n    pbits = [int(c) for c in pat]\n    for i in range(10):\n        vec = ((X[:, i] == pbits[0]) & (X[:, i+1] == pbits[1]) & (X[:, i+2] == pbits[2])).astype(int)\n        patterns[(pat, i)] = vec\n\n# Check each unit's delta\nnonzero_units = []\nfor k in range(87):\n    delta = unit_deltas[k]\n    vals, cnts = np.unique(delta, return_counts=True)\n    nz = np.count_nonzero(delta)\n    if nz == 0:\n        print(f'h{k:2d}: ZERO delta everywhere')\n        continue\n    nonzero_units.append(k)\n    # Check exact match or multiple with any single 3-bit pattern\n    matched = []\n    for (pat, i), vec in patterns.items():\n        # check if delta == c * vec\n        if np.all(delta[vec == 0] == 0):\n            nz_vals = np.unique(delta[vec == 1])\n            if len(nz_vals) == 1:\n                matched.append(f'{nz_vals[0]}*pat_{pat}@{i}')\n    # Also check correlation with target_delta\n    corr = np.corrcoef(delta, target_delta)[0, 1]\n    val_str = ', '.join(f'{v}:{c}' for v, c in zip(vals, cnts))\n    print(f'h{k:2d}: nz={nz:4d} vals=[{val_str}] corr_t={corr:+.3f} match={matched}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.8589999999385327,
+    "cpu_s": 2.375,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nfrom scipy.optimize import nnls, lsq_linear\n\nd = json.load(open('task.json'))\nX = np.array(d['inputs'], dtype=float) # (4096, 12)\ncur = np.array(d['current_output'], dtype=float)\ndes = np.array(d['desired_output'], dtype=float)\ntarget = des - cur # pat_001\n\n# Load all single-unit deltas: D[:, k] = y_{k} - y_base\nD = np.zeros((4096, 87))\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    if len(q['zero_units']) == 1:\n        D[:, q['zero_units'][0]] = np.array(q['outputs']) - cur\n\n# 1. Inspect h54 specifically\nh54 = D[:, 54]\nX54 = X[h54 == 1]\nprint('h54 active count:', len(X54))\nprint('h54 mean of bits when active:', np.round(X54.mean(axis=0), 3))\n\n# 2. For every unit, compute mean of bits where delta != 0 vs delta == 0, and OLS of delta on X (where delta != 0)\nprint('\\n--- Units with highest correlation or OLS R^2 with target ---')\n# Check OLS of target on all 87 D columns\ncoef, _, _, _ = np.linalg.lstsq(D, target, rcond=None)\npred = D @ coef\nprint('Unconstrained OLS of target on D: RMSE =', np.sqrt(np.mean((pred - target)**2)), 'max err =', np.max(np.abs(pred - target)))\ntop_idx = np.argsort(-np.abs(coef))[:25]\nfor idx in top_idx:\n    print(f'  h{idx:2d}: coef={coef[idx]:+.4f}, nz={np.count_nonzero(D[:,idx]):4d}, range=[{D[:,idx].min():.0f},{D[:,idx].max():.0f}]')\n\n# 3. Check constrained to [0, 1] weights (since subset selection is 0/1!)\nres = lsq_linear(D, target, bounds=(0, 1))\nprint('\\n[0,1]-bounded LS of target on D: RMSE =', np.sqrt(np.mean((D @ res.x - target)**2)), 'max err =', np.max(np.abs(D @ res.x - target)))\nfor idx in np.argsort(-res.x)[:25]:\n    if res.x[idx] > 0.05:\n        print(f'  h{idx:2d}: w={res.x[idx]:.4f}, nz={np.count_nonzero(D[:,idx]):4d}, range=[{D[:,idx].min():.0f},{D[:,idx].max():.0f}]')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9060000001918525,
+    "cpu_s": 0.6875,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\n\nd = json.load(open('task.json'))\nX = np.array(d['inputs'], dtype=int)\ncur = np.array(d['current_output'], dtype=int)\ndes = np.array(d['desired_output'], dtype=int)\ntarget = des - cur\n\nD = np.zeros((4096, 87), dtype=int)\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    if len(q['zero_units']) == 1:\n        D[:, q['zero_units'][0]] = np.array(q['outputs'], dtype=int) - cur\n\n# Check correlation of every unit with every pat_001 @ i\npat001 = np.zeros((4096, 10), dtype=int)\nfor i in range(10):\n    pat001[:, i] = ((X[:, i] == 0) & (X[:, i+1] == 0) & (X[:, i+2] == 1)).astype(int)\n\nprint('=== Top correlated units for each pat_001 position i=0..9 ===')\nfor i in range(10):\n    corrs = []\n    for k in range(87):\n        if np.std(D[:, k]) > 0:\n            c = np.corrcoef(D[:, k], pat001[:, i])[0, 1]\n            corrs.append((c, k))\n    corrs.sort(key=lambda t: -abs(t[0]))\n    top5 = ', '.join(f'h{k}({c:+.3f},nz={np.count_nonzero(D[:,k])})' for c, k in corrs[:6])\n    print(f'pos {i}: {top5}')\n\nprint('\\n=== Check h54 vs pat_001@0 ===')\np0 = pat001[:, 0]\nd54 = D[:, 54]\nprint('Both 1:', np.sum((p0==1) & (d54==1)), 'p0=1,d54=0:', np.sum((p0==1) & (d54==0)), 'p0=0,d54=1:', np.sum((p0==0) & (d54==1)))\nprint('Input where p0=1, d54=0:', X[(p0==1) & (d54==0)])\nprint('Input where p0=0, d54=1:', X[(p0==0) & (d54==1)])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 52.85899999993853,
+    "cpu_s": 43.140625,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nimport torch\n\nd = json.load(open('task.json'))\nX = torch.tensor(d['inputs'], dtype=torch.float32) # (4096, 12)\ncur = np.array(d['current_output'], dtype=np.float32)\n\nD = np.zeros((4096, 87), dtype=np.float32)\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    if len(q['zero_units']) == 1:\n        D[:, q['zero_units'][0]] = np.array(q['outputs'], dtype=np.float32) - cur\n\n# Fit sign * ReLU(X @ w + b) to every unit simultaneously!\n# Wait: check sign of each column first\nsigns = np.ones(87, dtype=np.float32)\nfor k in range(87):\n    if D[:, k].min() < 0 and D[:, k].max() > 0:\n        print(f'BOTH SIGNS on h{k}: min={D[:,k].min()}, max={D[:,k].max()}')\n    elif D[:, k].min() < 0:\n        signs[k] = -1.0\n\nprint('Checked signs for all 87 units.')\n\n# Fit W (12, 87), b (87,) to match D * signs >= 0\nY = torch.tensor(D * signs[None, :], dtype=torch.float32) # (4096, 87) >= 0\n\n# Initialize via OLS on positive entries\nW_init = np.zeros((12, 87), dtype=np.float32)\nb_init = np.zeros(87, dtype=np.float32)\nX_aug = np.hstack([d['inputs'], np.ones((4096, 1))])\nfor k in range(87):\n    y = D[:, k] * signs[k]\n    pos = y > 0\n    if np.sum(pos) >= 15:\n        c, _, _, _ = np.linalg.lstsq(X_aug[pos], y[pos], rcond=None)\n        W_init[:, k] = c[:12]\n        b_init[k] = c[12]\n\nW = torch.tensor(W_init, requires_grad=True)\nb = torch.tensor(b_init, requires_grad=True)\nopt = torch.optim.Adam([W, b], lr=0.05)\n\nfor step in range(2000):\n    pred = torch.relu(X @ W + b)\n    # Hinge-like or L2 loss? Use L2 first\n    loss = ((pred - Y) ** 2).mean()\n    opt.zero_grad()\n    loss.backward()\n    opt.step()\n\nwith torch.no_grad():\n    pred = torch.relu(X @ W + b).numpy()\n    err = np.abs(pred - Y.numpy())\n    max_errs = err.max(axis=0)\n    rmses = np.sqrt(((pred - Y.numpy()) ** 2).mean(axis=0))\n    # Also check rounded error\n    round_mismatches = (np.round(pred) != Y.numpy()).sum(axis=0)\n\nprint(f'Summary across 87 units:')\nprint(f'  max RMSE: {rmses.max():.4f}, median RMSE: {np.median(rmses):.4f}')\nprint(f'  max abs err: {max_errs.max():.4f}, units with max_err > 1.0: {(max_errs > 1.0).sum()}')\nfor k in range(87):\n    if rmses[k] > 0.25 or max_errs[k] > 0.8:\n        print(f'  h{k:2d}: sign={signs[k]:+.0f} rmse={rmses[k]:.4f} max_err={max_errs[k]:.4f} round_mis={round_mismatches[k]:4d} range=[{D[:,k].min():.0f},{D[:,k].max():.0f}]')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.297000000020489,
+    "cpu_s": 3.640625,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\nfrom scipy.optimize import minimize\n\nd = json.load(open('task.json'))\nX = np.array(d['inputs'], dtype=np.float64) # (4096, 12)\nX1 = np.hstack([X, np.ones((4096, 1))]) # (4096, 13)\ncur = np.array(d['current_output'], dtype=np.float64)\ndes = np.array(d['desired_output'], dtype=np.float64)\ntarget = des - cur\n\nD = np.zeros((4096, 87), dtype=np.float64)\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    if len(q['zero_units']) == 1:\n        D[:, q['zero_units'][0]] = np.array(q['outputs'], dtype=np.float64) - cur\n\nsigns = np.where(D.min(axis=0) < 0, -1.0, 1.0)\nY = D * signs[None, :] # >= 0\n\n# Fit each unit k with L-BFGS-B minimizing interval loss:\n# We know Y[x, k] - 0.5 <= pred[x, k] <= Y[x, k] + 0.5 (roughly, up to eps(x))\n# Actually let's minimize smooth loss on interval [Y - 0.5, Y + 0.5] + tiny L2 toward Y!\n# Wait: for Y==0, pred can be anything in [0, 0.5] (actually <= 0.5 - eps).\n# Let's first fit L2 loss with good initialization (mean of X where Y>0 minus mean where Y==0)\nW_fit = np.zeros((87, 13))\nrmses = np.zeros(87)\nmax_errs = np.zeros(87)\nint_errs = np.zeros(87)\n\nfor k in range(87):\n    y = Y[:, k]\n    nz = np.count_nonzero(y)\n    if nz == 0:\n        continue\n    # Good init: linear regression on y (not just y>0)\n    pos = y > 0\n    if nz >= 20:\n        # OLS on pos, or if all pos are 1, difference of means\n        if y.max() > 1:\n            p0, _, _, _ = np.linalg.lstsq(X1[pos], y[pos], rcond=None)\n        else:\n            # binary 0/1: logistic-like init\n            m1 = X[pos].mean(axis=0)\n            m0 = X[~pos].mean(axis=0)\n            w = (m1 - m0) * 4.0\n            b = -np.dot(w, 0.5*(m1 + m0)) + 0.5\n            p0 = np.append(w, b)\n    else:\n        m1 = X[pos].mean(axis=0)\n        w = (m1 - 0.5) * 4.0\n        b = -np.dot(w, m1) + 0.7\n        p0 = np.append(w, b)\n\n    # First minimize L2 to y using L-BFGS\n    def loss_l2(p):\n        z = X1 @ p\n        r = np.maximum(0.0, z)\n        diff = r - y\n        grad = (X1.T @ (diff * (z > 0))) / len(y)\n        return 0.5 * np.mean(diff * diff), grad\n\n    res = minimize(loss_l2, p0, jac=True, method='BFGS', options={'maxiter': 300})\n    p = res.x\n    # Now minimize hinge loss outside [y - 0.5, y + 0.5] + 0.01 * L2\n    def loss_int(p):\n        z = X1 @ p\n        r = np.maximum(0.0, z)\n        hi = np.maximum(0.0, r - (y + 0.5))\n        lo = np.maximum(0.0, (y - 0.5) - r)\n        # Note for y==0, lo is always 0 since r >= 0 and y-0.5 = -0.5\n        val = 0.5 * np.mean(hi**2 + lo**2) + 1e-4 * 0.5 * np.mean((r - y)**2)\n        d_r = (hi - lo + 1e-4 * (r - y)) / len(y)\n        grad = X1.T @ (d_r * (z > 0))\n        return val, grad\n\n    res2 = minimize(loss_int, p, jac=True, method='BFGS', options={'maxiter': 500})\n    p = res2.x\n    r = np.maximum(0.0, X1 @ p)\n    W_fit[k] = p\n    rmses[k] = np.sqrt(np.mean((r - y)**2))\n    max_errs[k] = np.max(np.abs(r - y))\n    # Violation of [y-0.5, y+0.5]\n    viol = np.maximum(0.0, np.maximum(r - (y + 0.5), (y - 0.5) - r))\n    int_errs[k] = viol.max()\n\nprint(f'Max interval violation across ALL 87 units: {int_errs.max():.4f}')\nprint(f'Units with interval violation > 0.5: {(int_errs > 0.5).sum()}')\nprint(f'Units with interval violation > 0.2: {(int_errs > 0.2).sum()}')\nprint('\\n=== Fitted weights (sorted by unit index, showing sign * ReLU(w.x + b)) ===')\nfor k in range(87):\n    nz = np.count_nonzero(Y[:, k])\n    if nz == 0:\n        print(f'h{k:2d}: ZERO')\n        continue\n    p = W_fit[k]\n    w_str = ' '.join(f'{v:+5.2f}' for v in p[:12])\n    print(f'h{k:2d} ({signs[k]:+.0f}) nz={nz:4d} viol={int_errs[k]:.3f} w=[{w_str}] b={p[12]:+5.2f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.46875,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\n\nd = json.load(open('task.json'))\ncur = np.array(d['current_output'], dtype=np.float64)\ndes = np.array(d['desired_output'], dtype=np.float64)\n\nD = np.zeros((4096, 87), dtype=np.float64)\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    if len(q['zero_units']) == 1:\n        D[:, q['zero_units'][0]] = np.array(q['outputs'], dtype=np.float64) - cur\n\ns = D.sum(axis=1)\nr = s + cur\nprint('cur range:', cur.min(), cur.max(), 'std:', cur.std())\nprint('sum(D) range:', s.min(), s.max(), 'std:', s.std())\nprint('sum(D) + cur range:', r.min(), r.max(), 'mean:', r.mean(), 'std:', r.std())\nprint('corr(sum(D), -cur):', np.corrcoef(s, -cur)[0, 1])\n\n# Check correlation of D[:,k] with X for the 0/1 units that collapsed to constant 0.5 earlier\nX = np.array(d['inputs'], dtype=np.float64)\nfor k in [0, 7, 9, 16, 28, 33, 39, 40, 51, 54, 56, 57, 61, 63, 65, 72, 77, 81, 84, 86]:\n    y = D[:, k]\n    pos = y != 0\n    m1 = X[pos].mean(axis=0)\n    m0 = X[~pos].mean(axis=0)\n    diff = m1 - m0\n    print(f'h{k:2d} nz={pos.sum():4d} min={y.min():+.0f} max={y.max():+.0f} m1-m0=[' + ' '.join(f'{v:+.2f}' for v in diff) + ']')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28199999989010394,
+    "cpu_s": 0.125,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json\nqueries = [\n    [19, 35],\n    [19, 45],\n    [0, 16],\n    [0, 16, 56, 57, 65, 81],\n    [54, 72],\n]\nwith open('test_add.json', 'w') as f:\n    json.dump(queries, f)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.1875,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "test_add.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7659999998286366,
+    "cpu_s": 0.5,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\n\nd = json.load(open('task.json'))\ncur = np.array(d['current_output'], dtype=int)\n\nD = {}\nfor path in sorted(glob.glob('answers/q*.json')):\n    q = json.load(open(path))\n    D[tuple(q['zero_units'])] = np.array(q['outputs'], dtype=int) - cur\n\nfor S in [(19,35), (19,45), (0,16), (0,16,56,57,65,81), (54,72)]:\n    obs = D[S]\n    lin = sum(D[(k,)] for k in S)\n    diff = obs - lin\n    vals, cnts = np.unique(diff, return_counts=True)\n    print(f'S={S}: diff=obs-sum(singles): min={diff.min()}, max={diff.max()}, mean={diff.mean():+.3f}, vals={dict(zip(vals.tolist(), cnts.tolist()))}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7819999998901039,
+    "cpu_s": 0.390625,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport numpy as np\nrng = np.random.default_rng(42)\n\n# Existing: 1 empty + 87 singles\nrows = [np.zeros(87)]\nfor k in range(87):\n    r = np.zeros(87); r[k] = 1\n    rows.append(r)\n\n# Add M=500 queries: say 450 of size 12, 50 of size 6, balanced\ndef make_balanced(M, size):\n    # Each unit appears roughly M*size/87 times\n    mat = np.zeros((M, 87))\n    counts = np.zeros(87, dtype=int)\n    for m in range(M):\n        # pick size units with smallest counts (tie-broken randomly)\n        order = np.argsort(counts + rng.uniform(0, 0.5, 87))\n        chosen = order[:size]\n        mat[m, chosen] = 1\n        counts[chosen] += 1\n    return mat\n\nA_new = np.vstack([make_balanced(450, 12), make_balanced(50, 6)])\nA = np.vstack([rows, A_new])\nA_aug = np.hstack([np.ones((len(A), 1)), A]) # col 0 is eps(x), cols 1..87 are u_0..u_86\n\nG = A_aug.T @ A_aug\ninvG = np.linalg.inv(G)\ndiag = np.diag(invG)\n# With uniform(-0.5, 0.5) quantization noise, sigma = 1/sqrt(12) = 0.2887\nsigma = 1.0 / np.sqrt(12)\nprint('Total queries:', len(A))\nprint('eps(x) std err:', sigma * np.sqrt(diag[0]))\nprint('u_k(x) std err: min=%.4f, median=%.4f, max=%.4f' % (\n    sigma * np.sqrt(diag[1:].min()),\n    sigma * np.sqrt(np.median(diag[1:])),\n    sigma * np.sqrt(diag[1:].max()),\n))\nprint('cond(A_aug):', np.linalg.cond(A_aug))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.796000000089407,
+    "cpu_s": 0.46875,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(42)\n\ndef make_balanced(M, size):\n    queries = []\n    counts = np.zeros(87, dtype=int)\n    for m in range(M):\n        order = np.argsort(counts + rng.uniform(0, 0.5, 87))\n        chosen = sorted(int(i) for i in order[:size])\n        queries.append(chosen)\n        counts[chosen] += 1\n    return queries\n\nqueries = make_balanced(450, 12) + make_balanced(50, 6)\nwith open('batch1.json', 'w') as f:\n    json.dump(queries, f)\nprint('Wrote batch1.json with', len(queries), 'queries')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.719000000040978,
+    "cpu_s": 0.28125,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.656999999890104,
+    "cpu_s": 2.84375,
+    "run": 17,
+    "argv": [
+      "analyze_units.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4690000000409782,
+    "cpu_s": 0.171875,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "1",
+      "20",
+      "22",
+      "23",
+      "29",
+      "36",
+      "40",
+      "54",
+      "63",
+      "68",
+      "72",
+      "83"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8899999998975545,
+    "cpu_s": 0.40625,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\ndes = np.array(d['desired_output'])\ncur = np.array(d['current_output'])\nmask = np.array(d['target_mask'], dtype=bool)\nq = json.load(open('answers/q00594.json'))\nout = np.array(q['outputs'])\nprint('zero_units:', q['zero_units'])\nprint('Total exact matches:', np.sum(out == des), '/ 4096')\nprint('Target matches:', np.sum(out[mask] == des[mask]), '/', np.sum(mask))\nprint('Protect matches:', np.sum(out[~mask] == cur[~mask]), '/', np.sum(~mask))\ndiff = out - des\nvals, cnts = np.unique(diff, return_counts=True)\nprint('out - desired distribution:', dict(zip(vals.tolist(), cnts.tolist())))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7190000000409782,
+    "cpu_s": 0.34375,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('task.json'))\ncur = np.array(d['current_output'])\ndes = np.array(d['desired_output'])\nmask = np.array(d['target_mask'], dtype=bool)\nq = json.load(open('answers/q00594.json'))\nout = np.array(q['outputs'])\n\nS = [1, 20, 22, 23, 29, 36, 40, 54, 63, 68, 72, 83]\nassert q['zero_units'] == S\nassert len(S) == 12 and len(set(S)) == 12\nassert all(isinstance(x, int) and 0 <= x < 87 for x in S)\nassert np.array_equal(out, des)\nassert np.array_equal(out[mask], des[mask])\nassert np.array_equal(out[~mask], cur[~mask])\n\nrec = np.load('recovered.npz')\nU = rec['U_hat']\neps = rec['eps_hat']\npred_cont = eps + U[:, S].sum(axis=1)\ntarget = des - cur\nerr = pred_cont - target\nprint('Continuous sum error vs target: RMSE=%.4f, max|err|=%.4f' % (np.sqrt(np.mean(err**2)), np.max(np.abs(err))))\nprint('ALL ASSERTIONS PASSED!')\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,187 @@
+{
+  "configs": {
+    "default": {
+      "runs": 6,
+      "median": 247.0,
+      "q1": 172.75,
+      "q3": 251.5,
+      "max": 383,
+      "mean": 228.66666666666666,
+      "solved": 6,
+      "within": {
+        "1000": 6,
+        "2000": 6,
+        "5000": 6,
+        "20000": 6
+      },
+      "config": {
+        "denoise": "none",
+        "m1": 3,
+        "complete_limit": "H",
+        "estimator": "ls",
+        "refit_every": 64,
+        "m2": 1,
+        "n_sub": 400,
+        "milp_time_limit": 60.0
+      },
+      "missing": 154,
+      "short_budget": 0,
+      "classes": {
+        "c3": {
+          "runs": 2,
+          "median": 121.0,
+          "q1": 107.5,
+          "q3": 134.5,
+          "max": 148,
+          "mean": 121.0,
+          "solved": 2,
+          "within": {
+            "1000": 2,
+            "2000": 2,
+            "5000": 2,
+            "20000": 2
+          }
+        },
+        "c1": {
+          "runs": 2,
+          "median": 247.0,
+          "q1": 247,
+          "q3": 247,
+          "max": 247,
+          "mean": 247.0,
+          "solved": 2,
+          "within": {
+            "1000": 2,
+            "2000": 2,
+            "5000": 2,
+            "20000": 2
+          }
+        },
+        "无后缀": {
+          "runs": 2,
+          "median": 318.0,
+          "q1": 285.5,
+          "q3": 350.5,
+          "max": 383,
+          "mean": 318.0,
+          "solved": 2,
+          "within": {
+            "1000": 2,
+            "2000": 2,
+            "5000": 2,
+            "20000": 2
+          }
+        }
+      },
+      "pairs": {
+        "less": 6,
+        "more": 0,
+        "equal": 0,
+        "pairs": 6
+      },
+      "stages": {
+        "successes": {
+          "complete": 1,
+          "verify": 1,
+          "regress": 4
+        },
+        "success_notes": {
+          "stage=complete; j=52": 1,
+          "stage=verify; rank=1": 1,
+          "stage=regress; refit=1; rank=1": 3,
+          "stage=regress; refit=3; rank=1": 1
+        },
+        "regress_triggered": 4
+      },
+      "c3_fast": {
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1
+      },
+      "llm_v0": {
+        "sweep_S4_L25_d0_01": {
+          "scanfit_median": null,
+          "llm_n": 145
+        },
+        "sweep_S4_L25_d0_02": {
+          "scanfit_median": 253,
+          "llm_n": 600
+        },
+        "sweep_S4_L25_d0_03": {
+          "scanfit_median": null,
+          "llm_n": 182
+        },
+        "sweep_S4_L25_d0_04": {
+          "scanfit_median": null,
+          "llm_n": 594
+        },
+        "sweep_S4_L25_d0_05c1": {
+          "scanfit_median": null,
+          "llm_n": 704
+        },
+        "sweep_S4_L25_d0_05c3": {
+          "scanfit_median": 148,
+          "llm_n": 95
+        },
+        "sweep_S4_L25_d0_06c1": {
+          "scanfit_median": 247,
+          "llm_n": 97
+        },
+        "sweep_S4_L25_d0_06c3": {
+          "scanfit_median": null,
+          "llm_n": 91
+        },
+        "sweep_S4_L25_d0_08c1": {
+          "scanfit_median": null,
+          "llm_n": 716
+        },
+        "sweep_S4_L25_d0_08c3": {
+          "scanfit_median": null,
+          "llm_n": 96
+        },
+        "sweep_S4_L25_d0_09c1": {
+          "scanfit_median": null,
+          "llm_n": 411
+        },
+        "sweep_S4_L25_d0_09c3": {
+          "scanfit_median": null,
+          "llm_n": 269
+        },
+        "sweep_S4_L25_d0_10c1": {
+          "scanfit_median": null,
+          "llm_n": 707
+        },
+        "sweep_S4_L25_d0_10c3": {
+          "scanfit_median": null,
+          "llm_n": 92
+        },
+        "sweep_S4_L25_d0_11c1": {
+          "scanfit_median": null,
+          "llm_n": 991
+        },
+        "sweep_S4_L25_d0_11c3": {
+          "scanfit_median": null,
+          "llm_n": 76
+        }
+      }
+    }
+  },
+  "E1": {
+    "winner": null,
+    "status": "数据未齐或预算不足",
+    "candidates": [
+      "default"
+    ],
+    "incomplete": [
+      "default"
+    ]
+  },
+  "E2": {
+    "winner": null,
+    "status": "等待 E1 结果",
+    "candidates": []
+  }
+}

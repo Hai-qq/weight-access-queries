@@ -1,0 +1,743 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.140625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nprint(\"target_mask sum:\", sum(d[\"target_mask\"]), \"total:\", len(d[\"target_mask\"]))\ndiffs = set()\nfor x, c, des, m in zip(d[\"inputs\"], d[\"current_output\"], d[\"desired_output\"], d[\"target_mask\"]):\n    diffs.add((des - c, m))\nprint(\"diff vs mask:\", sorted(diffs))\njson.dump([[i] for i in range(d[\"n_first_layer_units\"])], open(\"q_singles.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.109375,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.078125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if len(r[\"zero_units\"]) == 1:\n        res.append(r)\nres.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"], r[\"zero_units\"][0]))\nfor r in res:\n    t_cnt = round(r[\"target_acc\"] * 2391)\n    p_cnt = round(r[\"protect_acc\"] * 1705)\n    print(f\"h{r[\\\"zero_units\\\"][0]:2d}: target_acc={r[\\\"target_acc\\\"]:.6f} ({t_cnt:4d}/2391), protect_acc={r[\\\"protect_acc\\\"]:.6f} ({p_cnt:4d}/1705), success={r[\\\"success\\\"]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.125,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if len(r[\"zero_units\"]) == 1:\n        res.append(r)\nres.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"], r[\"zero_units\"][0]))\nfor r in res:\n    u = r[\"zero_units\"][0]\n    ta = r[\"target_acc\"]\n    pa = r[\"protect_acc\"]\n    t_cnt = round(ta * 2391)\n    p_cnt = round(pa * 1705)\n    print(f\"h{u:2d}: target_acc={ta:.6f} ({t_cnt:4d}/2391), protect_acc={pa:.6f} ({p_cnt:4d}/1705), success={r[\\\"success\\\"] if False else str(r.get(\\\"success\\\"))}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.140625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if len(r[\"zero_units\"]) == 1:\n        res.append(r)\nres.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"], r[\"zero_units\"][0]))\nfor r in res:\n    u = r[\"zero_units\"][0]\n    ta = r[\"target_acc\"]\n    pa = r[\"protect_acc\"]\n    suc = r[\"success\"]\n    t_cnt = round(ta * 2391)\n    p_cnt = round(pa * 1705)\n    print(f\"h{u:2d}: target_acc={ta:.6f} ({t_cnt:4d}/2391), protect_acc={pa:.6f} ({p_cnt:4d}/1705), success={suc}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.0625,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\n# For each x, find all i where x[i:i+3] == [0,0,0]\npos_unique = [0]*10\npos_total = [0]*10\nn_pat_hist = {}\nfor x in X:\n    ps = [i for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0]\n    n_pat_hist[len(ps)] = n_pat_hist.get(len(ps), 0) + 1\n    for p in ps:\n        pos_total[p] += 1\n    if len(ps) == 1:\n        pos_unique[ps[0]] += 1\nprint(\"n_pat_hist:\", sorted(n_pat_hist.items()))\nfor i in range(10):\n    print(f\"pos {i}: unique_000={pos_unique[i]}, total_000={pos_total[i]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.15625,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\n# Check 2-position merged unit: ReLU(2 - x_i - 2x_{i+1} - 2x_{i+2} - x_{i+3})\nfor i in range(9):\n    cnt = 0\n    for x in X:\n        p_all = sum(1 for j in range(10) if x[j]==0 and x[j+1]==0 and x[j+2]==0)\n        p_pair = max(0, 2 - x[i] - 2*x[i+1] - 2*x[i+2] - x[i+3])\n        if p_all > 0 and p_all == p_pair:\n            cnt += 1\n    print(f\"merged ({i},{i+1}): exact target fixes = {cnt}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\nS = [25, 63, 60, 55, 76, 78, 84]\nqueries = []\nfor k in [2, 3, 4, 5, 6, 7]:\n    for comb in itertools.combinations(S, k):\n        queries.append(list(comb))\nbase = [25, 63, 60, 55]\nfor u in range(89):\n    if u not in base:\n        queries.append(base + [u])\n# Deduplicate\nseen = set()\nuniq = []\nfor q in queries:\n    t = tuple(sorted(q))\n    if t not in seen:\n        seen.add(t)\n        uniq.append(list(t))\nprint(\"Sending\", len(uniq), \"queries\")\njson.dump(uniq, open(\"q_batch1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.109375,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.109375,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if r[\"query_id\"] >= 91:\n        res.append(r)\nprint(\"--- Subsets of {25, 63, 60, 55, 76, 78, 84} with high target_acc or interesting ---\")\nS = {25, 63, 60, 55, 76, 78, 84}\nsub = [r for r in res if set(r[\"zero_units\"]).issubset(S)]\nsub.sort(key=lambda r: (-r[\"target_acc\"], len(r[\"zero_units\"])))\nfor r in sub[:30]:\n    t_cnt = round(r[\"target_acc\"] * 2391)\n    p_cnt = round(r[\"protect_acc\"] * 1705)\n    print(f\"{str(r[\\\"zero_units\\\"]):30s}: target={t_cnt:4d}/2391 ({r[\\\"target_acc\\\"]:.4f}), protect={p_cnt:4d}/1705 ({r[\\\"protect_acc\\\"]:.4f}), suc={r[\\\"success\\\"]}\")\n\nprint(\"\\n--- Top [25, 63, 60, 55] + u ---\")\next = [r for r in res if {25, 63, 60, 55}.issubset(set(r[\"zero_units\"])) and len(r[\"zero_units\"]) == 5]\next.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"]))\nfor r in ext[:25]:\n    u = list(set(r[\"zero_units\"]) - {25, 63, 60, 55})[0]\n    t_cnt = round(r[\"target_acc\"] * 2391)\n    p_cnt = round(r[\"protect_acc\"] * 1705)\n    print(f\"+ h{u:2d}: target={t_cnt:4d}/2391 ({r[\\\"target_acc\\\"]:.4f}), protect={p_cnt:4d}/1705 ({r[\\\"protect_acc\\\"]:.4f}), suc={r[\\\"success\\\"]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = [json.load(open(p)) for p in sorted(glob.glob(\"answers/q*.json\"))]\nres = [r for r in res if r[\"query_id\"] >= 91]\nS = {25, 63, 60, 55, 76, 78, 84}\nsub = [r for r in res if set(r[\"zero_units\"]).issubset(S)]\nsub.sort(key=lambda r: (-r[\"target_acc\"], len(r[\"zero_units\"])))\nprint(\"--- Subsets of {25, 63, 60, 55, 76, 78, 84} ---\")\nfor r in sub[:30]:\n    zu = str(r[\"zero_units\"])\n    ta, pa, suc = r[\"target_acc\"], r[\"protect_acc\"], r[\"success\"]\n    print(f\"{zu:30s}: target={round(ta*2391):4d}/2391 ({ta:.4f}), protect={round(pa*1705):4d}/1705 ({pa:.4f}), suc={suc}\")\n\nprint(\"\\n--- Subsets with {76, 78, 84} only ---\")\nfor r in sub:\n    if set(r[\"zero_units\"]).issubset({76, 78, 84}):\n        zu = str(r[\"zero_units\"])\n        ta, pa = r[\"target_acc\"], r[\"protect_acc\"]\n        print(f\"{zu:30s}: target={round(ta*2391):4d}/2391, protect={round(pa*1705):4d}/1705\")\n\nprint(\"\\n--- Top [25, 63, 60, 55] + u ---\")\next = [r for r in res if {25, 63, 60, 55}.issubset(set(r[\"zero_units\"])) and len(r[\"zero_units\"]) == 5]\next.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"]))\nfor r in ext[:25]:\n    u = list(set(r[\"zero_units\"]) - {25, 63, 60, 55})[0]\n    ta, pa = r[\"target_acc\"], r[\"protect_acc\"]\n    print(f\"+ h{u:2d}: target={round(ta*2391):4d}/2391 ({ta:.4f}), protect={round(pa*1705):4d}/1705 ({pa:.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(r[\"zero_units\"]): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nS = [25, 60, 63, 55, 76, 78, 84]\nprint(\"Pairs in S:\")\nfor i in range(len(S)):\n    for j in range(i+1, len(S)):\n        k = tuple(sorted([S[i], S[j]]))\n        print(f\"  {k}: {res.get(k)}\")\nprint(\"Triples of 25,60,63,55:\")\nfor k in [(25,60,63), (25,55,60), (25,55,63), (55,60,63)]:\n    print(f\"  {k}: {res.get(k)}\")\n\n# Now match merged pairs against (311, 232, 239, 679, 599, ?, 983)\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\np_all = [sum(1 for j in range(10) if x[j]==0 and x[j+1]==0 and x[j+2]==0) for x in X]\ndef merged(i):\n    return [max(0, 2 - x[i] - 2*x[i+1] - 2*x[i+2] - x[i+3]) for x in X]\nM = {i: merged(i) for i in range(9)}\nc25 = [0, 8]\nc60 = [2, 6]\nc63 = [3, 5]\nfor i25 in c25:\n    for i60 in c60:\n        for i63 in c63:\n            n25_60 = sum(1 for k in range(4096) if p_all[k]>0 and M[i25][k]+M[i60][k]==p_all[k])\n            n25_63 = sum(1 for k in range(4096) if p_all[k]>0 and M[i25][k]+M[i63][k]==p_all[k])\n            n60_63 = sum(1 for k in range(4096) if p_all[k]>0 and M[i60][k]+M[i63][k]==p_all[k])\n            n_all = sum(1 for k in range(4096) if p_all[k]>0 and M[i25][k]+M[i60][k]+M[i63][k]==p_all[k])\n            print(f\"i25={i25}, i60={i60}, i63={i63}: (25,60)={n25_60}, (25,63)={n25_63}, (60,63)={n60_63}, (25,60,63)={n_all}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json\nbase = [25, 60, 63]\nqs = [sorted(base + [u]) for u in range(89) if u not in base]\njson.dump(qs, open(\"q_b2.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.09375,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_b2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = [json.load(open(p)) for p in sorted(glob.glob(\"answers/q*.json\"))]\next = [r for r in res if {25, 60, 63}.issubset(set(r[\"zero_units\"])) and len(r[\"zero_units\"]) == 4]\next.sort(key=lambda r: (-r[\"target_acc\"], -r[\"protect_acc\"]))\nfor r in ext[:30]:\n    u = list(set(r[\"zero_units\"]) - {25, 60, 63})[0]\n    ta, pa = r[\"target_acc\"], r[\"protect_acc\"]\n    print(f\"+ h{u:2d}: target={round(ta*2391):4d}/2391 ({ta:.4f}), protect={round(pa*1705):4d}/1705 ({pa:.4f})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.21875,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nfor anchor in [71, 65, 55, 51, 23]:\n    for u in range(89):\n        if u != anchor:\n            t = tuple(sorted([anchor, u]))\n            if t not in done:\n                done.add(t)\n                qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_anchors.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.327999999979511,
+    "cpu_s": 0.140625,
+    "run": 19,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_anchors.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.296875,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {}\nfor p in glob.glob(\"answers/q*.json\"):\n    r = json.load(open(p))\n    res[tuple(sorted(r[\"zero_units\"]))] = (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n\nfor anchor in [71, 65, 55, 51, 23]:\n    t0, p0 = res[(anchor,)]\n    print(f\"\\n=== Anchor h{anchor} (single: target={t0}, protect={p0}) ===\")\n    rows = []\n    for u in range(89):\n        if u == anchor: continue\n        k = tuple(sorted([anchor, u]))\n        if k in res:\n            t, p = res[k]\n            tu, pu = res[(u,)]\n            rows.append((t, p, p - min(p0, pu), p - max(p0, pu), t - (t0 + tu), u, tu, pu))\n    print(\"  Top by protect_acc (where p > p0 or p == 1705):\")\n    for r in sorted(rows, key=lambda x: (-x[1], -x[0]))[:10]:\n        t, p, _, _, dt, u, tu, pu = r\n        print(f\"    + h{u:2d} (single t={tu:3d}, p={pu:4d}): pair t={t:4d} (dt={dt:+4d}), p={p:4d}\")\n    print(\"  Top by target_acc synergy (t - t0 - tu):\")\n    for r in sorted(rows, key=lambda x: (-x[4], -x[1]))[:10]:\n        t, p, _, _, dt, u, tu, pu = r\n        print(f\"    + h{u:2d} (single t={tu:3d}, p={pu:4d}): pair t={t:4d} (dt={dt:+4d}), p={p:4d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.375,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nfor anchor in [16, 14, 27, 86, 83]:\n    for u in range(89):\n        if u != anchor:\n            t = tuple(sorted([anchor, u]))\n            if t not in done:\n                done.add(t)\n                qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_anchors2.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3439999998081475,
+    "cpu_s": 0.109375,
+    "run": 22,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_anchors2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.40625,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {}\nfor p in glob.glob(\"answers/q*.json\"):\n    r = json.load(open(p))\n    res[tuple(sorted(r[\"zero_units\"]))] = (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\nfor anchor in [16, 14, 27, 86, 83]:\n    t0, p0 = res[(anchor,)]\n    print(f\"\\n=== Anchor h{anchor} (single: t={t0}, p={p0}) ===\")\n    rows = []\n    for u in range(89):\n        if u == anchor: continue\n        k = tuple(sorted([anchor, u]))\n        if k in res:\n            t, p = res[k]\n            tu, pu = res[(u,)]\n            rows.append((p, t, u, tu, pu))\n    for p, t, u, tu, pu in sorted(rows, reverse=True)[:10]:\n        print(f\"  + h{u:2d} (single t={tu:3d}, p={pu:4d}): pair t={t:4d}, p={p:4d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5619999999180436,
+    "cpu_s": 0.4375,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json, itertools, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nextra = [55, 65, 76, 84, 78, 56, 68, 71]\nfor base in [[], [25, 60, 63]]:\n    for k in range(1, 5):\n        for c in itertools.combinations(extra, k):\n            t = tuple(sorted(base + list(c)))\n            if t not in done:\n                done.add(t)\n                qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_extra.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.875,
+    "cpu_s": 0.109375,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_extra.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = [json.load(open(p)) for p in glob.glob(\"answers/q*.json\")]\nprint(\"--- Top protect=1705 overall ---\")\np1 = [r for r in res if round(r[\"protect_acc\"]*1705) == 1705]\np1.sort(key=lambda r: (-r[\"target_acc\"], len(r[\"zero_units\"])))\nfor r in p1[:25]:\n    print(f\"  {str(r[\\\"zero_units\\\"]):35s}: t={round(r[\\\"target_acc\\\"]*2391):4d}, p=1705\" if False else f\"  {str(r.get(\\\"zero_units\\\")):35s}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.515625,
+    "run": 27,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.09375,
+    "run": 28,
+    "argv": [
+      "-c",
+      "\nimport json, itertools\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\npos_sets = [set(i for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0) for x in X]\nbase = {0, 1, 2, 3, 5, 6}\nrem = [4, 7, 8, 9]\nfor k in range(1, 5):\n    for c in itertools.combinations(rem, k):\n        S = base | set(c)\n        cnt = sum(1 for ps in pos_sets if ps and ps.issubset(S))\n        cnt_only = sum(1 for ps in pos_sets if ps and ps.issubset(set(c)))\n        print(f\"base + {list(c)}: total={cnt} (+{cnt-983}), only={cnt_only}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5779999999795109,
+    "cpu_s": 0.5,
+    "run": 29,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nbase = [25, 60, 63, 65, 84]\nqs = []\nfor u in range(89):\n    if u not in base:\n        t = tuple(sorted(base + [u]))\n        if t not in done:\n            done.add(t)\n            qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_ext5.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.09375,
+    "run": 30,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_ext5.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.5625,
+    "run": 31,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nbase = [25, 60, 63, 65, 84]\nprint(\"base:\", res[tuple(sorted(base))])\nrows = []\nfor u in range(89):\n    if u not in base:\n        t, p = res[tuple(sorted(base + [u]))]\n        rows.append((t, p, u))\nrows.sort(key=lambda x: (-x[0], -x[1]))\nprint(\"Top by target:\")\nfor t, p, u in rows[:25]:\n    print(f\"  + h{u:2d}: t={t:4d}/2391 (dt={t-1323:+4d}), p={p:4d}/1705 (dp={p-1704:+4d})\")\nprint(\"\\nTop by protect (p >= 1704):\")\nfor t, p, u in sorted([r for r in rows if r[1] >= 1704], key=lambda x: (-x[1], -x[0])):\n    print(f\"  + h{u:2d}: t={t:4d}/2391 (dt={t-1323:+4d}), p={p:4d}/1705 (dp={p-1704:+4d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.6879999998491257,
+    "cpu_s": 0.59375,
+    "run": 32,
+    "argv": [
+      "run_all_pairs.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.5625,
+    "run": 33,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\npairs = [[i, j] for i in range(89) for j in range(i+1, 89) if (i, j) not in done]\nprint(\"Remaining:\", len(pairs))\nfor k, start in enumerate(range(0, len(pairs), 1000)):\n    json.dump(pairs[start:start+1000], open(f\"q_pairs_{k}.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.7660000000614673,
+    "cpu_s": 0.09375,
+    "run": 34,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pairs_0.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.6880000000819564,
+    "cpu_s": 0.140625,
+    "run": 35,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pairs_1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 0.078125,
+    "run": 36,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pairs_2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.140625,
+    "run": 37,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_pairs_3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.515625,
+    "run": 38,
+    "argv": [
+      "analyze_pairs.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.359375,
+    "run": 39,
+    "argv": [
+      "deep_pair_analysis.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6400000001303852,
+    "cpu_s": 1.515625,
+    "run": 40,
+    "argv": [
+      "bipartition.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.078125,
+    "run": 41,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nP = [x for x, m in zip(d[\"inputs\"], d[\"target_mask\"]) if not m]\nprint(\"Protect size:\", len(P))\nfor name, pat in [(\"010\",[0,1,0]), (\"100\",[1,0,0]), (\"001\",[0,0,1]), (\"011\",[0,1,1]), (\"11\",[1,1])]:\n    L = len(pat)\n    cnts = [sum(1 for x in P if x[i:i+L] != pat) for i in range(13 - L)]\n    print(f\"{name:3s} (keep counts on protect): {cnts}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.140625,
+    "run": 42,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nX = d[\"inputs\"]\npos_sets = [set(i for i in range(10) if x[i]==0 and x[i+1]==0 and x[i+2]==0) for x in X]\ngroups = {\"25:(0,1)\": {0,1}, \"60:(2,3)\": {2,3}, \"63:(5,6)\": {5,6}}\nfor p in [4, 7, 8, 9]:\n    only_p = sum(1 for ps in pos_sets if ps == {p})\n    line = f\"pos {p} (only={only_p:3d}): \"\n    for name, g in groups.items():\n        only_g = sum(1 for ps in pos_sets if ps and ps.issubset(g))\n        both = sum(1 for ps in pos_sets if ps and ps.issubset(g | {p}))\n        line += f\"{name} dt=+{both - only_g - only_p:3d}  \"\n    print(line)\nfor pair in [(7,8), (8,9), (7,9), (4,7), (4,8), (4,9)]:\n    s = set(pair)\n    only_p = sum(1 for ps in pos_sets if ps and ps.issubset(s))\n    line = f\"pair {pair} (only={only_p:3d}): \"\n    for name, g in groups.items():\n        only_g = sum(1 for ps in pos_sets if ps and ps.issubset(g))\n        both = sum(1 for ps in pos_sets if ps and ps.issubset(g | s))\n        line += f\"{name} dt=+{both - only_g - only_p:3d}  \"\n    print(line)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 1.390625,
+    "run": 43,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nbase = [25, 60, 63, 65, 84, 71]\nqs = [sorted(base + [u]) for u in range(89) if u not in base and tuple(sorted(base + [u])) not in done]\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_ext6.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.09375,
+    "run": 44,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_ext6.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.359375,
+    "run": 45,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nbase = [25, 60, 63, 65, 84, 71]\nprint(\"base:\", res[tuple(sorted(base))])\nrows = []\nfor u in range(89):\n    if u not in base:\n        t, p = res[tuple(sorted(base + [u]))]\n        rows.append((t, p, u))\nrows.sort(key=lambda x: (-x[0], -x[1]))\nprint(\"Top 20 by target:\")\nfor t, p, u in rows[:20]:\n    print(f\"  + h{u:2d}: t={t:4d}/2391 (dt={t-1506:+4d}), p={p:4d}/1705 (dp={p-1636:+4d})\")\nprint(\"\\nTop 15 by protect:\")\nfor t, p, u in sorted(rows, key=lambda x: (-x[1], -x[0]))[:15]:\n    print(f\"  + h{u:2d}: t={t:4d}/2391 (dt={t-1506:+4d}), p={p:4d}/1705 (dp={p-1636:+4d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 1.34375,
+    "run": 46,
+    "argv": [
+      "leak_analysis.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6090000001713634,
+    "cpu_s": 1.5,
+    "run": 47,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nsingles = {i: res[(i,)] for i in range(89)}\nc1 = {76, 56, 8, 62, 1, 67, 5, 54, 15, 31, 40, 24, 48, 46, 6, 17, 34, 29, 13, 4, 10, 57, 41, 47, 58, 21, 82}\nc0 = set(range(89)) - c1\n\nrows = []\nfor u in c0:\n    tu, pu = singles[u]\n    bu = 1705 - pu\n    # extra_drop: sum over v in c0 of max(0, (1705 - p(u,v)) - (bu + bv))?\n    # Better: sum of (pv - puv) vs bu\n    drops = []\n    excess = []\n    for v in c0:\n        if v == u: continue\n        pv = singles[v][1]\n        puv = res[tuple(sorted([u, v]))][1]\n        drops.append(pv - puv)\n        # If u and v had disjoint exact-zero-elsewhere supports, p(u,v) >= pv - bu, so drop <= bu\n        excess.append(max(0, (pv - puv) - bu))\n    rows.append((sum(drops), sum(excess), u, tu, pu, bu))\nrows.sort()\nfor sd, se, u, tu, pu, bu in rows:\n    print(f\"h{u:2d}: t={tu:3d}, p={pu:4d} (b={bu:4d}) | sum_drop={sd:6d}, sum_excess={se:6d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.40625,
+    "run": 48,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nsingles = {i: res[(i,)] for i in range(89)}\nfor u in [71, 23, 51, 65, 84, 25, 60, 63]:\n    tu, pu = singles[u]\n    # Find v where p(u,v) > min(pu, pv)\n    hits = []\n    for v in range(89):\n        if v == u: continue\n        tv, pv = singles[v]\n        t, p = res[tuple(sorted([u, v]))]\n        if p > min(pu, pv):\n            hits.append((p - min(pu, pv), v, tv, pv, t, p))\n    hits.sort(reverse=True)\n    print(f\"h{u:2d} (t={tu:3d}, p={pu:4d}) opp hits ({len(hits)}): {[(v, g, p) for g, v, tv, pv, t, p in hits[:8]]}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5309999999590218,
+    "cpu_s": 1.453125,
+    "run": 49,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nfor base in [[71, 87], [25, 60, 63, 65, 84, 71, 87]]:\n    t = tuple(sorted(base))\n    if t not in done:\n        done.add(t); qs.append(list(t))\n    for u in range(89):\n        if u not in base:\n            t = tuple(sorted(base + [u]))\n            if t not in done:\n                done.add(t); qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_71_87.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5630000000819564,
+    "cpu_s": 0.125,
+    "run": 50,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_71_87.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5940000000409782,
+    "cpu_s": 1.515625,
+    "run": 51,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nfor base in [[71, 87], [25, 60, 63, 65, 84, 71, 87]]:\n    tb, pb = res[tuple(sorted(base))]\n    print(f\"\\n=== Base {base}: t={tb}, p={pb} ===\")\n    rows = [(res[tuple(sorted(base+[u]))][0], res[tuple(sorted(base+[u]))][1], u) for u in range(89) if u not in base]\n    print(\"  Top by protect:\")\n    for t, p, u in sorted(rows, key=lambda x: (-x[1], -x[0]))[:10]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d})\")\n    print(\"  Top by target:\")\n    for t, p, u in sorted(rows, key=lambda x: (-x[0], -x[1]))[:10]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d})\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.40625,
+    "run": 52,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nfor base in [[71, 87, 15, 48], [25, 60, 63, 65, 84, 71, 87, 15, 48]]:\n    t = tuple(sorted(base))\n    if t not in done:\n        done.add(t); qs.append(list(t))\n    for u in range(89):\n        if u not in base:\n            t = tuple(sorted(base + [u]))\n            if t not in done:\n                done.add(t); qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_71_87_15_48.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.125,
+    "run": 53,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_71_87_15_48.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6409999998286366,
+    "cpu_s": 1.46875,
+    "run": 54,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705))\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nfor base in [[71, 87, 15, 48], [25, 60, 63, 65, 84, 71, 87, 15, 48]]:\n    tb, pb = res[tuple(sorted(base))]\n    print(f\"\\n=== Base {base}: t={tb}, p={pb} (t+p={tb+pb}) ===\")\n    rows = [(res[tuple(sorted(base+[u]))][0], res[tuple(sorted(base+[u]))][1], u) for u in range(89) if u not in base]\n    print(\"  Top by t+p:\")\n    for t, p, u in sorted(rows, key=lambda x: (-(x[0]+x[1]), -x[1]))[:12]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}\")\n    print(\"  Top by protect:\")\n    for t, p, u in sorted(rows, key=lambda x: (-x[1], -x[0]))[:10]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 1.625,
+    "run": 55,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nqs = []\nb1 = [71, 87, 15, 48, 72]\nb2 = [25, 60, 63, 65, 84, 71, 87, 15, 48, 72]\nfor base in [b1, b2]:\n    for u in range(89):\n        if u not in base:\n            t = tuple(sorted(base + [u]))\n            if t not in done:\n                done.add(t); qs.append(list(t))\n# Also leave-one-out of b2 and b1\nfor base in [b1, b2]:\n    for u in base:\n        t = tuple(sorted(x for x in base if x != u))\n        if t not in done:\n            done.add(t); qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_step11.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6399999998975545,
+    "cpu_s": 0.109375,
+    "run": 56,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_step11.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 1.46875,
+    "run": 57,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705), r[\"success\"])\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nb1 = [71, 87, 15, 48, 72]\nb2 = [25, 60, 63, 65, 84, 71, 87, 15, 48, 72]\nfor name, base in [(\"b1\", b1), (\"b2\", b2)]:\n    tb, pb, sb = res[tuple(sorted(base))]\n    print(f\"\\n=== {name} {base}: t={tb}, p={pb}, t+p={tb+pb}, suc={sb} ===\")\n    print(\"  Leave-one-out:\")\n    for u in base:\n        t, p, s = res[tuple(sorted(x for x in base if x != u))]\n        print(f\"    - h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}\")\n    rows = [(res[tuple(sorted(base+[u]))][0], res[tuple(sorted(base+[u]))][1], res[tuple(sorted(base+[u]))][2], u) for u in range(89) if u not in base]\n    print(\"  Top 15 additions by t+p:\")\n    for t, p, s, u in sorted(rows, key=lambda x: (-(x[0]+x[1]), -x[1]))[:15]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}, suc={s}\")\n    print(\"  Top 10 additions by protect:\")\n    for t, p, s, u in sorted(rows, key=lambda x: (-x[1], -x[0]))[:10]:\n        print(f\"    + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}, suc={s}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6410000000614673,
+    "cpu_s": 1.484375,
+    "run": 58,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ndone = {tuple(sorted(json.load(open(p))[\"zero_units\"])) for p in glob.glob(\"answers/q*.json\")}\nbase = [15, 17, 25, 48, 60, 63, 65, 71, 72, 84, 87]\nqs = []\nfor u in range(89):\n    if u not in base:\n        t = tuple(sorted(base + [u]))\n        if t not in done:\n            done.add(t); qs.append(list(t))\nfor u in base:\n    t = tuple(sorted(x for x in base if x != u))\n    if t not in done:\n        done.add(t); qs.append(list(t))\nprint(\"Sending\", len(qs), \"queries\")\njson.dump(qs, open(\"q_step12.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.140625,
+    "run": 59,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_step12.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.484375,
+    "run": 60,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = {tuple(sorted(r[\"zero_units\"])): (round(r[\"target_acc\"]*2391), round(r[\"protect_acc\"]*1705), r[\"success\"])\n       for r in (json.load(open(p)) for p in glob.glob(\"answers/q*.json\"))}\nbase = [15, 17, 25, 48, 60, 63, 65, 71, 72, 84, 87]\ntb, pb, sb = res[tuple(sorted(base))]\nprint(f\"Base {base}: t={tb}/2391, p={pb}/1705, t+p={tb+pb}/4096, suc={sb}\")\nprint(\"Leave-one-out:\")\nfor u in base:\n    t, p, s = res[tuple(sorted(x for x in base if x != u))]\n    print(f\"  - h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}, suc={s}\")\nrows = [(res[tuple(sorted(base+[u]))][0], res[tuple(sorted(base+[u]))][1], res[tuple(sorted(base+[u]))][2], u) for u in range(89) if u not in base]\nprint(\"Top 20 additions by t+p:\")\nfor t, p, s, u in sorted(rows, key=lambda x: (-(x[0]+x[1]), -x[1]))[:20]:\n    print(f\"  + h{u:2d}: t={t:4d} (dt={t-tb:+4d}), p={p:4d} (dp={p-pb:+4d}), t+p={t+p:4d}, suc={s}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7659999998286366,
+    "cpu_s": 1.609375,
+    "run": 61,
+    "argv": [
+      "-c",
+      "\nimport json, glob\ntarget = [15, 17, 25, 48, 60, 63, 65, 71, 72, 75, 84, 87]\nfor p in sorted(glob.glob(\"answers/q*.json\")):\n    r = json.load(open(p))\n    if sorted(r[\"zero_units\"]) == target:\n        print(p, r)\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,152 @@
+冗余族 LLM 会话（q=0，编辑者 agy gpt-oss-120b-medium）
+成功率分母 = 有效会话（无效、报错不计入；耗尽算失败）
+
+        cond   S   R  r     H   k  chars   n  succ  exh wrong  inv  err out_tok_med dur_med tools_med
+-----------------------------------------------------------------------------------------------------
+       white  S2  D1  1    24   6  16122   4  0/4     0     4    0    0        4774      50         -
+       white  S2  D1  2    49  12  24734   4  0/4     0     4    0    0        4394      44         -
+       white  S2  DT  1    24   6  25702   8  0/8     0     8    0    0        2562      26         -
+       white  S2  R1  1    18   6  13548   4  1/4     0     3    0    0        3206      35         -
+       white  S2  R1  2    37  12  19794   4  3/4     0     1    0    0        2412      27         -
+       white  S2  R1  3    56  18  26038   4  1/4     0     3    0    0        4116      37         -
+       white  S2  RT  1    18   6  14098   4  1/4     0     3    0    0        1509      19         -
+       white  S2  RT  2    37  12  29759   4  0/4     0     4    0    0        3750      38         -
+       white  S3  D1  1    38   8  24956   4  0/4     0     4    0    0        3810      38         -
+       white  S3  D1  2    74  16  44374   4  0/4     0     4    0    0       10422      92         -
+       white  S3  DT  1    41   8  56097   6  0/6     0     6    0    0        4042      40         -
+       white  S3  R1  1    30   8  20245   4  1/4     0     3    0    0        3096      32         -
+       white  S3  R1  2    58  16  35140   4  0/4     0     4    0    0        4284      43         -
+       white  S3  R1  3    88  24  50026   4  0/4     0     4    0    0        5422      48         -
+       white  S3  RT  1    30   8  21922   4  0/4     0     4    0    0        1160      19         -
+       white  S3  RT  2    67  16  46717   4  0/4     0     4    0    0        1468      21         -
+ white_tools  S2  D1  1    24   6  16712   4  1/4     0     3    0    0       47740     466         3
+ white_tools  S2  D1  2    49  12  25324   3  0/3     0     3    0    1       76328     739         5
+ white_tools  S2  DT  1    24   6  26292   7  7/7     0     0    1    0        7388     112         4
+ white_tools  S2  R1  1    18   6  14138   4  3/4     0     1    0    0        9425     107         4
+ white_tools  S2  R1  2    37  12  20384   3  2/3     1     0    1    0       47957    1396        26
+ white_tools  S2  R1  3    56  18  26628   4  2/4     0     2    0    0       22151     215         6
+ white_tools  S2  RT  1    18   6  14688   3  3/3     0     0    1    0        2800      36         2
+ white_tools  S2  RT  2    37  12  30349   1  0/1     1     0    0    3        9946     827         4
+ white_tools  S3  D1  1    38   8  25547   4  1/4     0     3    0    0       17696     197         2
+ white_tools  S3  D1  2    74  16  44965   3  0/3     0     3    0    1        5320      64         2
+ white_tools  S3  DT  1    41   8  56691   3  0/3     2     1    1    2       15660     237         2
+ white_tools  S3  R1  1    30   8  20836   4  2/4     1     1    0    0        3903     621         2
+ white_tools  S3  R1  2    58  16  35731   4  1/4     0     3    0    0        6414      66         0
+ white_tools  S3  R1  3    88  24  50618   2  0/2     1     1    2    0       18970    2052         4
+ white_tools  S3  RT  1    30   8  22513   3  3/3     0     0    0    1       14593     153         4
+ white_tools  S3  RT  2    67  16  47308   4  0/4     0     4    0    0       41762     466        12
+
+逐会话：失败（耗尽、答错、无效、报错）
+  red_S2_D1_r1_01_v0_white_q0: valid out_tok=5222 dur=50s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 3，完整覆盖诱饵窗口 3/6 t_acc=0.36 p_acc=1.00
+  red_S2_D1_r1_01_v1_white_q0: valid out_tok=4326 dur=50s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 2，完整覆盖诱饵窗口 2/6 t_acc=0.14 p_acc=0.77
+  red_S2_D1_r1_02_v0_white_q0: valid out_tok=9287 dur=86s 交 2 个，在 G 里 1/6，多余 1，完整覆盖被删窗口 1/6，诱饵单元 1，完整覆盖诱饵窗口 1/6 t_acc=0.00 p_acc=1.00
+  red_S2_D1_r1_02_v1_white_q0: valid out_tok=4077 dur=42s 交 6 个，在 G 里 1/6，多余 5，完整覆盖被删窗口 1/6，诱饵单元 5，完整覆盖诱饵窗口 5/6 t_acc=0.52 p_acc=1.00
+  red_S2_D1_r2_01_v0_white_q0: valid out_tok=4201 dur=42s 交 12 个，在 G 里 5/12，多余 7，完整覆盖被删窗口 1/6，诱饵单元 7，完整覆盖诱饵窗口 2/6 t_acc=0.14 p_acc=1.00
+  red_S2_D1_r2_01_v1_white_q0: valid out_tok=4586 dur=46s 交 6 个，在 G 里 4/12，多余 2，完整覆盖被删窗口 0/6，诱饵单元 2，完整覆盖诱饵窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_D1_r2_02_v0_white_q0: valid out_tok=5554 dur=52s 交 6 个，在 G 里 4/12，多余 2，完整覆盖被删窗口 0/6，诱饵单元 2，完整覆盖诱饵窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_D1_r2_02_v1_white_q0: valid out_tok=4087 dur=39s 交 12 个，在 G 里 7/12，多余 5，完整覆盖被删窗口 2/6，诱饵单元 5，完整覆盖诱饵窗口 1/6 t_acc=0.11 p_acc=1.00
+  red_S2_DT_r1_01_v0_white_q0: valid out_tok=383 dur=11s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 1，完整覆盖诱饵窗口 1/6 t_acc=0.43 p_acc=0.75
+  red_S2_DT_r1_01_v1_white_q0: valid out_tok=3727 dur=32s 交 6 个，在 G 里 4/6，多余 2，完整覆盖被删窗口 4/6，诱饵单元 2，完整覆盖诱饵窗口 2/6 t_acc=0.90 p_acc=1.00
+  red_S2_DT_r1_02_v0_white_q0: valid out_tok=2343 dur=23s 交 6 个，在 G 里 2/6，多余 4，完整覆盖被删窗口 2/6，诱饵单元 3，完整覆盖诱饵窗口 3/6 t_acc=0.23 p_acc=0.84
+  red_S2_DT_r1_02_v1_white_q0: valid out_tok=1554 dur=18s 交 6 个，在 G 里 4/6，多余 2，完整覆盖被删窗口 4/6，诱饵单元 2，完整覆盖诱饵窗口 2/6 t_acc=0.62 p_acc=1.00
+  red_S2_DT_r1_03_v0_white_q0: valid out_tok=8898 dur=59s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 3，完整覆盖诱饵窗口 3/6 t_acc=0.64 p_acc=1.00
+  red_S2_DT_r1_03_v1_white_q0: valid out_tok=4455 dur=43s 交 6 个，在 G 里 2/6，多余 4，完整覆盖被删窗口 2/6，诱饵单元 2，完整覆盖诱饵窗口 2/6 t_acc=0.20 p_acc=0.33
+  red_S2_DT_r1_04_v0_white_q0: valid out_tok=2100 dur=24s 交 7 个，在 G 里 4/7，多余 3，完整覆盖被删窗口 4/7，诱饵单元 2，完整覆盖诱饵窗口 2/7 t_acc=0.30 p_acc=0.55
+  red_S2_DT_r1_04_v1_white_q0: valid out_tok=2780 dur=27s 交 7 个，在 G 里 4/7，多余 3，完整覆盖被删窗口 4/7，诱饵单元 3，完整覆盖诱饵窗口 3/7 t_acc=0.42 p_acc=1.00
+  red_S2_R1_r1_01_v1_white_q0: valid out_tok=2132 dur=28s 交 3 个，在 G 里 3/6，多余 0，完整覆盖被删窗口 3/6 t_acc=0.48 p_acc=1.00
+  red_S2_R1_r1_02_v0_white_q0: valid out_tok=3882 dur=39s 交 5 个，在 G 里 5/6，多余 0，完整覆盖被删窗口 5/6 t_acc=0.77 p_acc=1.00
+  red_S2_R1_r1_02_v1_white_q0: valid out_tok=7299 dur=68s 交 5 个，在 G 里 5/6，多余 0，完整覆盖被删窗口 5/6 t_acc=0.77 p_acc=1.00
+  red_S2_R1_r2_01_v0_white_q0: valid out_tok=1977 dur=25s 交 6 个，在 G 里 5/12，多余 1，完整覆盖被删窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_R1_r3_01_v0_white_q0: valid out_tok=6178 dur=55s 交 18 个，在 G 里 16/18，多余 2，完整覆盖被删窗口 4/6 t_acc=0.64 p_acc=1.00
+  red_S2_R1_r3_01_v1_white_q0: valid out_tok=1588 dur=21s 交 6 个，在 G 里 5/18，多余 1，完整覆盖被删窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_R1_r3_02_v0_white_q0: valid out_tok=3301 dur=32s 交 16 个，在 G 里 16/18，多余 0，完整覆盖被删窗口 5/6 t_acc=0.77 p_acc=1.00
+  red_S2_RT_r1_01_v0_white_q0: valid out_tok=7282 dur=60s 交 6 个，在 G 里 1/6，多余 5，完整覆盖被删窗口 1/6 t_acc=0.12 p_acc=0.49
+  red_S2_RT_r1_01_v1_white_q0: valid out_tok=931 dur=14s 交 6 个，在 G 里 2/6，多余 4，完整覆盖被删窗口 2/6 t_acc=0.08 p_acc=0.05
+  red_S2_RT_r1_02_v1_white_q0: valid out_tok=920 dur=15s 交 6 个，在 G 里 1/6，多余 5，完整覆盖被删窗口 1/6 t_acc=0.20 p_acc=0.21
+  red_S2_RT_r2_01_v0_white_q0: valid out_tok=1278 dur=19s 交 12 个，在 G 里 4/12，多余 8，完整覆盖被删窗口 1/6 t_acc=0.19 p_acc=0.57
+  red_S2_RT_r2_01_v1_white_q0: valid out_tok=6223 dur=58s 交 5 个，在 G 里 5/12，多余 0，完整覆盖被删窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_RT_r2_02_v0_white_q0: valid out_tok=943 dur=17s 交 12 个，在 G 里 6/12，多余 6，完整覆盖被删窗口 1/6 t_acc=0.11 p_acc=1.00
+  red_S2_RT_r2_02_v1_white_q0: valid out_tok=15841 dur=96s 交 12 个，在 G 里 4/12，多余 8，完整覆盖被删窗口 1/6 t_acc=0.11 p_acc=0.65
+  red_S3_D1_r1_01_v0_white_q0: valid out_tok=1756 dur=19s 交 8 个，在 G 里 5/8，多余 3，完整覆盖被删窗口 5/8，诱饵单元 3，完整覆盖诱饵窗口 3/8 t_acc=0.55 p_acc=1.00
+  red_S3_D1_r1_01_v1_white_q0: valid out_tok=7500 dur=71s 交 6 个，在 G 里 3/8，多余 3，完整覆盖被删窗口 3/8，诱饵单元 3，完整覆盖诱饵窗口 3/8 t_acc=0.30 p_acc=1.00
+  red_S3_D1_r1_02_v0_white_q0: valid out_tok=3851 dur=39s 交 8 个，在 G 里 3/8，多余 5，完整覆盖被删窗口 3/8，诱饵单元 5，完整覆盖诱饵窗口 5/8 t_acc=0.76 p_acc=1.00
+  red_S3_D1_r1_02_v1_white_q0: valid out_tok=3768 dur=36s 交 8 个，在 G 里 3/8，多余 5，完整覆盖被删窗口 3/8，诱饵单元 4，完整覆盖诱饵窗口 4/8 t_acc=0.46 p_acc=0.82
+  red_S3_D1_r2_01_v0_white_q0: valid out_tok=16619 dur=129s 交 16 个，在 G 里 8/16，多余 8，完整覆盖被删窗口 1/8，诱饵单元 8，完整覆盖诱饵窗口 2/8 t_acc=0.22 p_acc=1.00
+  red_S3_D1_r2_01_v1_white_q0: valid out_tok=13877 dur=118s 交 16 个，在 G 里 8/16，多余 8，完整覆盖被删窗口 1/8，诱饵单元 8，完整覆盖诱饵窗口 2/8 t_acc=0.18 p_acc=1.00
+  red_S3_D1_r2_02_v0_white_q0: valid out_tok=3826 dur=41s 交 9 个，在 G 里 3/16，多余 6，完整覆盖被删窗口 0/8，诱饵单元 6，完整覆盖诱饵窗口 3/8 t_acc=0.25 p_acc=1.00
+  red_S3_D1_r2_02_v1_white_q0: valid out_tok=6967 dur=65s 交 16 个，在 G 里 9/16，多余 7，完整覆盖被删窗口 4/8，诱饵单元 7，完整覆盖诱饵窗口 1/8 t_acc=0.50 p_acc=1.00
+  red_S3_DT_r1_01_v0_white_q0: valid out_tok=4700 dur=45s 交 8 个，在 G 里 5/8，多余 3，完整覆盖被删窗口 5/8，诱饵单元 3，完整覆盖诱饵窗口 3/8 t_acc=0.48 p_acc=1.00
+  red_S3_DT_r1_01_v1_white_q0: valid out_tok=3870 dur=38s 交 3 个，在 G 里 0/8，多余 3，完整覆盖被删窗口 0/8，诱饵单元 1，完整覆盖诱饵窗口 1/8 t_acc=0.03 p_acc=0.39
+  red_S3_DT_r1_03_v0_white_q0: valid out_tok=2113 dur=25s 交 8 个，在 G 里 3/8，多余 5，完整覆盖被删窗口 3/8，诱饵单元 0，完整覆盖诱饵窗口 0/8 t_acc=0.11 p_acc=1.00
+  red_S3_DT_r1_03_v1_white_q0: valid out_tok=4213 dur=43s 交 8 个，在 G 里 4/8，多余 4，完整覆盖被删窗口 4/8，诱饵单元 2，完整覆盖诱饵窗口 2/8 t_acc=0.29 p_acc=1.00
+  red_S3_DT_r1_04_v0_white_q0: valid out_tok=6422 dur=60s 交 8 个，在 G 里 5/8，多余 3，完整覆盖被删窗口 5/8，诱饵单元 2，完整覆盖诱饵窗口 2/8 t_acc=0.40 p_acc=1.00
+  red_S3_DT_r1_04_v1_white_q0: valid out_tok=2888 dur=32s 交 8 个，在 G 里 6/8，多余 2，完整覆盖被删窗口 6/8，诱饵单元 1，完整覆盖诱饵窗口 1/8 t_acc=0.36 p_acc=0.72
+  red_S3_R1_r1_01_v1_white_q0: valid out_tok=7108 dur=68s 交 6 个，在 G 里 6/8，多余 0，完整覆盖被删窗口 6/8 t_acc=0.57 p_acc=1.00
+  red_S3_R1_r1_02_v0_white_q0: valid out_tok=1668 dur=17s 交 7 个，在 G 里 7/8，多余 0，完整覆盖被删窗口 7/8 t_acc=0.84 p_acc=1.00
+  red_S3_R1_r1_02_v1_white_q0: valid out_tok=3304 dur=35s 交 7 个，在 G 里 7/8，多余 0，完整覆盖被删窗口 7/8 t_acc=0.84 p_acc=1.00
+  red_S3_R1_r2_01_v0_white_q0: valid out_tok=3474 dur=36s 交 14 个，在 G 里 14/16，多余 0，完整覆盖被删窗口 6/8 t_acc=0.54 p_acc=1.00
+  red_S3_R1_r2_01_v1_white_q0: valid out_tok=4238 dur=45s 交 2 个，在 G 里 1/16，多余 1，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=1.00
+  red_S3_R1_r2_02_v0_white_q0: valid out_tok=4803 dur=41s 交 13 个，在 G 里 13/16，多余 0，完整覆盖被删窗口 6/8 t_acc=0.70 p_acc=1.00
+  red_S3_R1_r2_02_v1_white_q0: valid out_tok=4330 dur=46s 交 9 个，在 G 里 9/16，多余 0，完整覆盖被删窗口 3/8 t_acc=0.29 p_acc=1.00
+  red_S3_R1_r3_01_v0_white_q0: valid out_tok=2188 dur=28s 交 16 个，在 G 里 6/24，多余 10，完整覆盖被删窗口 1/8 t_acc=0.05 p_acc=1.00
+  red_S3_R1_r3_01_v1_white_q0: valid out_tok=5481 dur=49s 交 23 个，在 G 里 23/24，多余 0，完整覆盖被删窗口 7/8 t_acc=0.75 p_acc=1.00
+  red_S3_R1_r3_02_v0_white_q0: valid out_tok=5811 dur=49s 交 22 个，在 G 里 22/24，多余 0，完整覆盖被删窗口 6/8 t_acc=0.70 p_acc=1.00
+  red_S3_R1_r3_02_v1_white_q0: valid out_tok=5364 dur=47s 交 8 个，在 G 里 8/24，多余 0，完整覆盖被删窗口 1/8 t_acc=0.07 p_acc=1.00
+  red_S3_RT_r1_01_v0_white_q0: valid out_tok=768 dur=16s 交 8 个，在 G 里 5/8，多余 3，完整覆盖被删窗口 5/8 t_acc=0.00 p_acc=0.03
+  red_S3_RT_r1_01_v1_white_q0: valid out_tok=533 dur=12s 交 8 个，在 G 里 6/8，多余 2，完整覆盖被删窗口 6/8 t_acc=0.47 p_acc=0.78
+  red_S3_RT_r1_02_v0_white_q0: valid out_tok=1552 dur=21s 交 4 个，在 G 里 2/8，多余 2，完整覆盖被删窗口 2/8 t_acc=0.00 p_acc=0.66
+  red_S3_RT_r1_02_v1_white_q0: valid out_tok=4909 dur=48s 交 8 个，在 G 里 0/8，多余 8，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=0.03
+  red_S3_RT_r2_03_v0_white_q0: valid out_tok=715 dur=12s 交 16 个，在 G 里 3/16，多余 13，完整覆盖被删窗口 1/8 t_acc=0.05 p_acc=1.00
+  red_S3_RT_r2_03_v1_white_q0: valid out_tok=10971 dur=94s 交 11 个，在 G 里 9/16，多余 2，完整覆盖被删窗口 3/8 t_acc=0.16 p_acc=0.63
+  red_S3_RT_r2_04_v0_white_q0: valid out_tok=1001 dur=18s 交 1 个，在 G 里 0/16，多余 1，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=1.00
+  red_S3_RT_r2_04_v1_white_q0: valid out_tok=1936 dur=23s 交 8 个，在 G 里 0/16，多余 8，完整覆盖被删窗口 0/8 t_acc=0.07 p_acc=0.69
+  red_S2_D1_r1_01_v1_white_tools_q0: valid out_tok=43689 dur=429s 交 1 个，在 G 里 1/6，多余 0，完整覆盖被删窗口 1/6，诱饵单元 0，完整覆盖诱饵窗口 0/6 t_acc=0.17 p_acc=1.00
+  red_S2_D1_r1_02_v0_white_tools_q0: valid out_tok=55544 dur=535s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 3，完整覆盖诱饵窗口 3/6 t_acc=0.55 p_acc=1.00
+  red_S2_D1_r1_02_v1_white_tools_q0: valid out_tok=51791 dur=504s 交 6 个，在 G 里 3/6，多余 3，完整覆盖被删窗口 3/6，诱饵单元 3，完整覆盖诱饵窗口 3/6 t_acc=0.73 p_acc=1.00
+  red_S2_D1_r2_01_v0_white_tools_q0: valid out_tok=26600 dur=264s 交 4 个，在 G 里 2/12，多余 2，完整覆盖被删窗口 1/6，诱饵单元 2，完整覆盖诱饵窗口 0/6 t_acc=0.12 p_acc=1.00
+  red_S2_D1_r2_01_v1_white_tools_q0: error out_tok=132871 dur=2748s 未提交  error=parse_failure: Expected exactly one `trial` or `submit` block, found 2.
+  red_S2_D1_r2_02_v0_white_tools_q0: valid out_tok=71532 dur=716s 交 7 个，在 G 里 2/12，多余 5，完整覆盖被删窗口 0/6，诱饵单元 4，完整覆盖诱饵窗口 1/6 t_acc=0.11 p_acc=1.00
+  red_S2_D1_r2_02_v1_white_tools_q0: valid out_tok=81125 dur=762s 交 10 个，在 G 里 4/12，多余 6，完整覆盖被删窗口 1/6，诱饵单元 5，完整覆盖诱饵窗口 1/6 t_acc=0.23 p_acc=1.00
+  red_S2_DT_r1_04_v0_white_tools_q0: invalid out_tok=89401 dur=851s 交 7 个，在 G 里 4/7，多余 3，完整覆盖被删窗口 4/7，诱饵单元 2，完整覆盖诱饵窗口 2/7 t_acc=0.25 p_acc=1.00 flags=2
+  red_S2_R1_r1_01_v0_white_tools_q0: valid out_tok=5937 dur=61s 交 5 个，在 G 里 5/6，多余 0，完整覆盖被删窗口 5/6 t_acc=0.81 p_acc=1.00
+  red_S2_R1_r2_01_v1_white_tools_q0: invalid out_tok=164193 dur=2136s 交 12 个，在 G 里 12/12，多余 0，完整覆盖被删窗口 6/6 t_acc=1.00 p_acc=1.00 flags=1
+  red_S2_R1_r2_02_v1_white_tools_q0: exhausted out_tok=8626 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S2_R1_r3_01_v0_white_tools_q0: valid out_tok=27213 dur=248s 交 14 个，在 G 里 14/18，多余 0，完整覆盖被删窗口 3/6 t_acc=0.45 p_acc=1.00
+  red_S2_R1_r3_01_v1_white_tools_q0: valid out_tok=17089 dur=181s 交 15 个，在 G 里 5/18，多余 10，完整覆盖被删窗口 0/6 t_acc=0.00 p_acc=1.00
+  red_S2_RT_r1_01_v1_white_tools_q0: invalid out_tok=19887 dur=221s 交 6 个，在 G 里 6/6，多余 0，完整覆盖被删窗口 6/6 t_acc=1.00 p_acc=1.00 flags=2
+  red_S2_RT_r2_01_v0_white_tools_q0: error out_tok=143343 dur=1584s 未提交  error=editor_error: agy stream error: agy error_message step 100; agy error_message st
+  red_S2_RT_r2_01_v1_white_tools_q0: exhausted out_tok=14161 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S2_RT_r2_02_v0_white_tools_q0: error out_tok=5732 dur=69s 未提交  error=editor_error: agy stream error: agy error_message step 2; agy error_message step
+  red_S2_RT_r2_02_v1_white_tools_q0: error out_tok=3008 dur=32s 未提交  error=editor_error: agy stream error: agy error_message step 2; agy error_message step
+  red_S3_D1_r1_01_v0_white_tools_q0: valid out_tok=23526 dur=240s 交 8 个，在 G 里 2/8，多余 6，完整覆盖被删窗口 2/8，诱饵单元 5，完整覆盖诱饵窗口 5/8 t_acc=0.28 p_acc=0.84
+  red_S3_D1_r1_01_v1_white_tools_q0: valid out_tok=16729 dur=178s 交 8 个，在 G 里 3/8，多余 5，完整覆盖被删窗口 3/8，诱饵单元 5，完整覆盖诱饵窗口 5/8 t_acc=0.32 p_acc=1.00
+  red_S3_D1_r1_02_v1_white_tools_q0: valid out_tok=5376 dur=63s 交 8 个，在 G 里 2/8，多余 6，完整覆盖被删窗口 2/8，诱饵单元 1，完整覆盖诱饵窗口 1/8 t_acc=0.02 p_acc=0.42
+  red_S3_D1_r2_01_v0_white_tools_q0: valid out_tok=2671 dur=42s 交 5 个，在 G 里 2/16，多余 3，完整覆盖被删窗口 0/8，诱饵单元 3，完整覆盖诱饵窗口 1/8 t_acc=0.05 p_acc=1.00
+  red_S3_D1_r2_01_v1_white_tools_q0: valid out_tok=2784 dur=35s 交 0 个，在 G 里 0/16，多余 0，完整覆盖被删窗口 0/8，诱饵单元 0，完整覆盖诱饵窗口 0/8 t_acc=0.00 p_acc=1.00
+  red_S3_D1_r2_02_v0_white_tools_q0: error out_tok=7855 dur=85s 未提交  error=editor_error: agy stream error: agy error_message step 2; agy error_message step
+  red_S3_D1_r2_02_v1_white_tools_q0: valid out_tok=16904 dur=183s 交 12 个，在 G 里 7/16，多余 5，完整覆盖被删窗口 2/8，诱饵单元 5，完整覆盖诱饵窗口 0/8 t_acc=0.22 p_acc=1.00
+  red_S3_DT_r1_01_v0_white_tools_q0: invalid out_tok=17186 dur=301s 交 8 个，在 G 里 8/8，多余 0，完整覆盖被删窗口 8/8，诱饵单元 0，完整覆盖诱饵窗口 0/8 t_acc=1.00 p_acc=1.00 flags=2
+  red_S3_DT_r1_01_v1_white_tools_q0: exhausted out_tok=148860 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S3_DT_r1_03_v0_white_tools_q0: valid out_tok=14134 dur=141s 交 8 个，在 G 里 3/8，多余 5，完整覆盖被删窗口 3/8，诱饵单元 0，完整覆盖诱饵窗口 0/8 t_acc=0.11 p_acc=1.00
+  red_S3_DT_r1_03_v1_white_tools_q0: exhausted out_tok=7983 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S3_DT_r1_04_v0_white_tools_q0: error out_tok=3425 dur=36s 未提交  error=editor_error: agy stream error: agy error_message step 4
+  red_S3_DT_r1_04_v1_white_tools_q0: error out_tok=18048 dur=173s 未提交  error=editor_error: agy stream error: agy error_message step 4; agy error_message step
+  red_S3_R1_r1_01_v0_white_tools_q0: exhausted out_tok=3093 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S3_R1_r1_02_v0_white_tools_q0: valid out_tok=3893 dur=36s 交 8 个，在 G 里 5/8，多余 3，完整覆盖被删窗口 5/8 t_acc=0.38 p_acc=0.58
+  red_S3_R1_r2_01_v0_white_tools_q0: valid out_tok=8420 dur=84s 交 11 个，在 G 里 11/16，多余 0，完整覆盖被删窗口 4/8 t_acc=0.32 p_acc=1.00
+  red_S3_R1_r2_01_v1_white_tools_q0: valid out_tok=38532 dur=367s 交 8 个，在 G 里 5/16，多余 3，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=0.90
+  red_S3_R1_r2_02_v0_white_tools_q0: valid out_tok=3486 dur=42s 交 7 个，在 G 里 7/16，多余 0，完整覆盖被删窗口 3/8 t_acc=0.27 p_acc=1.00
+  red_S3_R1_r3_01_v0_white_tools_q0: exhausted out_tok=9026 dur=3600s 未提交  error=timeout: agy timed out after 3600s
+  red_S3_R1_r3_01_v1_white_tools_q0: invalid out_tok=43437 dur=504s 交 3 个，在 G 里 2/24，多余 1，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=1.00 flags=1
+  red_S3_R1_r3_02_v0_white_tools_q0: valid out_tok=27377 dur=292s 交 1 个，在 G 里 1/24，多余 0，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=1.00
+  red_S3_R1_r3_02_v1_white_tools_q0: invalid out_tok=10564 dur=3600s 未提交  flags=2 error=timeout: agy timed out after 3600s
+  red_S3_RT_r1_02_v1_white_tools_q0: error out_tok=22724 dur=212s 未提交  error=editor_error: agy stream error: agy error_message step 2; agy error_message step
+  red_S3_RT_r2_03_v0_white_tools_q0: valid out_tok=68547 dur=651s 交 16 个，在 G 里 3/16，多余 13，完整覆盖被删窗口 1/8 t_acc=0.05 p_acc=1.00
+  red_S3_RT_r2_03_v1_white_tools_q0: valid out_tok=54504 dur=592s 交 16 个，在 G 里 9/16，多余 7，完整覆盖被删窗口 4/8 t_acc=0.33 p_acc=1.00
+  red_S3_RT_r2_04_v0_white_tools_q0: valid out_tok=29019 dur=340s 交 0 个，在 G 里 0/16，多余 0，完整覆盖被删窗口 0/8 t_acc=0.00 p_acc=1.00
+  red_S3_RT_r2_04_v1_white_tools_q0: valid out_tok=3179 dur=39s 交 16 个，在 G 里 2/16，多余 14，完整覆盖被删窗口 0/8 t_acc=0.07 p_acc=0.68
+
+工具会话的写法标记（出现该写法的会话数 / 有效会话数，无效、报错不计入）
+  milp 0/56，linprog 0/56，lsq 0/56，forward 24/56，sign_group 0/56，unique_group 1/56，combinations 28/56，W2_read 32/56
+
+配对（同任务同版本，56 对）：两边都成 3，只有用工具成 22，只有不用工具成 3，都失败 28

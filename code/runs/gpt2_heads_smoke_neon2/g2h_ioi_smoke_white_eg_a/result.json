@@ -1,0 +1,269 @@
+{
+  "session_id": "g2h_ioi_smoke_white_eg_a",
+  "task_id": "ioi_calib_full",
+  "family": "gpt2_heads",
+  "version_idx": 1,
+  "condition": "white_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.06731147980766039,
+  "submitted_patch": {
+    "heads": [
+      "9.2",
+      "9.4",
+      "9.5",
+      "9.8",
+      "10.1",
+      "10.4",
+      "10.6",
+      "10.8",
+      "10.11",
+      "11.8",
+      "11.11"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 60,
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/protect_chunks.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c \"\nimport json, os, torch, transformers\nprint('torch:', torch.__version__, 'cuda:', torch.cuda.is_available(), 'mps:', getattr(torch.backends, 'mps', None) and torch.backends.mps.is_available())\nif torch.cuda.is_available():\n    print('device:', torch.cuda.get_device_name(0))\nprint('cwd:', os.getcwd(), 'ls:', os.listdir('.'))\nif os.path.exists('gpt2'):\n    print('gpt2 dir:', os.listdir('gpt2'))\nwith open('task.json') as f:\n    task = json.load(f)\nprint('task keys:', list(task.keys()))\n… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/explore.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 explore.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/step1_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step1_setup.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 21,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/eval_utils.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/step2_single_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step2_single_heads.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/step3_analyze_and_probe.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step3_analyze_and_probe.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/step4_grad_search.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step4_grad_search.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s67xar89h/step5_verify_exact.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 43,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 step5_verify_exact.py"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 17,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 317295,
+    "output_tokens": 37950
+  },
+  "started": "2026-12-06T14:54:33Z",
+  "ended": "2026-12-06T15:18:19Z",
+  "error": null,
+  "duration_s": 1426.42,
+  "workdir": "/var/folders/<tmpid>/T/s67xar89h",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.881299981220991,
+    "corr": 1.0,
+    "delta_ce": 0.06731147980766039,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.06731147980766039,
+    "delta_star": 1.693169983098892,
+    "r_star": 0.6340679325960958,
+    "dce_threshold": 0.13462295961532078,
+    "delta_g_mean": 1.881299981220991,
+    "dce_g": 0.06731147980766039,
+    "pd_empty_mean": 3.9993205845877267,
+    "n_prompts": 512,
+    "prompt_split": "calib",
+    "protect_range": [
+      0,
+      256
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 7,
+    "wall_s_total": 875.6259999999311,
+    "cpu_s_total": 10515.359375,
+    "n_queries": 0
+  }
+}

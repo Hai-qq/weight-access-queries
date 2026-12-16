@@ -1,0 +1,261 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(315)], open('patches_single.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0619999999180436,
+    "cpu_s": 0.046875,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4220000000204891,
+    "cpu_s": 0.3125,
+    "run": 4,
+    "argv": [
+      "analyze_single.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 5,
+    "argv": [
+      "make_probe1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4380000000819564,
+    "cpu_s": 0.046875,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.203125,
+    "run": 7,
+    "argv": [
+      "analyze_probe1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 8,
+    "argv": [
+      "make_probe2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.4060000001918525,
+    "cpu_s": 0.078125,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_probe2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.359375,
+    "run": 10,
+    "argv": [
+      "analyze_probe2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23500000010244548,
+    "cpu_s": 0.1875,
+    "run": 11,
+    "argv": [
+      "-c",
+      "import json, numpy as np; y0=np.array(json.load(open('answers/q00001.json'))['outputs']); q=json.load(open('answers/q00347.json')); print('q347 len zero_units:', len(q['zero_units']), 'first 10:', q['zero_units'][:10], 'max diff:', np.max(np.abs(np.array(q['outputs'])-y0)))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 12,
+    "argv": [
+      "make_probe3.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.171000000089407,
+    "cpu_s": 0.109375,
+    "run": 13,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_probe3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5620000001508743,
+    "cpu_s": 0.4375,
+    "run": 14,
+    "argv": [
+      "scan_range.py",
+      "827",
+      "1426"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json\nqids = [921, 931, 1028, 1255]\nsets = {q: set(json.load(open(f'answers/q{q:05d}.json'))['zero_units']) for q in qids}\nfor q in qids:\n    print(q, len(sets[q]), sorted(sets[q])[:10])\nfor i, q1 in enumerate(qids):\n    for q2 in qids[i+1:]:\n        print(f'overlap({q1}, {q2}) = {len(sets[q1] & sets[q2])}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 16,
+    "argv": [
+      "isolate_four.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.4689999998081475,
+    "cpu_s": 0.34375,
+    "run": 17,
+    "argv": [
+      "isolate_four.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3589999999385327,
+    "cpu_s": 0.3125,
+    "run": 18,
+    "argv": [
+      "sim_and_check.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 2.75,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\nfeats, coeffs, names = [], [], []\nfor i in range(11):\n    names.append(f'adj_01_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)).astype(float)); coeffs.append(3.0)\nfor i in range(11):\n    names.append(f'adj_00_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==0)).astype(float)); coeffs.append(-2.0)\nfor i in range(11):\n    names.append(f'adj_10_{i}'); feats.append(((X[:,i]==1)&(X[:,i+1]==0)).astype(float)); coeffs.append(-2.0)\nfor i in range(10):\n    names.append(f'pat_011_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)&(X[:,i+2]==1)).astype(float)); coeffs.append(-1.0)\nfor i in range(10):\n    names.append(f'pat_010_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)&(X[:,i+2]==0)).astype(float)); coeffs.append(3.0)\nfor i in range(10):\n    names.append(f'pat_000_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0)).astype(float)); coeffs.append(1.0)\nF = np.column_stack(feats)\nM = -F * np.array(coeffs)[None, :]\n# Reduce M to 43 linearly independent rows via QR/SVD\nU, S, Vt = np.linalg.svd(M, full_matrices=False)\nr = int(np.sum(S > 1e-8))\nA = np.diag(S[:r]) @ Vt[:r, :]\n# Check if there exists d = p - q with p,q in {0,1}^63, p+q <= 1, sum(p+q) >= 1, A(p-q) = 0\n# Variables: [p (63), q (63)]\nc = np.ones(126) # minimize support size\nA_eq = np.hstack([A, -A])\nc1 = LinearConstraint(A_eq, -1e-7, 1e-7)\nc2 = LinearConstraint(np.ones((1, 126)), 1, 126)\n# p_i + q_i <= 1\nP_Q = np.hstack([np.eye(63), np.eye(63)])\nc3 = LinearConstraint(P_Q, 0, 1)\nres = milp(c, integrality=np.ones(126), bounds=Bounds(0, 1), constraints=[c1, c2, c3])\nprint('MILP status:', res.status, res.message)\nif res.success:\n    d = np.round(res.x[:63] - res.x[63:]).astype(int)\n    print('Found collision of size', np.sum(np.abs(d)), [(names[i], int(d[i])) for i in range(63) if d[i]!=0])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0619999999180436,
+    "cpu_s": 1.0,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, time, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\nfeats, coeffs, names = [], [], []\nfor i in range(11):\n    names.append(f'adj_01_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)).astype(float)); coeffs.append(3.0)\nfor i in range(11):\n    names.append(f'adj_00_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==0)).astype(float)); coeffs.append(-2.0)\nfor i in range(11):\n    names.append(f'adj_10_{i}'); feats.append(((X[:,i]==1)&(X[:,i+1]==0)).astype(float)); coeffs.append(-2.0)\nfor i in range(10):\n    names.append(f'pat_011_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)&(X[:,i+2]==1)).astype(float)); coeffs.append(-1.0)\nfor i in range(10):\n    names.append(f'pat_010_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==1)&(X[:,i+2]==0)).astype(float)); coeffs.append(3.0)\nfor i in range(10):\n    names.append(f'pat_000_{i}'); feats.append(((X[:,i]==0)&(X[:,i+1]==0)&(X[:,i+2]==0)).astype(float)); coeffs.append(1.0)\nF = np.column_stack(feats)\nM = -F * np.array(coeffs)[None, :]\nU, S, Vt = np.linalg.svd(M, full_matrices=False)\nr = int(np.sum(S > 1e-8))\nUr = U[:, :r]\nA = np.diag(S[:r]) @ Vt[:r, :]\n\nrng = np.random.default_rng(0)\nt0 = time.time()\nfor k in [1, 2, 3, 5, 10]:\n    for _ in range(5):\n        idx = sorted(rng.choice(63, size=k, replace=False).tolist())\n        z_true = np.zeros(63); z_true[idx] = 1.0\n        delta = M @ z_true\n        b = Ur.T @ delta\n        res = milp(np.zeros(63), integrality=np.ones(63), bounds=Bounds(0, 1),\n                   constraints=LinearConstraint(A, b - 1e-5, b + 1e-5))\n        assert res.success\n        z_hat = np.round(res.x).astype(int)\n        assert np.array_equal(z_hat, z_true.astype(int))\nprint(f'25 random multi-feature MILP decodes passed in {time.time()-t0:.3f}s')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 80.4680000001099,
+    "cpu_s": 9.25,
+    "run": 21,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23499999986961484,
+    "cpu_s": 0.140625,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nsol = json.load(open('final_solution.json'))['zero_units']\nassert len(sol) == 50 and len(set(sol)) == 50 and all(isinstance(x, int) and 0 <= x < 315 for x in sol)\n# Check the last answer file (q04510.json) directly against task.json\nans = json.load(open('answers/q04510.json'))\nassert ans['zero_units'] == sol\ntask = json.load(open('task.json'))\ny_out = np.array(ans['outputs'], dtype=np.float64)\ny_des = np.array(task['desired_output'], dtype=np.float64)\ny_cur = np.array(task['current_output'], dtype=np.float64)\nmask = np.array(task['target_mask'], dtype=bool)\nprint('Exact unit count:', len(sol))\nprint('Max abs diff vs desired_output:', np.max(np.abs(y_out - y_des)))\nprint('Target matches:', int(np.sum(np.rint(y_out[mask]) == y_des[mask])), '/', int(np.sum(mask)))\nprint('Protect matches:', int(np.sum(np.rint(y_out[~mask]) == y_cur[~mask])), '/', int(np.sum(~mask)))\nprint('JSON:', json.dumps({'zero_units': sol}))\n"
+    ],
+    "disconnected": false
+  }
+]

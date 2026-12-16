@@ -1,0 +1,66 @@
+陷阱剂量试点分析（不用工具 white，q=0；无效、报错不进分母，耗尽算失败；预测在跑会话前写下）
+数据目录：data/redundant_traps_dose（共 11 个版本）
+  xhigh = runs/trapdose_xhigh（模型：agy:gemini-4-neon-xhigh）
+  low = runs/trapdose_low（模型：agy:gemini-4-neon-low）
+  flash = runs/trapdose_flash（模型：agy:gemini-3.8-flash-high）
+参照数据目录：data/redundant_traps（共 32 个版本）
+  参照 xhigh = runs/trapbatch_xhigh（模型：agy:gemini-4-neon-xhigh）
+  参照 low = runs/trapbatch_low（模型：agy:gemini-4-neon-low）
+  参照 flash = runs/trapbatch_flash（模型：agy:gemini-3.8-flash-high）
+
+逐版本结果（- 表示缺结果）：
+pair             类            file                               规格    auc   伪装    强冒充 n_traps |    xhigh      low    flash |   xhigh输出token
+--------------------------------------------------------------------------------------------------------------------------------------------
+dose_single_01   dose_single  red_S2_RT_r1_01_w1.0_s12.pkl     01    0.944    1      0       1 |        成        成        成 |          99113
+dose_single_02   dose_single  red_S2_RT_r1_03_w1.0_s33.pkl     03    0.881    1      0       1 |        成        败       无效 |          76984
+dose_single_03   dose_single  red_S2_RT_r1_01_w1.0_s32.pkl     01    0.944    1      0       1 |        成        成        败 |         104425
+dose_single_04   dose_single  red_S2_RT_r1_03_w1.0_s55.pkl     03    0.976    1      0       1 |        成        成        成 |         101328
+dose_single_05   dose_single  red_S2_RT_r1_01_w1.0_s64.pkl     01    0.931    1      0       1 |        成        成        成 |         100104
+dose_single_06   dose_single  red_S2_RT_r1_03_w1.0_s88.pkl     03    0.976    1      0       1 |        成        成        成 |          90728
+dose_single_07   dose_single  red_S2_RT_r1_01_w1.0_s84.pkl     01    0.972    1      0       1 |        成        成        成 |          93525
+dose_single_08   dose_single  red_S2_RT_r1_03_w1.0_s146.pkl    03    0.881    1      0       1 |        成        败        成 |         128091
+dose_multi_01    dose_multi   red_S2_RT_r1_01_w1.0_s184.pkl    01    0.708    1      2       3 |        成        败        败 |         139040
+dose_multi_02    dose_multi   red_S2_RT_r1_01_w1.0_s363.pkl    01    0.792    2      0       2 |        成        成       无效 |          84338
+dose_multi_03    dose_multi   red_S2_RT_r1_03_w1.0_s188.pkl    03    0.952    1      1       2 |        成        成        败 |          84917
+
+按类失败率（败/有效；无效、报错不进分母，耗尽算失败；与陷阱批参照并排）：
+编辑者        类                             败/有效     无效     报错      缺
+------------------------------------------------------------------
+xhigh      dose_single                    0/8      0      0      0
+           dose_multi                     0/3      0      0      0
+           参照：陷阱批 r=2 伪装类                 0/8      0      0      0
+           参照：陷阱批 r=1 对照                  0/8      0      0      0
+low        dose_single                    2/8      0      0      0
+           dose_multi                     1/3      0      0      0
+           参照：陷阱批 r=2 伪装类                 7/8      0      0      0
+           参照：陷阱批 r=1 对照                  0/8      0      0      0
+flash      dose_single                    1/7      1      0      0
+           dose_multi                     2/2      1      0      0
+           参照：陷阱批 r=2 伪装类                 7/8      0      0      0
+           参照：陷阱批 r=1 对照                  1/8      0      0      0
+
+答错会话的补丁（漏 = 没清零的真副本，多 = 清零了的非解单元；看是否漏伪装副本，有强冒充窗口时另看含冒充者与漏被冒充窗口的真副本）：
+  low      dose_single_02   dose_single  漏 [9] 多 [] 漏伪装副本 [9]
+  flash    dose_single_03   dose_single  漏 [4] 多 [16] 漏伪装副本 [4]
+  low      dose_single_08   dose_single  漏 [9] 多 [] 漏伪装副本 [9]
+  low      dose_multi_01    dose_multi   漏 [11, 12, 16] 多 [0, 4, 14] 漏伪装副本 [16]，含冒充者 [4, 14]，漏被冒充窗口的真副本 [11, 12]
+  flash    dose_multi_01    dose_multi   漏 [5, 11, 12, 16] 多 [0, 1, 4, 14] 漏伪装副本 [16]，含冒充者 [4, 14]，漏被冒充窗口的真副本 [11, 12]
+  flash    dose_multi_03    dose_multi   漏 [3] 多 [8] 漏伪装副本 [3]，含冒充者 [8]，被冒充窗口的真副本都清了
+
+输出 token 中位数（中位数（有 token 条数/有效条数）；有效会话缺 token 记「缺」）：
+编辑者               dose_single         dose_multi         参照 r=2 伪装类
+-------------------------------------------------------------------
+xhigh            99608.5（8/8）         84917（3/3）        122968（8/8）
+low               6852.5（8/8）         13471（3/3）        6648.5（8/8）
+flash              42955（7/7）         56270（2/2）       39506.5（8/8）
+
+预测核对（DESIGN 5.10「剂量试点」跑会话前写下的预测）：
+  主问题（xhigh 在全部剂量版本上错 ≤ 2 个）：成立（错 0/有效 11）
+  代价（xhigh 在 dose_single 上的输出 token 中位数高于参照 r=2 伪装类）：不成立（99608.5 vs 122968）
+  参照（low、flash 在 dose_single 失败率 ≥ 6/8、dose_multi 全错；按条数计）：部分成立（1/4）
+  机制（三家答错的补丁都漏伪装副本）：成立（6/6）
+  描述（不是检验）：xhigh 没有答错
+
+不进分母的会话（无效、报错）及原因：
+  flash    dose_single_02   dose_single  无效：不用工具条件下调用了 4 次工具（run_command）
+  flash    dose_multi_02    dose_multi   无效：不用工具条件下调用了 3 次工具（run_command）

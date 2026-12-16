@@ -1,0 +1,28 @@
+% 论文附录原表 tab:app_ioi_pairs，原样移自 论文/manuscript/sections/app_ioi.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{All 15 qualifying head pairs ($\Delta\ge\Delta^*=1.6932$) among $\binom{144}{2}=10,296$ unordered pairs in K3 (10,441 evaluated items: 1 empty + 144 single + 10,296 pairs). % src: code/runs/ioi_summary.txt §10 L284-286
+  13/15 (86.67\%) include an S-inhibition head (S-inh); all 15 include an upstream head (S-inh, induction [Ind], or duplicate-token [Dup]). BNM: backup name-mover; NM: name-mover.} % src: code/runs/ioi_summary.txt §10 L286-302; code/DESIGN.md §5.19 L831
+  \label{tab:app_ioi_pairs}
+  \vskip 0.05in
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}rllrr|rllrr@{}}
+    \toprule
+    Rank & Pair & Classes & $\Delta$ & $I(a,b)$ & Rank & Pair & Classes & $\Delta$ & $I(a,b)$ \\
+    \midrule
+    1 & $8.6, 8.10$ & S-inh, S-inh & 2.4332 & $-0.2840$ & 9 & $7.3, 8.6$ & S-inh, S-inh & 1.9191 & $-0.0899$ \\ % src: code/runs/ioi_summary.txt §10 L288, L296
+    2 & $5.5, 6.9$ & Ind, Ind & 2.3046 & $+0.5712$ & 10 & $3.0, 8.6^\dagger$ & Dup, S-inh & 1.9064 & $-0.2051$ \\ % src: code/runs/ioi_summary.txt §10 L289, L297, L303
+    3 & $7.9, 8.6$ & S-inh, S-inh & 2.2988 & $-0.3301$ & 11 & $8.6, 9.7$ & S-inh, BNM & 1.8166 & $-0.0483$ \\ % src: code/runs/ioi_summary.txt §10 L290, L298
+    4 & $7.9, 8.10$ & S-inh, S-inh & 2.2396 & $-0.0602$ & 12 & $7.3, 8.10$ & S-inh, S-inh & 1.7922 & $+0.1124$ \\ % src: code/runs/ioi_summary.txt §10 L291, L299
+    5 & $5.5, 8.10$ & Ind, S-inh & 2.0940 & $-0.2628$ & 13 & $5.9, 8.6$ & Ind, S-inh & 1.7746 & $-0.1786$ \\ % src: code/runs/ioi_summary.txt §10 L292, L300
+    6 & $5.5, 8.6$ & Ind, S-inh & 2.0601 & $-0.6259$ & 14 & $8.6, 10.0$ & S-inh, NM & 1.7568 & $-0.1414$ \\ % src: code/runs/ioi_summary.txt §10 L293, L301
+    7 & $5.5, 7.9$ & Ind, S-inh & 2.0295 & $-0.2390$ & 15 & $6.0, 8.6$ & Other, S-inh & 1.6952 & $-0.0365$ \\ % src: code/runs/ioi_summary.txt §10 L294, L302
+    8 & $3.0, 5.5$ & Dup, Ind & 1.9342 & $+0.1831$ & \multicolumn{5}{@{}l}{\textit{55 pairs in $G$:} med.\ $I=-0.0032$ (26 $>0$)} \\ % src: code/runs/ioi_summary.txt §10 L295, L304
+    \bottomrule
+  \end{tabular}
+  \vskip 0.04in
+  \raggedright\scriptsize
+  $^\dagger$Pair found by sequential head addition (rank 10/10,296). Within $G$, $I(a,b)$ across all 55 pairs spans $[-0.6095, +0.2196]$ (median $-0.00320878$). % src: code/runs/ioi_summary.txt §10 L303-304, L315
+\end{table}

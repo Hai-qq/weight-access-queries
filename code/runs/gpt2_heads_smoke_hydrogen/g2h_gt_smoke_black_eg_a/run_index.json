@@ -1,0 +1,101 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.45300000021234155,
+    "cpu_s": 0.25,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nwith open('task.json') as f:\n    d = json.load(f)\nprint('Keys:', list(d.keys()))\nfor k in d:\n    if k not in ('pd_empty', 'delta_g', 'prompts'):\n        print(k, ':', d[k])\npd_empty = np.array(d['pd_empty'])\ndelta_g = np.array(d['delta_g'])\nprint('n_prompts:', len(d['prompts']), len(pd_empty), len(delta_g))\nprint('pd_empty mean/min/max:', pd_empty.mean(), pd_empty.min(), pd_empty.max())\nprint('delta_g mean/std/min/max:', delta_g.mean(), delta_g.std(), delta_g.min(), delta_g.max())\nprint('0.9 * mean(delta_g):', 0.9 * delta_g.mean(), 'vs delta_star:', d['delta_star'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.265625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nwith open('task.json') as f:\n    d = json.load(f)\nprompts = d['prompts']\npd_empty = np.array(d['pd_empty'])\ndelta_g = np.array(d['delta_g'])\nyy = np.array([p['year_yy'] for p in prompts])\npd_g = pd_empty - delta_g\nprint('Correlation(yy, pd_empty):', np.corrcoef(yy, pd_empty)[0,1])\nprint('Correlation(yy, delta_g):', np.corrcoef(yy, delta_g)[0,1])\nprint('Correlation(yy, pd_g):', np.corrcoef(yy, pd_g)[0,1])\nfor lo, hi in [(0, 10), (10, 30), (30, 50), (50, 70), (70, 90), (90, 100)]:\n    m = (yy >= lo) & (yy < hi)\n    print(f'yy [{lo:2d},{hi:3d}): n={m.sum():3d}, pd_empty={pd_empty[m].mean():.3f}, pd_g={pd_g[m].mean():.3f}, delta_g={delta_g[m].mean():.3f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 58.70299999997951,
+    "cpu_s": 0.78125,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_l0.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9530000002123415,
+    "cpu_s": 0.40625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np, glob\nwith open('task.json') as f:\n    t = json.load(f)\npd_empty = np.array(t['pd_empty'])\ndelta_g = np.array(t['delta_g'])\nfor p in sorted(glob.glob('answers/q*.json')):\n    with open(p) as f:\n        a = json.load(f)\n    pd = np.array(a['pd'])\n    delta = pd_empty - pd\n    r = np.corrcoef(delta, delta_g)[0,1] if delta.std() > 1e-12 else 0.0\n    print(f'{p}: heads={a.get(\"heads\")} mean_delta={delta.mean():.6f} max_delta={delta.max():.6f} min_delta={delta.min():.6f} r={r:.4f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.15625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\nfor name, layers in [('patches_l1_4.json', range(1,5)), ('patches_l5_8.json', range(5,9)), ('patches_l9_11.json', range(9,12))]:\n    batch = [[f'{l}.{h}'] for l in layers for h in range(12)]\n    with open(name, 'w') as f:\n        json.dump(batch, f)\n    print(name, len(batch))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 276.4069999998901,
+    "cpu_s": 3.4375,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_l1_4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 181.09399999980815,
+    "cpu_s": 1.546875,
+    "run": 7,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_l5_8.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np, glob\nwith open('task.json') as f:\n    t = json.load(f)\npd_empty = np.array(t['pd_empty'])\ndelta_g = np.array(t['delta_g'])\nrows = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    with open(p) as f:\n        a = json.load(f)\n    pd = np.array(a['pd'])\n    delta = pd_empty - pd\n    r = np.corrcoef(delta, delta_g)[0,1] if delta.std() > 1e-12 else 0.0\n    rows.append((delta.mean(), delta.max(), delta.min(), r, a.get('heads'), p))\nfor md, mxd, mnd, r, h, p in sorted(rows, reverse=True)[:20]:\n    print(f'{str(h):8s} mean={md:+.6f} max={mxd:+.6f} min={mnd:+.6f} r={r:+.4f}')\n"
+    ],
+    "disconnected": false
+  }
+]

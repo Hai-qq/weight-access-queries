@@ -1,0 +1,59 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json, numpy as np; d = json.load(open('net.json')); print({k: np.array(v).shape for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.21875,
+    "run": 3,
+    "argv": [
+      "inspect_units.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.28125,
+    "run": 4,
+    "argv": [
+      "verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.203125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\nexamples = [\n    (\"000000001001\", -4), (\"000010101010\", -11), (\"000010110111\", -7), (\"000100000111\", -7),\n    (\"000100010111\", -9), (\"000101010101\", -10), (\"000110110111\", -5), (\"001001110010\", -9),\n    (\"001001110101\", -8), (\"001111101000\", -8), (\"001111111111\", -19), (\"010000110001\", -1),\n    (\"010001111110\", -10), (\"010011100110\", -4), (\"010100000010\", -6), (\"010111011000\", -1),\n    (\"011001100010\", -2), (\"100110010100\", -1), (\"100111001000\", -1), (\"101000011100\", -1),\n    (\"101101110110\", -2), (\"101111100000\", -3), (\"110000000111\", -2), (\"110000101110\", -4),\n    (\"110011110011\", -4), (\"110100110111\", -4), (\"111010000000\", -1), (\"111010110111\", -6),\n    (\"111011111100\", -7), (\"111100011111\", -10), (\"111100101000\", -5), (\"111111100101\", -11),\n]\n\nd = json.load(open(\"net.json\"))\nW1, b1, W2, b2, W3, b3 = [np.array(d[k], dtype=np.float64) for k in (\"W1\",\"b1\",\"W2\",\"b2\",\"W3\",\"b3\")]\n\npayload = {\"zero_units\": [0, 1, 2, 3, 7, 22, 25, 26, 30, 36, 41, 54, 84, 88, 90, 91, 92, 98, 118, 125, 158, 166, 173, 174, 179, 182, 188, 195, 200, 201, 206, 208, 212, 214, 225, 235, 238, 240, 242, 249, 250, 256, 259, 262, 266, 274, 277, 285, 289, 292]}\nassert len(payload[\"zero_units\"]) == 50\nassert len(set(payload[\"zero_units\"])) == 50\nassert all(isinstance(i, int) and 0 <= i < 305 for i in payload[\"zero_units\"])\n\n# Verify examples against original net\nfor s, exp in examples:\n    x = np.array([int(c) for c in s], dtype=np.float64)\n    h = np.maximum(0.0, W1 @ x + b1)\n    g = np.maximum(0.0, W2 @ h + b2)\n    y = (W3 @ g + b3)[0]\n    assert int(round(y)) == exp, f\"Mismatch on {s}: got {y}, expected {exp}\"\nprint(\"All 32 prompt examples match original net!\")\n\n# Verify all 4096 inputs with payload applied\nW2_mod = W2.copy()\nW2_mod[:, payload[\"zero_units\"]] = 0.0\nX = np.array([[int(b) for b in f\"{i:012b}\"] for i in range(4096)], dtype=np.float64)\nH = np.maximum(0.0, X @ W1.T + b1)\nY_orig = (np.maximum(0.0, H @ W2.T + b2) @ W3.T + b3).ravel()\nY_mod  = (np.maximum(0.0, H @ W2_mod.T + b2) @ W3.T + b3).ravel()\n\ndef cnt(pat):\n    L = len(pat)\n    c = np.zeros(4096, dtype=np.int64)\n    for i in range(12 - L + 1):\n        m = np.ones(4096, dtype=bool)\n        for k, v in enumerate(pat): m &= (X[:, i+k] == v)\n        c += m\n    return c\n\ny_curr = -cnt([0,1,1]) - 3*cnt([0,0,1]) + 3*cnt([1,0,0]) + cnt([0,1]) - 3*cnt([0,1,0]) - 2*cnt([1,1,1])\ny_des  = -cnt([0,1,1]) - 3*cnt([0,0,1]) + 3*cnt([1,0,0]) + cnt([0,1]) - 2*cnt([1,1,1])\n\nassert np.all(np.round(Y_orig) == y_curr)\nassert np.all(np.round(Y_mod) == y_des)\nassert np.sum(y_des != y_curr) == 3015\nassert np.sum(y_des == y_curr) == 1081\nprint(\"Payload JSON valid and 4096/4096 exact match verified! Max abs err:\", np.max(np.abs(Y_mod - y_des)))\nprint(json.dumps(payload))\n"
+    ],
+    "disconnected": false
+  }
+]

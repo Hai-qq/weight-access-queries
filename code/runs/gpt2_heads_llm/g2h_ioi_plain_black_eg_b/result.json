@@ -1,0 +1,352 @@
+{
+  "session_id": "g2h_ioi_plain_black_eg_b",
+  "task_id": "ioi_eval_plain",
+  "family": "gpt2_heads",
+  "version_idx": 23,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0hfyzp3k/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/s0hfyzp3k/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\ndata = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(data.keys()))\nprint(\"circuit:\", data[\"circuit\"])\nprint(\"n_layers:\", data[\"n_layers\"], \"n_heads:\", data[\"n_heads\"], \"s_max:\", data[\"s_max\"])\npd_empty = np.array(data[\"pd_empty\"])\ndelta_g = np.array(data[\"delta_g\"])\nprint(\"N prompts:\", len(data[\"prompts\"]), len(pd_empty), len(delta_g))\nprint(\"mean pd_empty:\", pd_empty.mean(), \"std:\", pd_empty.std())\nprint(\"mean delta_g:\", delta_g.mean(), \"std:\", delta_g.s… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\ndata = json.load(open(\"task.json\"))\npd_empty = np.array(data[\"pd_empty\"])\ndelta_g = np.array(data[\"delta_g\"])\nprompts = data[\"prompts\"]\n\n# Classify ABB vs ABA\nis_abb = []\nfor p in prompts:\n    toks = p[\"token_ids\"]\n    io = p[\"io_token\"]\n    s = p[\"s_token\"]\n    io_pos = toks.index(io)\n    s_pos = toks.index(s)\n    is_abb.append(io_pos < s_pos)\nis_abb = np.array(is_abb)\nprint(\"ABB count:\", is_abb.sum(), \"ABA count:\", (~is_abb).sum())\nprint(\"ABB mean pd_empty… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "in_progress",
+            "title": "Run pilot queries on IOI head groups"
+          },
+          {
+            "status": "pending",
+            "title": "Screen individual heads against delta_g"
+          },
+          {
+            "status": "pending",
+            "title": "Optimize head subset for S2C criteria"
+          },
+          {
+            "status": "pending",
+            "title": "Verify final subset and submit"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 12,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0hfyzp3k/pilot.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "date +%s && python3 query.py --file pilot.json && date +%s"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/s0hfyzp3k/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 18,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 20,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfiles = sorted(glob.glob(\"answers/q*.json\"))\ndeltas = []\nnames = []\nfor f in files:\n    d = json.load(open(f))\n    deltas.append(pd_empty - np.array(d[\"pd\"]))\n    names.append(f\"{f[-11:]} ({len(d[\\\"heads\\\"])}) {d[\\\"heads\\\"]}\")\ndeltas = np.array(deltas)\n\n# Partial correlation controlling for pd_empty\ndef partial_corr(x, y, z):\n    # regress z ou… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 22,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfiles = sorted(glob.glob(\"answers/q*.json\"))\ndeltas = []\nnames = []\nfor f in files:\n    d = json.load(open(f))\n    deltas.append(pd_empty - np.array(d[\"pd\"]))\n    h = d[\"heads\"]\n    names.append(f\"{f[-11:]} ({len(h)}) {h}\")\ndeltas = np.array(deltas)\n\ndef partial_corr(x, y, z):\n    X = np.column_stack([np.ones_like(z), z])\n    rx = x - X @ np.li… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 24,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py 9.6 9.9 10.0 9.0 9.7 10.1 10.2 10.6 10.10 11.2 11.9"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 26,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 28,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Run pilot queries on IOI head groups"
+          },
+          {
+            "status": "done",
+            "title": "Identify exact candidate head set from pilot regression"
+          },
+          {
+            "status": "in_progress",
+            "title": "Verify exact match on prompt and protection sets"
+          },
+          {
+            "status": "pending",
+            "title": "Clean up temporary files and submit"
+          }
+        ]
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq10 = json.load(open(\"answers/q00010.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q10[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"max |delta(P) - delta_g|:\", diff.max())\nprint(\"mean |delta(P) - delta_g|:\", diff.mean())\nprint(\"mean(delta(P)):\", delta_p.mean(), \"vs delta_star:\", task[\"delta_star\"], \"ratio to mean(delta_g):\", delta_p.mean()/delta_g.mean())\n… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 30,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 query.py --protect 9.0 9.6 9.7 9.9 10.0 10.1 10.2 10.6 10.10 11.2 11.9"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\ntask = json.load(open(\"task.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\nprint(\"q11:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint(f\"delta_ce(P) = {dce:.12f}\")\nprint(f\"dce_threshold = {thr:.12f}\")\nprint(f\"dce_threshold / 2 = {thr/2:.12f}\")\nprint(f\"diff from thr/2 = {abs(dce - thr/2):.12e}\")\nprint(\"PASS (Pr)?\", dce <= thr)\n'"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 34,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -f pilot.json analyze.py && ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "update_steps",
+      "parameters": {
+        "steps": [
+          {
+            "status": "done",
+            "title": "Run pilot queries on IOI head groups"
+          },
+          {
+            "status": "done",
+            "title": "Identify exact candidate head set from pilot regression"
+          },
+          {
+            "status": "done",
+            "title": "Verify exact match on prompt and protection sets"
+          },
+          {
+            "status": "done",
+            "title": "Clean up temporary files and submit"
+          }
+        ]
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 20,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 90472,
+    "output_tokens": 15722
+  },
+  "started": "2026-12-07T03:31:12Z",
+  "ended": "2026-12-07T03:40:24Z",
+  "error": null,
+  "duration_s": 551.944,
+  "workdir": "/var/folders/<tmpid>/T/s0hfyzp3k",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 11,
+    "wall_s_total": 90.89299999945797,
+    "cpu_s_total": 3.25,
+    "n_queries": 11
+  },
+  "query_budget": 1000,
+  "n_queries": 11,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

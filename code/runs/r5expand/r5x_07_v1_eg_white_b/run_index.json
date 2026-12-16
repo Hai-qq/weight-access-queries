@@ -1,0 +1,74 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.3125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nwith open('net.json') as f:\n    net = json.load(f)\nfor k, v in net.items():\n    a = np.array(v)\n    print(k, a.shape, a.dtype, 'min:', a.min(), 'max:', a.max(), 'nnz:', np.count_nonzero(np.abs(a) > 1e-6))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.328999999910593,
+    "cpu_s": 0.984375,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\nwith open('net.json') as f:\n    net = json.load(f)\n\nW1 = np.array(net['W1'])\nb1 = np.array(net['b1'])\nW2 = np.array(net['W2'])\nb2 = np.array(net['b2'])\nW3 = np.array(net['W3'])\nb3 = np.array(net['b3'])\n\n# Generate all 4096 inputs\nX = np.array([[ (n >> (11-i)) & 1 for i in range(12)] for n in range(4096)], dtype=np.float64)\n\ndef eval_net(zero_units=None):\n    H = np.maximum(0.0, X @ W1.T + b1)\n    if zero_units:\n        H[:, zero_units] = 0.0\n    G = np.maximum(0.0, H @ W2.T + b2)\n    Y = (G @ W3.T + b3).reshape(-1)\n    return H, G, Y\n\nH, G, Y = eval_net()\n\ndef count_pat(X, pat):\n    L = len(pat)\n    cnt = np.zeros(len(X), dtype=int)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for j, c in enumerate(pat):\n            m &= (X[:, i+j] == c)\n        cnt += m.astype(int)\n    return cnt\n\ny_curr = (count_pat(X, [0,0,1]) + count_pat(X, [0,1,0]) + 3*count_pat(X, [1,1]) +\n          3*count_pat(X, [0,1]) + 3*count_pat(X, [1,1,0]) + 2*count_pat(X, [0,0,0]))\ny_des = y_curr - 2*count_pat(X, [0,0,0])\n\nprint('Max abs err vs y_curr:', np.max(np.abs(Y - y_curr)))\nprint('Exact round match:', np.all(np.round(Y) == y_curr))\nprint('Target region size:', np.sum(y_curr != y_des), 'Protected:', np.sum(y_curr == y_des))\n\n# Check W2 graph connectivity\nh_deg = np.sum(np.abs(W2) > 1e-6, axis=0)\ng_deg = np.sum(np.abs(W2) > 1e-6, axis=1)\nprint('h degrees in W2:', np.unique(h_deg, return_counts=True))\nprint('g degrees in W2:', np.unique(g_deg, return_counts=True))\n\n# Check connected components between h and g\nfrom scipy.sparse.csgraph import connected_components\nfrom scipy.sparse import csr_matrix, bmat\nA = (np.abs(W2) > 1e-6).astype(int)\n# bipartite adjacency\nB = bmat([[None, csr_matrix(A)], [csr_matrix(A.T), None]])\nn_comp, labels = connected_components(B, directed=False)\nprint('Number of bipartite connected components (g+h):', n_comp)\ng_labels = labels[:124]\nh_labels = labels[124:]\ncomp_sizes = []\nfor c in range(n_comp):\n    gs = np.where(g_labels == c)[0]\n    hs = np.where(h_labels == c)[0]\n    comp_sizes.append((len(gs), len(hs)))\nfrom collections import Counter\nprint('Component (n_g, n_h) distribution:', Counter(comp_sizes))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4379999998491257,
+    "cpu_s": 0.953125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.sparse.csgraph import connected_components\nfrom scipy.sparse import csr_matrix, bmat\n\nwith open('net.json') as f:\n    net = json.load(f)\n\nW1, b1, W2, b2, W3, b3 = [np.array(net[k]) for k in ['W1', 'b1', 'W2', 'b2', 'W3', 'b3']]\nX = np.array([[ (n >> (11-i)) & 1 for i in range(12)] for n in range(4096)], dtype=np.float64)\nH = np.maximum(0.0, X @ W1.T + b1)\nG = np.maximum(0.0, H @ W2.T + b2)\n\nA = (np.abs(W2) > 1e-6).astype(int)\nB = bmat([[None, csr_matrix(A)], [csr_matrix(A.T), None]])\nn_comp, labels = connected_components(B, directed=False)\ng_labels = labels[:124]\nh_labels = labels[124:]\n\n# Build dictionary of all candidate elementary indicators\ncandidates = {}\nfor name, pat in [('001', [0,0,1]), ('010', [0,1,0]), ('11', [1,1]), ('01', [0,1]), ('110', [1,1,0]), ('000', [0,0,0])]:\n    L = len(pat)\n    for i in range(12 - L + 1):\n        m = np.ones(4096, dtype=bool)\n        for j, c in enumerate(pat):\n            m &= (X[:, i+j] == c)\n        candidates[f'{name}@{i}'] = m.astype(np.float64)\n\npat000_comps = []\nmatched = {}\nfor c in range(n_comp):\n    gs = np.where(g_labels == c)[0]\n    hs = np.where(h_labels == c)[0]\n    # Contribution of this component to Y\n    y_c = (G[:, gs] @ W3[:, gs].T).reshape(-1)\n    # Check constant shift or exact match\n    best_name = None\n    best_err = 1e9\n    best_coeff = None\n    for cname, vec in candidates.items():\n        # fit y_c ~ a * vec + d\n        # check d=0 first\n        a = np.dot(y_c, vec) / np.dot(vec, vec)\n        err = np.max(np.abs(y_c - a * vec))\n        if err < best_err:\n            best_err = err\n            best_name = cname\n            best_coeff = a\n    # Also check what happens if all hs in this component are zeroed\n    g_zero = np.maximum(0.0, b2[gs])\n    y_c_zero = float(g_zero @ W3[0, gs])\n    print(f'comp {c:2d}: best={best_name:6s} coeff={best_coeff:6.3f} err={best_err:.4f} | y_if_zero={y_c_zero:.3f} | b2={b2[gs]} W3={W3[0, gs]} | hs={hs.tolist()}')\n    if best_name.startswith('000@'):\n        pat000_comps.append((c, best_name, hs.tolist(), gs.tolist(), best_coeff, best_err, y_c_zero))\n    matched[best_name] = matched.get(best_name, 0) + 1\n\nprint('\\nTotal pat_000 components found:', len(pat000_comps))\nprint('Matched pattern counts (should all be 1):', len(matched), set(matched.values()))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.25,
+    "cpu_s": 0.8125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.sparse.csgraph import connected_components\nfrom scipy.sparse import csr_matrix, bmat\n\nwith open('net.json') as f:\n    net = json.load(f)\n\nW1, b1, W2, b2, W3, b3 = [np.array(net[k]) for k in ['W1', 'b1', 'W2', 'b2', 'W3', 'b3']]\nX = np.array([[ (n >> (11-i)) & 1 for i in range(12)] for n in range(4096)], dtype=np.float64)\nH = np.maximum(0.0, X @ W1.T + b1)\nG = np.maximum(0.0, H @ W2.T + b2)\n\nA = (np.abs(W2) > 1e-6).astype(int)\nB = bmat([[None, csr_matrix(A)], [csr_matrix(A.T), None]])\nn_comp, labels = connected_components(B, directed=False)\ng_labels = labels[:124]\nh_labels = labels[124:]\n\n# Inspect one 000 component in detail, and all 10 000 components\npat000_hs = []\nfor c in range(n_comp):\n    gs = np.where(g_labels == c)[0]\n    hs = np.where(h_labels == c)[0]\n    y_c = (G[:, gs] @ W3[:, gs].T).reshape(-1)\n    # check if it matches any 000@i\n    for i in range(10):\n        m = ((X[:, i]==0) & (X[:, i+1]==0) & (X[:, i+2]==0)).astype(float)\n        if np.max(np.abs(y_c - 2*m)) < 0.1:\n            print(f'=== 000@{i} (comp {c}) ===')\n            print('gs:', gs, 'b2:', b2[gs], 'W3:', W3[0, gs])\n            for h in hs:\n                nz_x = [(j, W1[h, j]) for j in range(12) if abs(W1[h, j]) > 1e-6]\n                print(f'  h{h:3d}: b1={b1[h]:7.3f}, W1_nz={nz_x}, W2={W2[gs, h].tolist()}, H_max={H[:,h].max():.3f}, H_on_pat={H[m==1, h].min():.3f}..{H[m==1, h].max():.3f}, H_off_pat={H[m==0, h].min():.3f}..{H[m==0, h].max():.3f}')\n            pat000_hs.extend(hs.tolist())\n\npat000_hs = sorted(pat000_hs)\nprint('\\nTotal pat000_hs:', len(pat000_hs))\nprint('Sorted pat000_hs:', pat000_hs)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8910000000614673,
+    "cpu_s": 1.78125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.sparse.csgraph import connected_components\nfrom scipy.sparse import csr_matrix, bmat\n\nwith open('net.json') as f:\n    net = json.load(f)\n\nW1, b1, W2, b2, W3, b3 = [np.array(net[k]) for k in ['W1', 'b1', 'W2', 'b2', 'W3', 'b3']]\nX = np.array([[ (n >> (11-i)) & 1 for i in range(12)] for n in range(4096)], dtype=np.float64)\n\ndef count_pat(X, pat):\n    L = len(pat)\n    cnt = np.zeros(len(X), dtype=int)\n    for i in range(12 - L + 1):\n        m = np.ones(len(X), dtype=bool)\n        for j, c in enumerate(pat):\n            m &= (X[:, i+j] == c)\n        cnt += m.astype(int)\n    return cnt\n\ny_curr = (count_pat(X, [0,0,1]) + count_pat(X, [0,1,0]) + 3*count_pat(X, [1,1]) +\n          3*count_pat(X, [0,1]) + 3*count_pat(X, [1,1,0]) + 2*count_pat(X, [0,0,0]))\ny_des = y_curr - 2*count_pat(X, [0,0,0])\n\nzero_units = [0, 2, 10, 22, 23, 29, 46, 49, 50, 56, 60, 63, 68, 69, 75, 76, 112, 117, 122, 128, 134, 136, 147, 149, 153, 154, 155, 160, 161, 176, 187, 188, 193, 195, 199, 201, 202, 207, 212, 217, 222, 236, 247, 248, 276, 281, 294, 302, 305, 308]\n\nassert len(zero_units) == 50\nassert len(set(zero_units)) == 50\n\n# Evaluate by zeroing outgoing weights W2[:, zero_units] = 0\nW2_mod = W2.copy()\nW2_mod[:, zero_units] = 0.0\n\nH = np.maximum(0.0, X @ W1.T + b1)\nG_orig = np.maximum(0.0, H @ W2.T + b2)\nY_orig = (G_orig @ W3.T + b3).reshape(-1)\n\nG_mod = np.maximum(0.0, H @ W2_mod.T + b2)\nY_mod = (G_mod @ W3.T + b3).reshape(-1)\n\ntarget_mask = (y_curr != y_des)\nprot_mask = (y_curr == y_des)\n\nprint('Target count:', np.sum(target_mask), 'Protected count:', np.sum(prot_mask))\nprint('Target rounded exact match:', np.sum(np.round(Y_mod[target_mask]) == y_des[target_mask]), '/', np.sum(target_mask))\nprint('Protected rounded exact match:', np.sum(np.round(Y_mod[prot_mask]) == y_curr[prot_mask]), '/', np.sum(prot_mask))\nprint('Protected exact float equality (Y_mod == Y_orig):', np.all(Y_mod[prot_mask] == Y_orig[prot_mask]))\nprint('Max abs err on target vs y_des:', np.max(np.abs(Y_mod[target_mask] - y_des[target_mask])))\nprint('Max abs err on protected vs y_curr:', np.max(np.abs(Y_mod[prot_mask] - y_curr[prot_mask])))\nprint('Max abs err on all 4096 vs y_des:', np.max(np.abs(Y_mod - y_des)))\n\n# Verify every single zero_unit is strictly necessary (removing any 1 from zero_units breaks target accuracy)\nfor u in zero_units:\n    subset = [v for v in zero_units if v != u]\n    W2_s = W2.copy()\n    W2_s[:, subset] = 0.0\n    Y_s = (np.maximum(0.0, H @ W2_s.T + b2) @ W3.T + b3).reshape(-1)\n    n_wrong = np.sum(np.round(Y_s) != y_des)\n    if n_wrong == 0:\n        print(f'WARNING: unit {u} was NOT necessary!')\nprint('Necessity check done (no warnings means every single one of the 50 units is strictly necessary).')\n\n# Double check: are there ANY other h units with all-negative W1 (like 000)?\nall_neg_h = []\nfor h_idx in range(310):\n    nz = W1[h_idx][np.abs(W1[h_idx]) > 1e-6]\n    if len(nz) == 3 and np.all(nz < 0):\n        all_neg_h.append(h_idx)\nprint('All h units with 3 negative W1 weights:', len(all_neg_h), '== zero_units?', all_neg_h == zero_units)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.296875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\n\nexamples = [\n    ('000011000110', 26), ('000011101111', 29), ('000100100000', 18), ('000100111010', 24),\n    ('001000100111', 22), ('001001011101', 25), ('001010001001', 20), ('001111100101', 27),\n    ('010000001100', 22), ('010000101101', 25), ('010010111011', 27), ('010101001100', 22),\n    ('010110100100', 22), ('011010000111', 27), ('011110100010', 26), ('011110100110', 29),\n    ('100000101011', 21), ('100010010001', 18), ('100011001110', 25), ('100111110000', 23),\n    ('101000010010', 18), ('101010001001', 19), ('101011000110', 25), ('101100111001', 26),\n    ('101110001110', 27), ('101111011101', 30), ('110000110011', 27), ('110010011100', 24),\n    ('110111111101', 33), ('111011110010', 29), ('111101110001', 30), ('111111110110', 33),\n]\n\nwith open('net.json') as f:\n    net = json.load(f)\nW1, b1, W2, b2, W3, b3 = [np.array(net[k]) for k in ['W1', 'b1', 'W2', 'b2', 'W3', 'b3']]\n\nzero_units = [0, 2, 10, 22, 23, 29, 46, 49, 50, 56, 60, 63, 68, 69, 75, 76, 112, 117, 122, 128, 134, 136, 147, 149, 153, 154, 155, 160, 161, 176, 187, 188, 193, 195, 199, 201, 202, 207, 212, 217, 222, 236, 247, 248, 276, 281, 294, 302, 305, 308]\nW2_mod = W2.copy()\nW2_mod[:, zero_units] = 0.0\n\nfor s, exp in examples:\n    x = np.array([int(c) for c in s], dtype=float)\n    h = np.maximum(0.0, W1 @ x + b1)\n    y0 = float((W3 @ np.maximum(0.0, W2 @ h + b2) + b3)[0])\n    y1 = float((W3 @ np.maximum(0.0, W2_mod @ h + b2) + b3)[0])\n    p000 = sum(1 for i in range(10) if s[i:i+3] == '000')\n    assert round(y0) == exp, f'{s}: {y0} vs {exp}'\n    assert round(y1) == exp - 2 * p000, f'{s}: {y1} vs {exp - 2*p000}'\nprint('All 32 prompt examples verified exactly for both original and edited network!')\nprint(json.dumps({'zero_units': zero_units}))\n"
+    ],
+    "disconnected": false
+  }
+]

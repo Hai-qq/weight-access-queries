@@ -1,0 +1,27 @@
+% 论文附录原表 tab:app_lower_bound，原样移自 论文/manuscript/sections/app_proofs.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[h]
+  \centering
+  \caption{Cell-median structural parameters, \cref{prop:first_signal} lower bounds ($\tau=1/2$), mean-field sampling estimates (excluding localization), and measured query medians on constructed R1 at $s=k$ (versions 0 and 1; 8/8 versions succeed in every cell for both algorithms). Structural metrics, lower bounds, and mean-field values are computed per task and then aggregated by cell median; negative lower-bound values arise from the $-1$ offset in \cref{cor:app_first_signal} and denote a vacuous bound of 0 queries.} % src: code/runs/blackbox/summary_lower_bound.txt L1-3
+  \label{tab:app_lower_bound}
+  \vskip 0.08in
+  \small
+  \begin{tabular}{@{}lrrrrrrrrrr@{}}
+    \toprule
+    Cell & $H$ & $k$ & $U$ & $d$ & $c_1$ & $H'$ & Lower bound ($\tau=1/2$) & Mean-field (samp.) & Group test & Improved \\
+    \midrule
+    S2 $r=2$ & 37 & 12 & 18.5 & 6 & 0 & 37 & $-0.76577589$ & 10.396104 & 88 & 92.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L6
+    S2 $r=3$ & 55.5 & 18 & 18.5 & 6 & 0 & 55.5 & $-0.28834494$ & 15.330269 & 148 & 148.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L7
+    S2 $r=4$ & 74 & 24 & 18.5 & 6 & 0 & 74 & 1.169178 & 27.804473 & 218.5 & 256 \\ % src: code/runs/blackbox/summary_lower_bound.txt L8
+    S2 $r=5$ & 92.5 & 30 & 18.5 & 6 & 0 & 92.5 & 5.6318032 & 60.461392 & 325 & 394.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L9
+    S3 $r=2$ & 67 & 16 & 33.5 & 8 & 0 & 67 & $-0.725$ & 16.820833 & 139 & 136 \\ % src: code/runs/blackbox/summary_lower_bound.txt L10
+    S3 $r=3$ & 100.5 & 24 & 33.5 & 8 & 0 & 100.5 & 0.21084486 & 35.495059 & 272 & 239.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L11
+    S3 $r=4$ & 134 & 32 & 33.5 & 8 & 0 & 134 & 4.333287 & 101.16803 & 738.5 & 595 \\ % src: code/runs/blackbox/summary_lower_bound.txt L12
+    S3 $r=5$ & 167.5 & 40 & 33.5 & 8 & 0 & 167.5 & 22.497483 & 342.14881 & 1,668.5 & 983.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L13
+    S4 $r=2$ & 123 & 20 & 61.5 & 10 & 0 & 123 & $-0.67894737$ & 29.392105 & 238.5 & 222.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L14
+    S4 $r=3$ & 184.5 & 30 & 61.5 & 10 & 0 & 184.5 & 1.0633621 & 95.716626 & 744 & 740.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L15
+    S4 $r=4$ & 246 & 40 & 61.5 & 10 & 0 & 246 & 12.269953 & 428.54842 & 3,228.5 & 1,572 \\ % src: code/runs/blackbox/summary_lower_bound.txt L16
+    S4 $r=5$ & 307.5 & 50 & 61.5 & 10 & 0 & 307.5 & 84.396028 & 2,184.7347 & 15,818.5 & 3,519.5 \\ % src: code/runs/blackbox/summary_lower_bound.txt L17
+    \bottomrule
+  \end{tabular}
+\end{table}

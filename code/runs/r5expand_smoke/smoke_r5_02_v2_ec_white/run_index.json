@@ -1,0 +1,94 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.328125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open('net.json'))\nfor k,v in d.items():\n    print(k, np.array(v).shape)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.140625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "print('alive')"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport os, sys\nprint(os.getcwd(), os.listdir('.'))\nprint(os.listdir('work') if os.path.isdir('work') else 'no work dir')\nprint(sys.version)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6560000001918525,
+    "cpu_s": 0.4375,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport time; t=time.time()\nimport json, numpy as np\nprint('np', np.__version__, time.time()-t, flush=True)\nd = json.load(open('net.json'))\nprint('loaded', time.time()-t, flush=True)\nW1 = np.array(d['W1']); print('W1', W1.shape, time.time()-t, flush=True)\na = np.random.rand(100,12)\nb = a @ W1.T\nprint('matmul small', time.time()-t, flush=True)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.53125,
+    "run": 5,
+    "argv": [
+      "work/check.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.609375,
+    "run": 6,
+    "argv": [
+      "work/analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 7,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0,
+    "cpu_s": 3.125,
+    "run": 8,
+    "argv": [
+      "work/verify.py"
+    ],
+    "disconnected": false
+  }
+]

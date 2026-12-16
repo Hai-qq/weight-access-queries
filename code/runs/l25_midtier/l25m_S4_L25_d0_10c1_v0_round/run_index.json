@@ -1,0 +1,237 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.15625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(90)], open(\"q_singles.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6399999998975545,
+    "cpu_s": 0.109375,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.078125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"answers/q00001.json\")); print(type(d), list(d.keys()) if isinstance(d, dict) else len(d))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.4375,
+    "run": 5,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.28125,
+    "run": 6,
+    "argv": [
+      "analyze2.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5150000001303852,
+    "cpu_s": 0.359375,
+    "run": 7,
+    "argv": [
+      "analyze3.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.905999999959022,
+    "cpu_s": 2.3125,
+    "run": 8,
+    "argv": [
+      "analyze4.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0150000001303852,
+    "cpu_s": 0.953125,
+    "run": 9,
+    "argv": [
+      "analyze5.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.109375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "import json; z=[14,16,23,44,45,48,62,74,81,88]; p=[15,18,21,25,29,59,63,65,67,70,84]; qs=[z, z[:5], z[5:], p, [18,79]] + [[u, 18] for u in z]; json.dump(qs, open(\"q_test1.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_test1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.078125,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nbase = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\nout18 = np.array(json.load(open(\"answers/q00020.json\"))[\"outputs\"])\ntask = json.load(open(\"task.json\"))\ndes = np.array(task[\"desired_output\"])\ndiff_goal = base - des\nfor q in range(92, 107):\n    p = json.load(open(f\"answers/q{q:05d}.json\"))\n    out = np.array(p[\"outputs\"])\n    d = base - out\n    d_vs18 = out18 - out\n    acc_des = (out == des).mean()\n    print(f\"q{q:05d} zero={p[\\\"zero_units\\\"]}: nz_vs_base={(d!=0).sum():4d} min={d.min():+3d} max={d.max():+3d} | nz_vs_18={(d_vs18!=0).sum():4d} | acc_des={acc_des:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.25,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nbase = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\nout18 = np.array(json.load(open(\"answers/q00020.json\"))[\"outputs\"])\ntask = json.load(open(\"task.json\"))\ndes = np.array(task[\"desired_output\"])\nfor q in range(92, 107):\n    p = json.load(open(f\"answers/q{q:05d}.json\"))\n    out = np.array(p[\"outputs\"])\n    d = base - out\n    d_vs18 = out18 - out\n    acc_des = (out == des).mean()\n    zu = p[\"zero_units\"]\n    print(f\"q{q:05d} zero={zu}: nz_vs_base={(d!=0).sum():4d} min={d.min():+3d} max={d.max():+3d} | nz_vs_18={(d_vs18!=0).sum():4d} | acc_des={acc_des:.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.296875,
+    "run": 14,
+    "argv": [
+      "make_batch.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.765000000130385,
+    "cpu_s": 0.125,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_batch600.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.3910000000614673,
+    "cpu_s": 1.828125,
+    "run": 16,
+    "argv": [
+      "reconstruct.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.15625,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "1",
+      "6",
+      "13",
+      "15",
+      "21",
+      "27",
+      "30",
+      "59",
+      "70",
+      "73",
+      "78",
+      "85"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.234375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\ncur = np.array(task[\"current_output\"])\ndes = np.array(task[\"desired_output\"])\ntm = np.array(task[\"target_mask\"], dtype=bool)\nout = np.array(json.load(open(\"answers/q00707.json\"))[\"outputs\"])\nprint(\"Overall exact match:\", (out == des).sum(), \"/\", len(des), f\"({(out==des).mean()*100:.4f}%)\")\nprint(\"Target region match:\", (out[tm] == des[tm]).sum(), \"/\", tm.sum(), f\"({(out[tm]==des[tm]).mean()*100:.4f}%)\")\nprint(\"Protect region match:\", (out[~tm] == cur[~tm]).sum(), \"/\", (~tm).sum(), f\"({(out[~tm]==cur[~tm]).mean()*100:.4f}%)\")\nprint(\"Error distribution (out - des):\", dict(zip(*[a.tolist() for a in np.unique(out - des, return_counts=True)])))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.3125,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=int)\ncur = np.array(task[\"current_output\"], dtype=int)\ndes = np.array(task[\"desired_output\"], dtype=int)\ntm = np.array(task[\"target_mask\"], dtype=bool)\nq = json.load(open(\"answers/q00707.json\"))\nout = np.array(q[\"outputs\"], dtype=int)\n\n# Recompute formula from scratch from prompt\ndef pat3(a,b,c):\n    return sum(((X[:,i]==a)&(X[:,i+1]==b)&(X[:,i+2]==c)).astype(int) for i in range(10))\ndef adj2(a,b):\n    return sum(((X[:,i]==a)&(X[:,i+1]==b)).astype(int) for i in range(11))\n\ny_cur_check = pat3(0,0,1) - 2*pat3(1,0,1) + pat3(0,1,1) - 3*adj2(0,1) - pat3(0,0,0) - 2*adj2(0,0)\ny_des_check = pat3(0,0,1) - 2*pat3(1,0,1) - 3*adj2(0,1) - pat3(0,0,0) - 2*adj2(0,0)\n\nassert np.array_equal(cur, y_cur_check)\nassert np.array_equal(des, y_des_check)\nassert np.array_equal(out, y_des_check)\nassert np.array_equal(out[tm], des[tm])\nassert np.array_equal(out[~tm], cur[~tm])\nassert len(q[\"zero_units\"]) == 12\nassert len(set(q[\"zero_units\"])) == 12\nassert all(isinstance(u, int) and 0 <= u < 90 for u in q[\"zero_units\"])\nprint(\"ALL ASSERTIONS PASSED PERFECTLY! zero_units =\", q[\"zero_units\"])\n"
+    ],
+    "disconnected": false
+  }
+]

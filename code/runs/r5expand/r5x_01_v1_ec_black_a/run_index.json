@@ -1,0 +1,2722 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.140625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; t=json.load(open('task.json')); print(t.keys()); print({k:(type(v).__name__, len(v) if hasattr(v,'__len__') else v) for k,v in t.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(t['inputs'][:5], t['current_output'][:5], t['desired_output'][:5], t['target_mask'][:5])\nprint(t['n_inputs'], t['n_first_layer_units'], t['max_zeroed_units'], t['target_accuracy'], t['protect_accuracy'])\nprint(sum(t['target_mask']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5319999998901039,
+    "cpu_s": 0.234375,
+    "run": 3,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.140625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json\na=json.load(open('answers/q00001.json'))\nprint(type(a), a.keys() if isinstance(a, dict) else len(a))\nfor k,v in (a.items() if isinstance(a, dict) else []):\n    print(k, type(v).__name__, (v[:5] if isinstance(v, list) else v))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.953999999910593,
+    "cpu_s": 0.515625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt=json.load(open('task.json'))\na=json.load(open('answers/q00001.json'))\nout=np.array(a['outputs']); cur=np.array(t['current_output']); des=np.array(t['desired_output'])\nprint('rounded match current:', (np.round(out)==cur).mean())\nX=np.array(t['inputs'])\n# check the formula\ndef feats(x):\n    n=len(x)\n    adj01=sum(1 for i in range(n-1) if x[i]==0 and x[i+1]==1)\n    p110=sum(1 for i in range(n-2) if x[i]==1 and x[i+1]==1 and x[i+2]==0)\n    p000=sum(1 for i in range(n-2) if x[i]==0 and x[i+1]==0 and x[i+2]==0)\n    c1=sum(x)\n    adj00=sum(1 for i in range(n-1) if x[i]==0 and x[i+1]==0)\n    p010=sum(1 for i in range(n-2) if x[i]==0 and x[i+1]==1 and x[i+2]==0)\n    return adj01,p110,p000,c1,adj00,p010\nF=np.array([feats(x) for x in X])\ny=2*F[:,0]-F[:,1]-3*F[:,2]-3*F[:,3]-F[:,4]+F[:,5]\nyd=2*F[:,0]-F[:,1]-3*F[:,3]-F[:,4]+F[:,5]\nprint('formula==cur', (y==cur).mean(), 'formula==des', (yd==des).mean())\nprint('max abs err from current (real):', np.abs(out-cur).max())\nprint('dist of out-cur:', np.percentile(out-cur,[0,1,5,25,50,75,95,99,100]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.21875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[i] for i in range(261)], open('work/single.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.15625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, os\nos.makedirs('work', exist_ok=True)\njson.dump([[i] for i in range(261)], open('work/single.json','w'))\nprint('ok')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.172000000020489,
+    "cpu_s": 0.28125,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2810000001918525,
+    "cpu_s": 0.859375,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_answers()\nbase=R[()]\nD=np.array([R[(j,)]-base for j in range(261)])\nnp.save('work/D_single.npy', D)\nmx=np.abs(D).max(1)\nprint('units with max|delta|>1e-6:', (mx>1e-6).sum())\nprint('units with max|delta|>0.5:', (mx>0.5).sum())\norder=np.argsort(-mx)\nfor j in order[:80]:\n    print(j, round(mx[j],3), 'frac nonzero', round((np.abs(D[j])>1e-6).mean(),3), 'mean', round(D[j].mean(),3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.422000000020489,
+    "cpu_s": 0.90625,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_answers(); base=R[()]\nerr=base-cur\nk=np.round(-err/0.007782).astype(int)\nprint('k range', k.min(), k.max(), 'resid', np.abs(-err/0.007782-k).max())\nnz=(X==0).sum(1); no=X.sum(1)\nprint('corr k vs zeros', np.corrcoef(k,nz)[0,1], 'k vs ones', np.corrcoef(k,no)[0,1])\nF=feats(X)\nP0=p000(X)\nfor name,v in [('p000',P0)]:\n    print(name, np.corrcoef(k,v)[0,1])\n# regress k on features\nnames=list(F.keys()); A=np.stack([F[n] for n in names],1)\ncoef,res,rk,sv=np.linalg.lstsq(A,k,rcond=None)\nprint('fit resid', np.abs(A@coef-k).max())\nd=R[(196,)]-base\nprint('h196 delta stats', d.min(), d.max(), np.unique(np.round(d,3))[:20])\ncoef2,_,_,_=np.linalg.lstsq(A,d,rcond=None)\nprint('h196 fit resid', np.abs(A@coef2-d).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7650000001303852,
+    "cpu_s": 0.4375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng=np.random.default_rng(0)\nunits=[u for u in range(261) if u!=196]\nQ=[sorted(rng.choice(units,50,replace=False).tolist()) for _ in range(40)]\njson.dump(Q, open('work/rand50.json','w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.219000000040978,
+    "cpu_s": 0.265625,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2190000000409782,
+    "cpu_s": 0.765625,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_answers(); base=R[()]\nQ=json.load(open('work/rand50.json'))\nfor q in Q:\n    d=R[tuple(sorted(q))]-base\n    print(round(np.abs(d).max(),3), round(d.mean(),3), round((np.abs(d)>1e-6).mean(),3))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.2809999999590218,
+    "cpu_s": 0.8125,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nprint('rank', np.linalg.matrix_rank(FM), FM.shape)\nR=load_answers(); base=R[()]\nprint(decompose(R[(196,)]-base))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9680000001098961,
+    "cpu_s": 0.5,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nprint('rank 52 patterns', np.linalg.matrix_rank(FM[:,:52]))\nprint('rank 52 + count1', np.linalg.matrix_rank(FM[:,:53]))\nprint('rank 52 + const', np.linalg.matrix_rank(np.c_[FM[:,:52],FM[:,53]]))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.9689999998081475,
+    "cpu_s": 0.640625,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np, subprocess, time\nrng=np.random.default_rng(1)\nunits=[u for u in range(261) if u!=196]\nQ=[sorted(rng.choice(units,50,replace=False).tolist()) for _ in range(100)]\njson.dump(Q, open('work/rand_b1.json','w'))\nt=time.time()\nr=subprocess.run(['python3','query.py','--file','work/rand_b1.json'],capture_output=True,text=True)\nprint('time',time.time()-t)\nprint(r.stdout[-200:], r.stderr[-500:])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.172000000020489,
+    "cpu_s": 0.296875,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/rand_b1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.281999999890104,
+    "cpu_s": 0.9375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\nR=load_answers(); base=R[()]\nQ=json.load(open('work/rand_b1.json'))\nfor qi,q in enumerate(Q):\n    d=R[tuple(sorted(q))]-base\n    if np.abs(d).max()>1e-3:\n        print(qi, q, round(np.abs(d).max(),3))\n        # match single features\n        for k in range(52):\n            v=-COEFS[k]*FM[:,k]\n            if np.allclose(d,v,atol=1e-3): print('  matches', NAMES[k])\n        print('  support size', (np.abs(d)>1e-3).sum(), 'unique vals', np.unique(np.round(d,3)))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0159999998286366,
+    "cpu_s": 0.625,
+    "run": 19,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.297000000020489,
+    "cpu_s": 0.21875,
+    "run": 20,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.547000000020489,
+    "cpu_s": 1.125,
+    "run": 21,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0159999998286366,
+    "cpu_s": 0.703125,
+    "run": 22,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.266000000061467,
+    "cpu_s": 0.25,
+    "run": 23,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.25,
+    "run": 24,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.5,
+    "run": 25,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "100"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.343000000109896,
+    "cpu_s": 0.234375,
+    "run": 26,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9059999999590218,
+    "cpu_s": 1.390625,
+    "run": 27,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9690000000409782,
+    "cpu_s": 0.609375,
+    "run": 28,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "0"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.125,
+    "cpu_s": 0.203125,
+    "run": 29,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.8910000000614673,
+    "cpu_s": 1.4375,
+    "run": 30,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9680000001098961,
+    "cpu_s": 0.640625,
+    "run": 31,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "0"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4690000000409782,
+    "cpu_s": 0.15625,
+    "run": 32,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7809999999590218,
+    "cpu_s": 1.390625,
+    "run": 33,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.203125,
+    "run": 34,
+    "argv": [
+      "-"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.031999999890104,
+    "cpu_s": 0.5625,
+    "run": 35,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.141000000061467,
+    "cpu_s": 0.234375,
+    "run": 36,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.1410000000614673,
+    "cpu_s": 1.453125,
+    "run": 37,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.421875,
+    "run": 38,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.188000000081956,
+    "cpu_s": 0.3125,
+    "run": 39,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.280999999959022,
+    "cpu_s": 1.890625,
+    "run": 40,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.59375,
+    "run": 41,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.9060000001918525,
+    "cpu_s": 0.390625,
+    "run": 42,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.530999999959022,
+    "cpu_s": 2.03125,
+    "run": 43,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1410000000614673,
+    "cpu_s": 0.625,
+    "run": 44,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.4530000002123415,
+    "cpu_s": 0.359375,
+    "run": 45,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.469000000040978,
+    "cpu_s": 1.9375,
+    "run": 46,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0150000001303852,
+    "cpu_s": 0.546875,
+    "run": 47,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.7189999998081475,
+    "cpu_s": 0.328125,
+    "run": 48,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.827999999979511,
+    "cpu_s": 2.390625,
+    "run": 49,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1410000000614673,
+    "cpu_s": 0.765625,
+    "run": 50,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.0310000001918525,
+    "cpu_s": 0.390625,
+    "run": 51,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.0310000001918525,
+    "cpu_s": 2.546875,
+    "run": 52,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.125,
+    "run": 53,
+    "argv": [
+      "-c",
+      "\nimport json; s=json.load(open('work/state.json'))\nprint([ (p['stage'], p.get('feats')) for p in s['pending']])\nprint(s['anomalies'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.578125,
+    "run": 54,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.906999999890104,
+    "cpu_s": 0.296875,
+    "run": 55,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.219000000040978,
+    "cpu_s": 2.65625,
+    "run": 56,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.171875,
+    "run": 57,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0,
+    "cpu_s": 0.53125,
+    "run": 58,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.922000000020489,
+    "cpu_s": 0.296875,
+    "run": 59,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.469000000040978,
+    "cpu_s": 2.984375,
+    "run": 60,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.109375,
+    "run": 61,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9060000001918525,
+    "cpu_s": 0.640625,
+    "run": 62,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.702999999979511,
+    "cpu_s": 0.3125,
+    "run": 63,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.9060000001918525,
+    "cpu_s": 3.296875,
+    "run": 64,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.15625,
+    "run": 65,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0159999998286366,
+    "cpu_s": 0.65625,
+    "run": 66,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.375,
+    "cpu_s": 0.265625,
+    "run": 67,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.203999999910593,
+    "cpu_s": 3.46875,
+    "run": 68,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.171875,
+    "run": 69,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.65625,
+    "run": 70,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.0939999998081475,
+    "cpu_s": 0.296875,
+    "run": 71,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.983999999938533,
+    "cpu_s": 4.03125,
+    "run": 72,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 73,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.546875,
+    "run": 74,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.906999999890104,
+    "cpu_s": 0.203125,
+    "run": 75,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.093000000109896,
+    "cpu_s": 4.328125,
+    "run": 76,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 77,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1560000001918525,
+    "cpu_s": 0.625,
+    "run": 78,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.030999999959022,
+    "cpu_s": 0.25,
+    "run": 79,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.265000000130385,
+    "cpu_s": 4.296875,
+    "run": 80,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 81,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8900000001303852,
+    "cpu_s": 0.46875,
+    "run": 82,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.016000000061467,
+    "cpu_s": 0.296875,
+    "run": 83,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.609000000171363,
+    "cpu_s": 4.515625,
+    "run": 84,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 85,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9060000001918525,
+    "cpu_s": 0.578125,
+    "run": 86,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.359999999869615,
+    "cpu_s": 0.21875,
+    "run": 87,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.0939999998081475,
+    "cpu_s": 4.28125,
+    "run": 88,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 89,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.093000000109896,
+    "cpu_s": 0.671875,
+    "run": 90,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.719000000040978,
+    "cpu_s": 0.296875,
+    "run": 91,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.906999999890104,
+    "cpu_s": 4.890625,
+    "run": 92,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 93,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9680000001098961,
+    "cpu_s": 0.65625,
+    "run": 94,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.7660000000614673,
+    "cpu_s": 0.21875,
+    "run": 95,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.312999999849126,
+    "cpu_s": 4.546875,
+    "run": 96,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.203125,
+    "run": 97,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0149999998975545,
+    "cpu_s": 0.5,
+    "run": 98,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.594000000040978,
+    "cpu_s": 0.234375,
+    "run": 99,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.781999999890104,
+    "cpu_s": 4.9375,
+    "run": 100,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 101,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9689999998081475,
+    "cpu_s": 0.5,
+    "run": 102,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.827999999979511,
+    "cpu_s": 0.25,
+    "run": 103,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.969000000040978,
+    "cpu_s": 5.015625,
+    "run": 104,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 105,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.453125,
+    "run": 106,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.327999999979511,
+    "cpu_s": 0.171875,
+    "run": 107,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.952999999979511,
+    "cpu_s": 5.25,
+    "run": 108,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 109,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7650000001303852,
+    "cpu_s": 0.4375,
+    "run": 110,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.202999999979511,
+    "cpu_s": 0.28125,
+    "run": 111,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.077999999979511,
+    "cpu_s": 5.046875,
+    "run": 112,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.20399999991059303,
+    "cpu_s": 0.171875,
+    "run": 113,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.609375,
+    "run": 114,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.344000000040978,
+    "cpu_s": 0.203125,
+    "run": 115,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.422000000020489,
+    "cpu_s": 5.0625,
+    "run": 116,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.203125,
+    "run": 117,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8899999998975545,
+    "cpu_s": 0.484375,
+    "run": 118,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.547000000020489,
+    "cpu_s": 0.296875,
+    "run": 119,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.233999999938533,
+    "cpu_s": 5.53125,
+    "run": 120,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.125,
+    "run": 121,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.515625,
+    "run": 122,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.656999999890104,
+    "cpu_s": 0.234375,
+    "run": 123,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.297000000020489,
+    "cpu_s": 5.71875,
+    "run": 124,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.203125,
+    "run": 125,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.5625,
+    "run": 126,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.686999999918044,
+    "cpu_s": 0.25,
+    "run": 127,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.718000000109896,
+    "cpu_s": 5.8125,
+    "run": 128,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.171875,
+    "run": 129,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.609375,
+    "run": 130,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.6560000001918525,
+    "cpu_s": 0.296875,
+    "run": 131,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.641000000061467,
+    "cpu_s": 6.421875,
+    "run": 132,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.15625,
+    "run": 133,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7819999998901039,
+    "cpu_s": 0.484375,
+    "run": 134,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.375,
+    "cpu_s": 0.40625,
+    "run": 135,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.219000000040978,
+    "cpu_s": 6.859375,
+    "run": 136,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.15625,
+    "run": 137,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.59375,
+    "run": 138,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 14.156999999890104,
+    "cpu_s": 0.296875,
+    "run": 139,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.155999999959022,
+    "cpu_s": 8.265625,
+    "run": 140,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.125,
+    "run": 141,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8899999998975545,
+    "cpu_s": 0.59375,
+    "run": 142,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 15.656999999890104,
+    "cpu_s": 0.515625,
+    "run": 143,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.968999999808148,
+    "cpu_s": 8.625,
+    "run": 144,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.156999999890104,
+    "cpu_s": 0.15625,
+    "run": 145,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6569999998901039,
+    "cpu_s": 0.5,
+    "run": 146,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3280000002123415,
+    "cpu_s": 0.171875,
+    "run": 147,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.641000000061467,
+    "cpu_s": 9.234375,
+    "run": 148,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.171875,
+    "run": 149,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7819999998901039,
+    "cpu_s": 0.328125,
+    "run": 150,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.140625,
+    "run": 151,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.640999999828637,
+    "cpu_s": 9.0,
+    "run": 152,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.1875,
+    "run": 153,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8119999999180436,
+    "cpu_s": 0.421875,
+    "run": 154,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40699999989010394,
+    "cpu_s": 0.109375,
+    "run": 155,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.906000000191852,
+    "cpu_s": 8.5,
+    "run": 156,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 157,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.21800000010989606,
+    "cpu_s": 0.140625,
+    "run": 158,
+    "argv": [
+      "-c",
+      "\nimport json; s=json.load(open('work/state.json'))\nprint(sorted(b['feature'] for b in s['blocks']))\nprint('sizes', sorted(set(len(b['units']) for b in s['blocks'])))\nprint('anomalies', s['anomalies'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8279999999795109,
+    "cpu_s": 0.53125,
+    "run": 159,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.1875,
+    "run": 160,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.390000000130385,
+    "cpu_s": 8.34375,
+    "run": 161,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.125,
+    "run": 162,
+    "argv": [
+      "-c",
+      "\nimport json; s=json.load(open('work/state.json'))\np=sorted(u for b in s['blocks'] if b['feature'].startswith('p000') for u in b['units'])\nprint(len(p), len(set(p)))\nfor b in sorted(s['blocks'], key=lambda b:b['feature']):\n    if b['feature'].startswith('p000'): print(b['feature'], b['units'])\njson.dump([p], open('work/final.json','w'))\nprint(p)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.1875,
+    "run": 163,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.5,
+    "run": 164,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.1875,
+    "run": 165,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.203125,
+    "run": 166,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/final.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.530999999959022,
+    "cpu_s": 8.4375,
+    "run": 167,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.484999999869615,
+    "cpu_s": 8.3125,
+    "run": 168,
+    "argv": [
+      "-c",
+      "\nimport sys; sys.path.insert(0,'work')\nfrom load import *\np=json.load(open('work/final.json'))[0]\nR=load_answers(); base=R[()]\nout=R[tuple(sorted(p))]\nr=np.round(out)\nprint('n units', len(p))\nprint('target acc', (r[tmask]==des[tmask]).mean(), 'n', tmask.sum())\nprint('protect acc', (r[~tmask]==cur[~tmask]).mean(), 'n', (~tmask).sum())\nprint('overall == desired', (r==des).mean())\nprint('max |out - desired|', np.abs(out-des).max())\nprint('delta == 3*p000 exactly?', np.abs((out-base)-3*p000(X)).max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.140625,
+    "run": 169,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8280000002123415,
+    "cpu_s": 0.59375,
+    "run": 170,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.171875,
+    "run": 171,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.233999999938533,
+    "cpu_s": 8.1875,
+    "run": 172,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28100000019185245,
+    "cpu_s": 0.15625,
+    "run": 173,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7029999999795109,
+    "cpu_s": 0.484375,
+    "run": 174,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4220000000204891,
+    "cpu_s": 0.234375,
+    "run": 175,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.468999999808148,
+    "cpu_s": 8.765625,
+    "run": 176,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.203125,
+    "run": 177,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7030000002123415,
+    "cpu_s": 0.421875,
+    "run": 178,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.203125,
+    "run": 179,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.359000000171363,
+    "cpu_s": 8.265625,
+    "run": 180,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2190000000409782,
+    "cpu_s": 0.078125,
+    "run": 181,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.453125,
+    "run": 182,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.203125,
+    "run": 183,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.093999999808148,
+    "cpu_s": 8.609375,
+    "run": 184,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.15625,
+    "run": 185,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7809999999590218,
+    "cpu_s": 0.4375,
+    "run": 186,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.203125,
+    "run": 187,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.452999999979511,
+    "cpu_s": 8.640625,
+    "run": 188,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.140625,
+    "run": 189,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8909999998286366,
+    "cpu_s": 0.515625,
+    "run": 190,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.21875,
+    "run": 191,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.672000000020489,
+    "cpu_s": 7.90625,
+    "run": 192,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 193,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.5,
+    "run": 194,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.21875,
+    "run": 195,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.421999999787658,
+    "cpu_s": 8.484375,
+    "run": 196,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.15625,
+    "run": 197,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8440000000409782,
+    "cpu_s": 0.53125,
+    "run": 198,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.234375,
+    "run": 199,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.077999999979511,
+    "cpu_s": 8.296875,
+    "run": 200,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.09375,
+    "run": 201,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7190000000409782,
+    "cpu_s": 0.4375,
+    "run": 202,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.203125,
+    "run": 203,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.735000000102445,
+    "cpu_s": 7.984375,
+    "run": 204,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 205,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7660000000614673,
+    "cpu_s": 0.421875,
+    "run": 206,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.109375,
+    "run": 207,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.358999999938533,
+    "cpu_s": 8.125,
+    "run": 208,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.28199999989010394,
+    "cpu_s": 0.1875,
+    "run": 209,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7649999998975545,
+    "cpu_s": 0.5,
+    "run": 210,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.1875,
+    "run": 211,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 12.531000000191852,
+    "cpu_s": 9.078125,
+    "run": 212,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.140625,
+    "run": 213,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7659999998286366,
+    "cpu_s": 0.515625,
+    "run": 214,
+    "argv": [
+      "work/driver.py",
+      "gen",
+      "auto"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.203125,
+    "run": 215,
+    "argv": [
+      "query.py",
+      "--file",
+      "work/batch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 10.844000000040978,
+    "cpu_s": 8.34375,
+    "run": 216,
+    "argv": [
+      "work/driver.py",
+      "analyze"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.078125,
+    "run": 217,
+    "argv": [
+      "-c",
+      "import json; s=json.load(open('work/state.json')); print(sum(1 for b in s['blocks'] if b['feature'].startswith('p000')))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.140625,
+    "run": 218,
+    "argv": [
+      "-c",
+      "\nimport json; s=json.load(open('work/state.json'))\nprint('blocks', len(s['blocks']), 'pending', len(s['pending']), 'anomalies', len(s['anomalies']))\n"
+    ],
+    "disconnected": false
+  }
+]

@@ -1,0 +1,4106 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print(list(d.keys())); [print(k, type(v), len(v) if hasattr(v, '__len__') else v) for k, v in d.items()]; print('sample input:', d['inputs'][:3] if 'inputs' in d else '')"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.328125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json, numpy as np\nt = json.load(open('task.json'))\nq = json.load(open('answers/q00001.json'))\nprint(type(q), list(q.keys()) if isinstance(q, dict) else len(q))\nif isinstance(q, dict):\n    for k, v in q.items():\n        print(k, type(v), len(v) if hasattr(v, '__len__') else v)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.078125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(315)], open('single_patches.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.890000000130385,
+    "cpu_s": 0.15625,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.609375,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.09375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "import json, random\nrandom.seed(42)\npatches = [\n    list(range(0, 50)),\n    list(range(50, 100)),\n    list(range(100, 150)),\n    list(range(150, 200)),\n    list(range(200, 250)),\n    list(range(250, 300)),\n    list(range(265, 315)),\n]\nfor _ in range(23):\n    patches.append(sorted(random.sample(range(315), 50)))\njson.dump(patches, open('probe50.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.15625,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe50.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.296875,
+    "run": 9,
+    "argv": [
+      "analyze_probe50.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.125,
+    "run": 10,
+    "argv": [
+      "-c",
+      "import json, random\nrandom.seed(12345)\npatches = [sorted(random.sample(range(315), 50)) for _ in range(300)]\njson.dump(patches, open('probe300.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.891000000061467,
+    "cpu_s": 0.09375,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe300.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.546875,
+    "run": 12,
+    "argv": [
+      "-c",
+      "import json, numpy as np\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=np.float64)\nhits = []\nfor qid in range(347, 647):\n    q = json.load(open(f'answers/q{qid:05d}.json'))\n    y = np.array(q['outputs'], dtype=np.float64)\n    d = y - y0\n    m = np.max(np.abs(d))\n    if m > 1e-9:\n        hits.append((qid, m, int(np.sum(np.abs(d) > 1e-9)), np.unique(np.round(d, 6)).tolist()[:10]))\nprint(f'Total hits in 300 queries: {len(hits)}')\nfor h in hits[:30]:\n    print(' ', h)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.09375,
+    "run": 13,
+    "argv": [
+      "-c",
+      "import json, random\nrandom.seed(2026)\npatches = [sorted(random.sample(range(315), 50)) for _ in range(600)]\njson.dump(patches, open('probe600.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.390999999828637,
+    "cpu_s": 0.21875,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe600.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0150000001303852,
+    "cpu_s": 0.8125,
+    "run": 15,
+    "argv": [
+      "-c",
+      "import json, numpy as np\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=np.float64)\n\nfeats = {}\nfor i in range(10):\n    feats[f'pat111_{i}'] = -2.0 * ((X[:, i] == 1) & (X[:, i+1] == 1) & (X[:, i+2] == 1))\n    feats[f'pat000_{i}'] = +3.0 * ((X[:, i] == 0) & (X[:, i+1] == 0) & (X[:, i+2] == 0))\n    feats[f'pat101_{i}'] = +1.0 * ((X[:, i] == 1) & (X[:, i+1] == 0) & (X[:, i+2] == 1))\nfor i in range(11):\n    feats[f'adj01_{i}'] = -1.0 * ((X[:, i] == 0) & (X[:, i+1] == 1))\n    feats[f'adj10_{i}'] = +2.0 * ((X[:, i] == 1) & (X[:, i+1] == 0))\n    feats[f'adj00_{i}'] = -1.0 * ((X[:, i] == 0) & (X[:, i+1] == 0))\n\nhits = []\nfor qid in range(647, 1247):\n    q = json.load(open(f'answers/q{qid:05d}.json'))\n    y = np.array(q['outputs'], dtype=np.float64)\n    d = y - y0\n    m = np.max(np.abs(d))\n    if m > 1e-9:\n        matched = [name for name, vec in feats.items() if np.allclose(d, vec)]\n        hits.append((qid, m, int(np.sum(np.abs(d) > 1e-9)), np.unique(np.round(d, 6)).tolist()[:8], matched))\nprint(f'Total hits in 600 queries: {len(hits)}')\nfor h in hits:\n    print(' ', h)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6879999998491257,
+    "cpu_s": 1.5625,
+    "run": 16,
+    "argv": [
+      "-c",
+      "import json, glob, numpy as np\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=np.float64)\nfiles = sorted(glob.glob('answers/q*.json'))\nprint('Total answer files:', len(files))\nnz = 0\nmax_over_all = 0.0\nfor f in files:\n    q = json.load(open(f))\n    y = np.array(q['outputs'], dtype=np.float64)\n    d = np.max(np.abs(y - y0))\n    if d > max_over_all:\n        max_over_all = d\n    if d > 0:\n        nz += 1\n        print('HIT:', f, len(q['zero_units']), d)\nprint('Nonzero files:', nz, 'Max diff over all files:', max_over_all)\nprint('Sample q00647 zero_units len:', len(json.load(open('answers/q00647.json'))['zero_units']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.171875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "import json, random\nrandom.seed(99999)\n# Balanced random size-50 subsets: shuffle blocks of 315 to keep unit frequencies very uniform\npatches = []\npool = []\nfor _ in range(1500):\n    if len(pool) < 50:\n        extra = list(range(315))\n        random.shuffle(extra)\n        # avoid duplicates within the 50\n        rem = [u for u in extra if u not in pool]\n        take = 50 - len(pool)\n        patch = sorted(pool + rem[:take])\n        pool = rem[take:] + [u for u in extra if u in pool]\n    else:\n        patch = sorted(pool[:50])\n        pool = pool[50:]\n    assert len(patch) == 50 and len(set(patch)) == 50\n    patches.append(patch)\njson.dump(patches, open('probe1500.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 23.016000000061467,
+    "cpu_s": 0.28125,
+    "run": 18,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe1500.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7649999998975545,
+    "cpu_s": 1.578125,
+    "run": 19,
+    "argv": [
+      "-c",
+      "import json, numpy as np\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=np.float64)\n\nfeats = {}\nfor i in range(10):\n    feats[f'pat111_{i}'] = -2.0 * ((X[:, i] == 1) & (X[:, i+1] == 1) & (X[:, i+2] == 1))\n    feats[f'pat000_{i}'] = +3.0 * ((X[:, i] == 0) & (X[:, i+1] == 0) & (X[:, i+2] == 0))\n    feats[f'pat101_{i}'] = +1.0 * ((X[:, i] == 1) & (X[:, i+1] == 0) & (X[:, i+2] == 1))\nfor i in range(11):\n    feats[f'adj01_{i}'] = -1.0 * ((X[:, i] == 0) & (X[:, i+1] == 1))\n    feats[f'adj10_{i}'] = +2.0 * ((X[:, i] == 1) & (X[:, i+1] == 0))\n    feats[f'adj00_{i}'] = -1.0 * ((X[:, i] == 0) & (X[:, i+1] == 0))\n\nhits = []\nfor qid in range(1247, 2747):\n    q = json.load(open(f'answers/q{qid:05d}.json'))\n    y = np.array(q['outputs'], dtype=np.float64)\n    d = y - y0\n    m = np.max(np.abs(d))\n    if m > 1e-9:\n        matched = [name for name, vec in feats.items() if np.allclose(d, vec)]\n        hits.append((qid, m, int(np.sum(np.abs(d) > 1e-9)), np.unique(np.round(d, 6)).tolist()[:8], matched))\nprint(f'Total hits in 1500 queries: {len(hits)}')\nfor h in hits[:30]:\n    print(' ', h)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 20,
+    "argv": [
+      "-c",
+      "import math\n\n# Exact expected number of random size-50 search queries to find all 63 groups\n# if every time we find a group (5 units), we remove those 5 units from the pool!\ntotal_search = 0.0\nfor m in range(63, 10, -1):\n    N = 5 * m\n    # prob a random size-50 subset from N hits at least one of m disjoint 5-tuples\n    # approx m * C(50,5) / C(N,5) (exact via inclusion-exclusion or capped by 1)\n    p1 = math.comb(50, 5) / math.comb(N, 5)\n    # approx prob of >=1 hit: 1 - (1 - p1)^m (actually slightly higher because disjoint? no, disjoint -> slightly higher!)\n    # wait: exact by Bonferroni or simulation:\n    # actually for m groups, E[hits] = m * p1; when m*p1 is small, P(>=1) ~ m*p1\n    p_hit = 1.0 - max(0.0, 1.0 - p1)**m\n    total_search += 1.0 / p_hit\n    if m in [63, 60, 55, 50, 40, 30, 20, 11]:\n        print(f'm={m:2d} (N={N:3d}): p_hit={p_hit:.5f}, E[queries]={1/p_hit:.1f}, cum={total_search:.1f}')\n\nprint(f'\\nTotal expected search queries (m=63 down to 11): {total_search:.1f}')\n# And when m <= 10 (N <= 50): 1 query gets ALL remaining groups simultaneously (if N<=50)!\n# Wait: what if we already found all 10 pat101 groups earlier?\n# Expected last pat101 group is found around step 63 * 10/11 = 57.3 (so m drops to ~6)\nprint('Plus dissection (~15 queries * 53 groups):', 15 * 53)\nprint('TOTAL EXPECTED (already used 2746, already found 13 hits!):')\n# Starting from m=50 (after dissecting our 13 hits!):\nrem_search = sum(1.0 / (1.0 - max(0.0, 1.0 - math.comb(50,5)/math.comb(5*m, 5))**m) for m in range(50, 10, -1))\nprint(f'Remaining search queries from m=50 down to 11: {rem_search:.1f}')\nprint(f'Remaining dissection (~14 * 63): {14 * 63}')\nprint(f'Projected final total queries: {2746 + rem_search + 14*63:.0f} / 20000')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.922000000020489,
+    "cpu_s": 1.46875,
+    "run": 21,
+    "argv": [
+      "-c",
+      "import json, numpy as np\nfrom scipy.linalg import null_space\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\n\nnames = []\ncols = []\nweights = []\nfor i in range(10):\n    names.append(f'pat111_{i}')\n    cols.append(((X[:, i] == 1) & (X[:, i+1] == 1) & (X[:, i+2] == 1)).astype(float))\n    weights.append(-2.0)\nfor i in range(10):\n    names.append(f'pat000_{i}')\n    cols.append(((X[:, i] == 0) & (X[:, i+1] == 0) & (X[:, i+2] == 0)).astype(float))\n    weights.append(+3.0)\nfor i in range(10):\n    names.append(f'pat101_{i}')\n    cols.append(((X[:, i] == 1) & (X[:, i+1] == 0) & (X[:, i+2] == 1)).astype(float))\n    weights.append(+1.0)\nfor i in range(11):\n    names.append(f'adj01_{i}')\n    cols.append(((X[:, i] == 0) & (X[:, i+1] == 1)).astype(float))\n    weights.append(-1.0)\nfor i in range(11):\n    names.append(f'adj10_{i}')\n    cols.append(((X[:, i] == 1) & (X[:, i+1] == 0)).astype(float))\n    weights.append(+2.0)\nfor i in range(11):\n    names.append(f'adj00_{i}')\n    cols.append(((X[:, i] == 0) & (X[:, i+1] == 0)).astype(float))\n    weights.append(-1.0)\n\nM = np.column_stack(cols)  # (4096, 63)\nprint('Rank of 63 feature columns:', np.linalg.matrix_rank(M))\n\n# Check rank of triplet features alone (30) and adj features alone (33)\nprint('Rank of 30 triplets:', np.linalg.matrix_rank(M[:, :30]))\nprint('Rank of 33 adj:', np.linalg.matrix_rank(M[:, 30:]))\n# Check if any triplet is in span of other 62 features!\nfor j in range(63):\n    others = np.delete(M, j, axis=1)\n    coef, _, _, _ = np.linalg.lstsq(others, M[:, j], rcond=None)\n    resid = np.max(np.abs(others @ coef - M[:, j]))\n    if resid < 1e-9:\n        nz = [(names[k if k < j else k+1], round(float(coef[k]), 3)) for k in range(62) if abs(coef[k]) > 1e-6]\n        print(f'  DEP: {names[j]} in span of others ({len(nz)} terms): {nz[:6]}...')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0159999998286366,
+    "cpu_s": 1.671875,
+    "run": 22,
+    "argv": [
+      "-c",
+      "import json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=np.int32)\n\nnames, cols = [], []\nfor i in range(10):\n    names.append(f'pat111_{i}'); cols.append(-2.0 * ((X[:, i]==1)&(X[:, i+1]==1)&(X[:, i+2]==1)))\nfor i in range(10):\n    names.append(f'pat000_{i}'); cols.append(+3.0 * ((X[:, i]==0)&(X[:, i+1]==0)&(X[:, i+2]==0)))\nfor i in range(10):\n    names.append(f'pat101_{i}'); cols.append(+1.0 * ((X[:, i]==1)&(X[:, i+1]==0)&(X[:, i+2]==1)))\nfor i in range(11):\n    names.append(f'adj01_{i}'); cols.append(-1.0 * ((X[:, i]==0)&(X[:, i+1]==1)))\nfor i in range(11):\n    names.append(f'adj10_{i}'); cols.append(+2.0 * ((X[:, i]==1)&(X[:, i+1]==0)))\nfor i in range(11):\n    names.append(f'adj00_{i}'); cols.append(-1.0 * ((X[:, i]==0)&(X[:, i+1]==0)))\n\nW = np.column_stack(cols)  # (4096, 63)\n# Reduce W to 43 linearly independent rows via QR pivoting\nU, S, Vt = np.linalg.svd(W, full_matrices=False)\nr = np.sum(S > 1e-8)\n# Pick r independent rows of W\nQ, R, piv = __import__('scipy.linalg').linalg.qr(W.T, pivoting=True)\nrows = piv[:r]\nWr = W[rows, :]  # (43, 63)\n\n# Check if there exists nonzero z in {-1, 0, 1}^63 with Wr @ z = 0\n# Let z = a - b with a, b in {0, 1}^63, a_j + b_j <= 1, sum(a+b) >= 1, minimize sum(a+b)\nc = np.ones(126)\nA_eq = np.hstack([Wr, -Wr])\n# Also a_j + b_j <= 1, and sum(a+b) >= 1\nA_ub = np.vstack([\n    np.hstack([np.eye(63), np.eye(63)]),\n    -np.ones((1, 126))\n])\nb_ub = np.concatenate([np.ones(63), [-1.0]])\nconstraints = [\n    LinearConstraint(A_eq, np.zeros(r), np.zeros(r)),\n    LinearConstraint(A_ub, -np.inf, b_ub),\n]\nres = milp(c=c, integrality=np.ones(126), bounds=Bounds(0, 1), constraints=constraints)\nprint('Min collision support size:', res.fun if res.success else 'NONE (INFEASIBLE!)')\nif res.success:\n    a = np.round(res.x[:63]).astype(int)\n    b = np.round(res.x[63:]).astype(int)\n    print('  A:', [names[i] for i in range(63) if a[i]])\n    print('  B:', [names[i] for i in range(63) if b[i]])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 4.0,
+    "cpu_s": 3.390625,
+    "run": 23,
+    "argv": [
+      "dissect_13.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.265999999828637,
+    "cpu_s": 3.640625,
+    "run": 24,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5310000001918525,
+    "cpu_s": 0.109375,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.375,
+    "cpu_s": 1.03125,
+    "run": 26,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.09375,
+    "run": 27,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 1.078125,
+    "run": 28,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.09375,
+    "run": 29,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.15625,
+    "run": 30,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4220000000204891,
+    "cpu_s": 0.140625,
+    "run": 31,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6089999999385327,
+    "cpu_s": 1.15625,
+    "run": 32,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.109375,
+    "run": 33,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.718000000109896,
+    "cpu_s": 1.078125,
+    "run": 34,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.09375,
+    "run": 35,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.140625,
+    "run": 36,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.078125,
+    "run": 37,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5619999999180436,
+    "cpu_s": 1.09375,
+    "run": 38,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43700000015087426,
+    "cpu_s": 0.125,
+    "run": 39,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.234375,
+    "run": 40,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.125,
+    "run": 41,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 0.90625,
+    "run": 42,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.140625,
+    "run": 43,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.109375,
+    "run": 44,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 45,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.1875,
+    "run": 46,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.125,
+    "run": 47,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.797000000020489,
+    "cpu_s": 1.3125,
+    "run": 48,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.078125,
+    "run": 49,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 1.140625,
+    "run": 50,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 51,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6879999998491257,
+    "cpu_s": 1.171875,
+    "run": 52,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 53,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.125,
+    "run": 54,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 55,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.234375,
+    "run": 56,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.09375,
+    "run": 57,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.0625,
+    "run": 58,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.078125,
+    "run": 59,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7030000002123415,
+    "cpu_s": 1.1875,
+    "run": 60,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.125,
+    "run": 61,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6870000001508743,
+    "cpu_s": 1.015625,
+    "run": 62,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.171875,
+    "run": 63,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6870000001508743,
+    "cpu_s": 1.21875,
+    "run": 64,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.078125,
+    "run": 65,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.546000000089407,
+    "cpu_s": 1.234375,
+    "run": 66,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 67,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.1875,
+    "run": 68,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.078125,
+    "run": 69,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6880000000819564,
+    "cpu_s": 1.3125,
+    "run": 70,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.171875,
+    "run": 71,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.28125,
+    "run": 72,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 73,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6399999998975545,
+    "cpu_s": 1.0625,
+    "run": 74,
+    "argv": [
+      "step_dissect.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.828999999910593,
+    "cpu_s": 1.1875,
+    "run": 75,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 8.452999999979511,
+    "cpu_s": 0.15625,
+    "run": 76,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.1869999999180436,
+    "cpu_s": 1.625,
+    "run": 77,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.109375,
+    "run": 78,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6410000000614673,
+    "cpu_s": 1.25,
+    "run": 79,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.15625,
+    "run": 80,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 1.0625,
+    "run": 81,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.09375,
+    "run": 82,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.15625,
+    "run": 83,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.09375,
+    "run": 84,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.09375,
+    "run": 85,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.171875,
+    "run": 86,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.109375,
+    "run": 87,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.15625,
+    "run": 88,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5619999999180436,
+    "cpu_s": 1.15625,
+    "run": 89,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.09375,
+    "run": 90,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4839999999385327,
+    "cpu_s": 1.09375,
+    "run": 91,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.09375,
+    "run": 92,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4839999999385327,
+    "cpu_s": 1.0,
+    "run": 93,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.15625,
+    "run": 94,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.125,
+    "run": 95,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 96,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5150000001303852,
+    "cpu_s": 1.046875,
+    "run": 97,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.09375,
+    "run": 98,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6400000001303852,
+    "cpu_s": 1.140625,
+    "run": 99,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 100,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.578999999910593,
+    "cpu_s": 0.9375,
+    "run": 101,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 102,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5150000001303852,
+    "cpu_s": 1.234375,
+    "run": 103,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.078125,
+    "run": 104,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.28125,
+    "run": 105,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.140625,
+    "run": 106,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.265625,
+    "run": 107,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 108,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 1.125,
+    "run": 109,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.15625,
+    "run": 110,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4839999999385327,
+    "cpu_s": 1.359375,
+    "run": 111,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23400000017136335,
+    "cpu_s": 0.15625,
+    "run": 112,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.96875,
+    "run": 113,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 114,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.203125,
+    "run": 115,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 116,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.1875,
+    "run": 117,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 118,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5780000002123415,
+    "cpu_s": 0.984375,
+    "run": 119,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.046875,
+    "run": 120,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.109375,
+    "run": 121,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.078125,
+    "run": 122,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.0625,
+    "run": 123,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.311999999918044,
+    "cpu_s": 0.203125,
+    "run": 124,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.75,
+    "cpu_s": 1.265625,
+    "run": 125,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.09375,
+    "run": 126,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4849999998696148,
+    "cpu_s": 1.171875,
+    "run": 127,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.078125,
+    "run": 128,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.046875,
+    "run": 129,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.15625,
+    "run": 130,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 0.984375,
+    "run": 131,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.125,
+    "run": 132,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.03125,
+    "run": 133,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.140625,
+    "run": 134,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.171875,
+    "run": 135,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 136,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.03125,
+    "run": 137,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.171875,
+    "run": 138,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.0,
+    "run": 139,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.125,
+    "run": 140,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.015625,
+    "run": 141,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.09375,
+    "run": 142,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4530000002123415,
+    "cpu_s": 0.984375,
+    "run": 143,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.09375,
+    "run": 144,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4849999998696148,
+    "cpu_s": 0.96875,
+    "run": 145,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 146,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.140625,
+    "run": 147,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 148,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.109375,
+    "run": 149,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 150,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.09375,
+    "run": 151,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 152,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4380000000819564,
+    "cpu_s": 1.15625,
+    "run": 153,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.15625,
+    "run": 154,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.109375,
+    "run": 155,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.0625,
+    "run": 156,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.109375,
+    "run": 157,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 158,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4840000001713634,
+    "cpu_s": 1.09375,
+    "run": 159,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.109375,
+    "run": 160,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.015625,
+    "run": 161,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 162,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.0625,
+    "run": 163,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.125,
+    "run": 164,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5619999999180436,
+    "cpu_s": 1.203125,
+    "run": 165,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.078125,
+    "run": 166,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.046875,
+    "run": 167,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.09375,
+    "run": 168,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.953125,
+    "run": 169,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.109375,
+    "run": 170,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 1.109375,
+    "run": 171,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.09375,
+    "run": 172,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4380000000819564,
+    "cpu_s": 1.09375,
+    "run": 173,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.75,
+    "cpu_s": 0.15625,
+    "run": 174,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6869999999180436,
+    "cpu_s": 1.3125,
+    "run": 175,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.125,
+    "run": 176,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3910000000614673,
+    "cpu_s": 1.0625,
+    "run": 177,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.125,
+    "run": 178,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 0.984375,
+    "run": 179,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.09375,
+    "run": 180,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.375,
+    "cpu_s": 1.015625,
+    "run": 181,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 182,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 0.890625,
+    "run": 183,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.09375,
+    "run": 184,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3900000001303852,
+    "cpu_s": 0.859375,
+    "run": 185,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.09375,
+    "run": 186,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.453999999910593,
+    "cpu_s": 0.859375,
+    "run": 187,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 188,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.03125,
+    "run": 189,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 190,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 0.9375,
+    "run": 191,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23500000010244548,
+    "cpu_s": 0.109375,
+    "run": 192,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4370000001508743,
+    "cpu_s": 1.078125,
+    "run": 193,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 194,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 1.0625,
+    "run": 195,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.140625,
+    "run": 196,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.390625,
+    "run": 197,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32800000021234155,
+    "cpu_s": 0.109375,
+    "run": 198,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.015625,
+    "run": 199,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.109375,
+    "run": 200,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.15625,
+    "run": 201,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.15625,
+    "run": 202,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.03125,
+    "run": 203,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 204,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5780000002123415,
+    "cpu_s": 1.109375,
+    "run": 205,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.23500000010244548,
+    "cpu_s": 0.078125,
+    "run": 206,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 1.171875,
+    "run": 207,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 208,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.15625,
+    "run": 209,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.125,
+    "run": 210,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.702999999979511,
+    "cpu_s": 1.125,
+    "run": 211,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.140625,
+    "run": 212,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.25,
+    "run": 213,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 214,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.265625,
+    "run": 215,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29699999978765845,
+    "cpu_s": 0.109375,
+    "run": 216,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.140625,
+    "run": 217,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 218,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.046875,
+    "run": 219,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.09375,
+    "run": 220,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.96875,
+    "run": 221,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.125,
+    "run": 222,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.09375,
+    "run": 223,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 224,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.125,
+    "run": 225,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 226,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.21875,
+    "run": 227,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.09375,
+    "run": 228,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 1.0625,
+    "run": 229,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5629999998491257,
+    "cpu_s": 0.15625,
+    "run": 230,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5160000000614673,
+    "cpu_s": 1.0,
+    "run": 231,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.09375,
+    "run": 232,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.125,
+    "run": 233,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.125,
+    "run": 234,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.984375,
+    "run": 235,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.078125,
+    "run": 236,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.109375,
+    "run": 237,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.09375,
+    "run": 238,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.015625,
+    "run": 239,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.09375,
+    "run": 240,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4849999998696148,
+    "cpu_s": 1.046875,
+    "run": 241,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26500000013038516,
+    "cpu_s": 0.125,
+    "run": 242,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4839999999385327,
+    "cpu_s": 1.0625,
+    "run": 243,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.109375,
+    "run": 244,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4530000002123415,
+    "cpu_s": 1.015625,
+    "run": 245,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.109375,
+    "run": 246,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4380000000819564,
+    "cpu_s": 1.0625,
+    "run": 247,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 248,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.375,
+    "cpu_s": 1.0,
+    "run": 249,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.140625,
+    "run": 250,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.078125,
+    "run": 251,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 252,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4530000002123415,
+    "cpu_s": 1.03125,
+    "run": 253,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 254,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4379999998491257,
+    "cpu_s": 0.96875,
+    "run": 255,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.109375,
+    "run": 256,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.0,
+    "run": 257,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.09375,
+    "run": 258,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.1875,
+    "run": 259,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 260,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.0625,
+    "run": 261,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.140625,
+    "run": 262,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 1.03125,
+    "run": 263,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.078125,
+    "run": 264,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 0.96875,
+    "run": 265,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29600000008940697,
+    "cpu_s": 0.09375,
+    "run": 266,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.140625,
+    "run": 267,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 268,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5150000001303852,
+    "cpu_s": 1.171875,
+    "run": 269,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 270,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5309999999590218,
+    "cpu_s": 1.046875,
+    "run": 271,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.078125,
+    "run": 272,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4849999998696148,
+    "cpu_s": 0.984375,
+    "run": 273,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 274,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 1.171875,
+    "run": 275,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.0625,
+    "run": 276,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6100000001024455,
+    "cpu_s": 1.125,
+    "run": 277,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 278,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.03125,
+    "run": 279,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 280,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 1.125,
+    "run": 281,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.15625,
+    "run": 282,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 0.90625,
+    "run": 283,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.078125,
+    "run": 284,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 0.921875,
+    "run": 285,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.078125,
+    "run": 286,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5149999998975545,
+    "cpu_s": 0.96875,
+    "run": 287,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 288,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.03125,
+    "run": 289,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.09375,
+    "run": 290,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.15625,
+    "run": 291,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29699999978765845,
+    "cpu_s": 0.109375,
+    "run": 292,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.1875,
+    "run": 293,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.109375,
+    "run": 294,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.265625,
+    "run": 295,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.078125,
+    "run": 296,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.234375,
+    "run": 297,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29600000008940697,
+    "cpu_s": 0.125,
+    "run": 298,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.125,
+    "run": 299,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.125,
+    "run": 300,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.421000000089407,
+    "cpu_s": 0.96875,
+    "run": 301,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.078125,
+    "run": 302,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5630000000819564,
+    "cpu_s": 1.25,
+    "run": 303,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.109375,
+    "run": 304,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.453999999910593,
+    "cpu_s": 0.890625,
+    "run": 305,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 306,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5150000001303852,
+    "cpu_s": 1.03125,
+    "run": 307,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.29600000008940697,
+    "cpu_s": 0.140625,
+    "run": 308,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4379999998491257,
+    "cpu_s": 0.875,
+    "run": 309,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.109375,
+    "run": 310,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5150000001303852,
+    "cpu_s": 1.046875,
+    "run": 311,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.09375,
+    "run": 312,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4369999999180436,
+    "cpu_s": 0.9375,
+    "run": 313,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.109375,
+    "run": 314,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5159999998286366,
+    "cpu_s": 0.984375,
+    "run": 315,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.09375,
+    "run": 316,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6400000001303852,
+    "cpu_s": 1.109375,
+    "run": 317,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.109375,
+    "run": 318,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.140625,
+    "run": 319,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.140625,
+    "run": 320,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.625,
+    "cpu_s": 1.140625,
+    "run": 321,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.109375,
+    "run": 322,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4839999999385327,
+    "cpu_s": 1.125,
+    "run": 323,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31200000015087426,
+    "cpu_s": 0.140625,
+    "run": 324,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.4840000001713634,
+    "cpu_s": 1.21875,
+    "run": 325,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3119999999180436,
+    "cpu_s": 0.0625,
+    "run": 326,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.078125,
+    "run": 327,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.125,
+    "run": 328,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.171875,
+    "run": 329,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.125,
+    "run": 330,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.34375,
+    "run": 331,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.078125,
+    "run": 332,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.577999999979511,
+    "cpu_s": 1.078125,
+    "run": 333,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.15625,
+    "run": 334,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.1875,
+    "run": 335,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.140625,
+    "run": 336,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.452999999979511,
+    "cpu_s": 1.078125,
+    "run": 337,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.09375,
+    "run": 338,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5620000001508743,
+    "cpu_s": 1.3125,
+    "run": 339,
+    "argv": [
+      "step_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14000000013038516,
+    "cpu_s": 0.0625,
+    "run": 340,
+    "argv": [
+      "-c",
+      "import json\nstate = json.load(open('solve_state.json'))\ntargets = [f'pat101_{i}' for i in range(10)]\nunits = sorted(u for f in targets for u in state['solved'][f])\nassert len(units) == 50 and len(set(units)) == 50\nassert all(0 <= u < 315 for u in units)\njson.dump([units], open('final_verify_patch.json', 'w'))\nprint('Final 50 units:', units)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 341,
+    "argv": [
+      "query.py",
+      "--file",
+      "final_verify_patch.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.1875,
+    "run": 342,
+    "argv": [
+      "-c",
+      "import json, numpy as np\ntask = json.load(open('task.json'))\nq = json.load(open('answers/q04594.json'))\ny = np.array(q['outputs'], dtype=np.float64)\ny_round = np.round(y).astype(int)\ny_cur = np.array(task['current_output'], dtype=int)\ny_des = np.array(task['desired_output'], dtype=int)\nmask = np.array(task['target_mask'], dtype=bool)\n\nmax_float_err = float(np.max(np.abs(y - y_des)))\ntarget_acc = float(np.mean(y_round[mask] == y_des[mask]))\nprotect_acc = float(np.mean(y_round[~mask] == y_cur[~mask]))\noverall_exact = int(np.sum(y_round == y_des))\n\nprint('zero_units count:', len(q['zero_units']))\nprint('zero_units:', q['zero_units'])\nprint('Max float abs error |y - y_des|:', max_float_err)\nprint(f'Target accuracy ({mask.sum()} inputs):    {target_acc*100:.4f}% ({np.sum(y_round[mask] == y_des[mask])}/{mask.sum()})')\nprint(f'Protected accuracy ({(~mask).sum()} inputs): {protect_acc*100:.4f}% ({np.sum(y_round[~mask] == y_cur[~mask])}/{(~mask).sum()})')\nprint(f'Overall exact integer matches: {overall_exact} / 4096')\nassert max_float_err == 0.0\nassert target_acc == 1.0\nassert protect_acc == 1.0\nprint('ALL CHECKS PASSED 100% EXACTLY!!')\n"
+    ],
+    "disconnected": false
+  }
+]

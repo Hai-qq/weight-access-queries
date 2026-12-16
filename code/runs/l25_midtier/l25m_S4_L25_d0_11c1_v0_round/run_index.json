@@ -1,0 +1,214 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.14099999982863665,
+    "cpu_s": 0.078125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()}); print(\"sample input:\", d[\"inputs\"][0], \"current:\", d[\"current_outputs\"][0] if \"current_outputs\" in d else None)"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.109375,
+    "run": 2,
+    "argv": [
+      "-c",
+      "import json; json.dump([[]] + [[i] for i in range(74)], open(\"patches_single.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_single.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6409999998286366,
+    "cpu_s": 0.421875,
+    "run": 4,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.265000000130385,
+    "cpu_s": 8.578125,
+    "run": 5,
+    "argv": [
+      "explore_units.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.28125,
+    "run": 6,
+    "argv": [
+      "inspect_bits.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.09375,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\nqueries = [\n    [16, 27, 38, 52, 59, 72],\n    [17, 19],\n    [17, 42],\n    [19, 42],\n    [1, 15],\n    [35, 53],\n    [35, 71],\n    [53, 71],\n    [11, 13, 37, 60, 66],\n    [11, 13, 37, 60, 66, 16],\n    [11, 13, 37, 60, 66, 27],\n    [11, 13, 37, 60, 66, 38],\n    [11, 13, 37, 60, 66, 52],\n    [11, 13, 37, 60, 66, 59],\n    [11, 13, 37, 60, 66, 72],\n]\njson.dump(queries, open(\"patches_test.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.32899999991059303,
+    "cpu_s": 0.140625,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_test.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.359375,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny0 = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\ndeltas = np.zeros((4096, 74), dtype=int)\nfor k in range(74):\n    deltas[:, k] = y0 - np.array(json.load(open(f\"answers/q{k+2:05d}.json\"))[\"outputs\"])\n\nfor qid in range(76, 91):\n    d = json.load(open(f\"answers/q{qid:05d}.json\"))\n    units = d[\"zero_units\"]\n    y = np.array(d[\"outputs\"])\n    actual_delta = y0 - y\n    sum_delta = deltas[:, units].sum(axis=1)\n    diff = actual_delta - sum_delta\n    vals, cnts = np.unique(diff, return_counts=True)\n    print(f\"q{qid:05d} units={units}: actual_nz={np.count_nonzero(actual_delta):4d}, (actual - sum_single)={dict(zip(vals.tolist(), cnts.tolist()))}\")\n\n# Also compare q84 (base) vs q85..q90 (base + silent unit)\ny_base = np.array(json.load(open(\"answers/q00084.json\"))[\"outputs\"])\nfor qid, u in zip(range(85, 91), [16, 27, 38, 52, 59, 72]):\n    yu = np.array(json.load(open(f\"answers/q{qid:05d}.json\"))[\"outputs\"])\n    diff = y_base - yu\n    vals, cnts = np.unique(diff, return_counts=True)\n    print(f\"base vs base+{u}: {dict(zip(vals.tolist(), cnts.tolist()))}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.34375,
+    "run": 10,
+    "argv": [
+      "make_dither1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.578999999910593,
+    "cpu_s": 0.140625,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_dither1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 16.905999999959022,
+    "cpu_s": 16.921875,
+    "run": 12,
+    "argv": [
+      "fit_and_solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.4380000000819564,
+    "cpu_s": 0.21875,
+    "run": 13,
+    "argv": [
+      "verify_patch.py",
+      "6",
+      "10",
+      "11",
+      "19",
+      "34",
+      "35",
+      "42",
+      "57",
+      "64",
+      "66",
+      "70",
+      "71"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.125,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "6",
+      "10",
+      "11",
+      "19",
+      "34",
+      "35",
+      "42",
+      "57",
+      "64",
+      "66",
+      "70",
+      "71"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.46800000010989606,
+    "cpu_s": 0.28125,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00991.json\"))\ny = np.array(q[\"outputs\"], dtype=int)\ny_cur = np.array(t[\"current_output\"], dtype=int)\ny_des = np.array(t[\"desired_output\"], dtype=int)\ntmask = np.array(t[\"target_mask\"], dtype=bool)\npmask = ~tmask\nt_ok = int(np.sum(y[tmask] == y_des[tmask]))\np_ok = int(np.sum(y[pmask] == y_cur[pmask]))\nprint(\"zero_units:\", q[\"zero_units\"], \"len:\", len(q[\"zero_units\"]))\nprint(f\"Target:    {t_ok}/{int(tmask.sum())} ({t_ok/tmask.sum()*100:.4f}%)\")\nprint(f\"Protected: {p_ok}/{int(pmask.sum())} ({p_ok/pmask.sum()*100:.4f}%)\")\nprint(f\"Total OK:  {t_ok + p_ok}/4096\")\nvals, cnts = np.unique(y - y_des, return_counts=True)\nprint(\"Error dist (y - y_des):\", dict(zip(vals.tolist(), cnts.tolist())))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3899999998975545,
+    "cpu_s": 0.296875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00991.json\"))\nX = np.array(t[\"inputs\"], dtype=int)\n\ndef pat(X, a, b, c):\n    s = np.zeros(len(X), dtype=int)\n    for i in range(10):\n        s += ((X[:, i]==a) & (X[:, i+1]==b) & (X[:, i+2]==c)).astype(int)\n    return s\n\ny_cur_formula = -2*pat(X,0,0,1) - 2*pat(X,0,0,0) + X.sum(axis=1) - 2*pat(X,1,0,1) - 3*pat(X,1,1,0) + pat(X,0,1,0)\ny_des_formula = -2*pat(X,0,0,1) - 2*pat(X,0,0,0) + X.sum(axis=1) - 2*pat(X,1,0,1) - 3*pat(X,1,1,0)\ny_q = np.array(q[\"outputs\"], dtype=int)\n\nassert np.array_equal(y_cur_formula, np.array(t[\"current_output\"])), \"cur mismatch\"\nassert np.array_equal(y_des_formula, np.array(t[\"desired_output\"])), \"des mismatch\"\nassert np.array_equal(y_q, y_des_formula), \"q00991 mismatch\"\nassert q[\"zero_units\"] == [6, 10, 11, 19, 34, 35, 42, 57, 64, 66, 70, 71]\nassert len(q[\"zero_units\"]) <= t[\"max_zeroed_units\"]\nassert all(isinstance(u, int) and 0 <= u < t[\"n_first_layer_units\"] for u in q[\"zero_units\"])\nprint(\"ALL ASSERTIONS PASSED PERFECTLY! 4096/4096 exact match!\")\n"
+    ],
+    "disconnected": false
+  }
+]

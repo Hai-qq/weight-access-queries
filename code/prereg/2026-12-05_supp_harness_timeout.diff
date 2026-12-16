@@ -1,0 +1,132 @@
+--- a/src/wspb/harness/remote.py
++++ b/src/wspb/harness/remote.py
+@@ -25,6 +25,9 @@
+ CONTROL_PATHS = (".pcrun", ".oracle")
+ MAX_DOWNLOAD_FILE = 20 * 1024 * 1024
+ RUN_TIMEOUT_SECONDS = 840
++# 脚本到时被杀后，PC 还要比对工作目录、打包回传文件（答案文件上万个时要几分钟）。
++# 本机等回复的余量必须够大：等不到就会关掉连接，整个会话随之作废（12-05 r=5 正式运行崩溃一次）。
++RUN_REPLY_SLACK_SECONDS = 600
+ 
+ 
+ @dataclass(frozen=True)
+@@ -399,7 +402,7 @@
+             "files_tar_b64": base64.b64encode(pack_files(self._work, changed)).decode("ascii"),
+             "deleted": deleted,
+         }
+-        response = self._worker.request("run", params, timeout_s=RUN_TIMEOUT_SECONDS + 30)
++        response = self._worker.request("run", params, timeout_s=RUN_TIMEOUT_SECONDS + RUN_REPLY_SLACK_SECONDS)
+         returned = apply_files(
+             self._work, base64.b64decode(response.pop("files_tar_b64"), validate=True),
+             response["deleted"], (*CONTROL_PATHS, *self._pc_only),
+--- a/src/wspb/harness/pcrun_client.py
++++ b/src/wspb/harness/pcrun_client.py
+@@ -10,7 +10,9 @@
+ from pathlib import Path
+ from uuid import uuid4
+ 
+-RESPONSE_TIMEOUT_SECONDS = 900
++# 必须大于 remote.py 的 RUN_TIMEOUT_SECONDS + RUN_REPLY_SLACK_SECONDS（客户端不能 import wspb，
++# 由 tests/test_harness_remote.py 守着）。
++RESPONSE_TIMEOUT_SECONDS = 1500
+ 
+ 
+ def should_read_stdin(program: str, mode: int | None) -> bool:
+--- a/src/wspb/harness/session.py
++++ b/src/wspb/harness/session.py
+@@ -30,7 +30,7 @@
+     format_trial_feedback,
+     parse_reply,
+ )
+-from wspb.harness.remote import QUERY_MODES, PcRunBridge, RemoteConfig, RemoteWorker, checked_path, owned_path
++from wspb.harness.remote import QUERY_MODES, PcRunBridge, RemoteConfig, RemoteError, RemoteWorker, checked_path, owned_path
+ 
+ TOOLS_CONDITIONS = frozenset({"white_tools", "white_tools_file", "black_tools"})
+ logger = logging.getLogger(__name__)
+@@ -383,6 +383,9 @@
+                         next_message = f"{correction_prompt} Your patch is not allowed: {exc}"
+                         continue
+                     error = f"invalid_trial_patch: {exc}"
++                    break
++                except RemoteError as exc:
++                    error = f"remote_error: {exc}"
+                     break
+ 
+                 trial_success = bool(eval_res["success"])
+@@ -421,6 +424,10 @@
+                     next_message = f"{correction_prompt} Your patch is not allowed: {exc}"
+                     continue
+                 error = f"invalid_submit_patch: {exc}"
++                break
++            except RemoteError as exc:
++                # PC 连接已断（例如等脚本回复超时）时评测不了提交：记报错，按预注册重跑，不让整批计划崩掉。
++                error = f"remote_error: {exc}"
+                 break
+ 
+             success = bool(eval_res["success"])
+@@ -437,7 +444,8 @@
+         try:
+             resources.close()
+         except Exception:
+-            if finished:
++            # 连接已断的会话本身已记报错，拿不到远程计量也照常写 result.json。
++            if finished and not (error or "").startswith("remote_error"):
+                 raise
+             logger.exception("保存中断会话的远程计量失败")
+         if oracle is not None:
+--- a/src/wspb/harness/runner.py
++++ b/src/wspb/harness/runner.py
+@@ -28,7 +28,7 @@
+     parse_editor_spec,
+ )
+ from wspb.harness.remote import QUERY_MODES, RemoteConfig, RemoteError, RemoteWorker, relative_parts
+-from wspb.harness.session import TOOLS_CONDITIONS, run_session
++from wspb.harness.session import TOOLS_CONDITIONS, _atomic_write_json, run_session
+ 
+ DEFAULT_TOOLS_PYTHON_BIN = Path("/private/tmp/pyenv-sci/bin")
+ TOOLS_EXTRA_ENV = {"PIP_REQUIRE_VIRTUALENV": "1"}
+@@ -219,6 +219,31 @@
+     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+ 
+ 
++def write_crash_result(
++    session_dir: Path, item: SessionPlanItem, *, editor: str, model: str, exc: BaseException, duration_s: float,
++) -> dict[str, Any]:
++    """会话里 harness 自己抛出意外异常时，写一份报错的 result.json，让计划接着跑、按「报错重跑一次」处理。
++
++    已有 result.json（会话写完结果后才出错）时不覆盖，原样读回。
++    """
++    path = Path(session_dir) / "result.json"
++    if path.is_file():
++        return json.loads(path.read_text(encoding="utf-8"))
++    result: dict[str, Any] = {
++        "session_id": item.session_id, "task_id": "", "family": "", "version_idx": item.version_idx,
++        "condition": item.condition, "q": item.q, "feedback": item.feedback, "editor": editor, "model": model,
++        "success": False, "target_acc": None, "protect_acc": None, "submitted_patch": None, "trials": [],
++        "n_turns": None, "tool_calls": [], "tool_audit": None, "parse_failures": 0, "usage": None,
++        "started": None, "ended": _utc_now_iso(),
++        "error": f"harness_error: {type(exc).__name__}: {exc}",
++        "duration_s": round(duration_s, 3), "workdir": None,
++        "query_budget": item.query_budget, "query_mode": item.query_mode, "n_queries": None,
++    }
++    path.parent.mkdir(parents=True, exist_ok=True)
++    _atomic_write_json(path, result)
++    return result
++
++
+ def load_plan(plan_path: str | Path) -> list[SessionPlanItem]:
+     """读取并校验 JSONL 计划文件。"""
+     path = Path(plan_path)
+@@ -553,6 +578,12 @@
+                 lock=usage_csv_lock,
+             )
+             return item, None, exc
++        except Exception as exc:
++            # 一个会话的意外异常不能拖垮整批计划（12-05 r=5 正式运行因此停过一次）。
++            logger.exception("会话 %s 意外出错，记为报错", item.session_id)
++            result = write_crash_result(
++                session_dir, item, editor=kind, model=model, exc=exc, duration_s=time.monotonic() - t0,
++            )
+ 
+         append_usage_csv(
+             usage_csv_path,

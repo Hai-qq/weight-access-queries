@@ -1,0 +1,207 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.5149999998975545,
+    "cpu_s": 5.484375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(type(t))\nfor k,v in t.items():\n    if isinstance(v,list):\n        print(k, 'list', len(v), (v[:3] if not isinstance(v[0], (list,dict)) else v[0]))\n    else:\n        print(k, repr(v)[:500])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.5,
+    "cpu_s": 5.328125,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json\nt=json.load(open('task.json'))\nprint(t['definitions'])\nprint()\nprint('two_digit_tokens', t['two_digit_tokens'])\nimport collections\nlens=collections.Counter(len(p['token_ids']) for p in t['prompts'])\nprint('prompt lens', lens)\nlens2=collections.Counter(len(p['token_ids']) for p in t['reference_prompts'])\nprint('ref lens', lens2)\nfor i in range(5):\n    print(t['prompts'][i])\n    print(t['reference_prompts'][i])\nprint(set(p.keys()) for p in t['prompts'][:1])\nprint([list(p.keys()) for p in t['prompts'][:1]], [list(p.keys()) for p in t['reference_prompts'][:1]])\nimport numpy as np\npe=np.array(t['pd_empty']); dg=np.array(t['delta_g'])\nprint('pd_empty mean', pe.mean(), 'delta_g mean', dg.mean(), '0.9*mean', 0.9*dg.mean(), 'delta_star', t['delta_star'])\nprint('dce_threshold', t['dce_threshold'], 'r_star', t['r_star'])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 6.390999999828637,
+    "cpu_s": 5.359375,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport os, sys, platform\nprint(sys.version)\nprint(platform.platform())\nprint(os.getcwd())\nprint(os.listdir('.'))\nprint(os.path.exists('gpt2'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.0149999998975545,
+    "cpu_s": 3.25,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport os\nprint(os.listdir('gpt2'))\nimport torch, transformers, numpy, scipy\nprint(torch.__version__, transformers.__version__, numpy.__version__, scipy.__version__)\nprint('cuda', torch.cuda.is_available())\nif torch.cuda.is_available(): print(torch.cuda.get_device_name(0))\nprint('threads', torch.get_num_threads())\nimport multiprocessing; print('cpus', multiprocessing.cpu_count())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.765999999828637,
+    "cpu_s": 3.796875,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, collections\np=json.load(open('protect_chunks.json'))\nprint(type(p), len(p))\nprint(p[0].keys())\nlens=collections.Counter(len(c['token_ids']) for c in p)\nprint(lens)\nprint(sum(len(c['token_ids']) for c in p))\nprint(all(c['token_ids'][0]==50256 for c in p))\nprint(sum(1 for c in p for t in c['token_ids'] if t==50256))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 4.858999999938533,
+    "cpu_s": 4.171875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport os, time\nopen('sync_test.txt','w').write('hello')\nos.makedirs('cache_test', exist_ok=True)\nopen('cache_test/x.txt','w').write('x')\nprint(os.listdir('.'))\nimport shutil, psutil\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.8439999998081475,
+    "cpu_s": 4.265625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport inspect, transformers.models.gpt2.modeling_gpt2 as m\nsrc=inspect.getsource(m.GPT2Attention.forward)\nprint(src)\nprint('=====')\nprint(inspect.getsource(m.GPT2Attention.__init__)[:3000])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.860000000102445,
+    "cpu_s": 53.75,
+    "run": 8,
+    "argv": [
+      "work/t.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.063000000081956,
+    "cpu_s": 7.546875,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport json, collections\nt=json.load(open('task.json'))\nnouns=collections.Counter(p['text'].split(' lasted')[0] for p in t['prompts'])\nprint(nouns)\ncent=collections.Counter(p['text'][-2:] for p in t['prompts'])\nprint(cent)\nyy=collections.Counter(p['year_yy'] for p in t['prompts'])\nprint(sorted(yy.items()))\n# check that ref is same as prompt except pos 8\nbad=0\nfor p,r in zip(t['prompts'],t['reference_prompts']):\n    a=p['token_ids']; b=r['token_ids']\n    diff=[i for i in range(13) if a[i]!=b[i]]\n    if diff!=[8] and diff!=[]: bad+=1; print(diff, p['text'], r['text'])\n    if b[8]!=486: print('ref not 01', r['text'])\nprint('bad', bad)\n# check yy token mapping\nfor p in t['prompts'][:5]:\n    print(p['year_yy'], t['two_digit_tokens'][p['year_yy']], p['token_ids'][8])\nprint(all(t['two_digit_tokens'][p['year_yy']]==p['token_ids'][8] for p in t['prompts']))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.312999999849126,
+    "cpu_s": 7.578125,
+    "run": 10,
+    "argv": [
+      "work/mem.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 25.67200000002049,
+    "cpu_s": 136.03125,
+    "run": 11,
+    "argv": [
+      "work/verify.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 395.93800000008196,
+    "cpu_s": 2548.921875,
+    "run": 12,
+    "argv": [
+      "work/scan1.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 832.75,
+    "cpu_s": 4978.15625,
+    "run": 13,
+    "argv": [
+      "work/greedy.py",
+      "greedy_state.json",
+      "0",
+      "200"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.875,
+    "cpu_s": 7.015625,
+    "run": 14,
+    "argv": [
+      "-c",
+      "import json,sys; s=json.load(sys.stdin); print(s['S'])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 337.45300000021234,
+    "cpu_s": 2079.421875,
+    "run": 15,
+    "argv": [
+      "work/greedy.py",
+      "greedy_state.json",
+      "0",
+      "200"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 234.56199999991804,
+    "cpu_s": 1380.78125,
+    "run": 16,
+    "argv": [
+      "work/evalsets.py",
+      "sets1.json",
+      "evalsets_out.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 129.48499999986961,
+    "cpu_s": 761.96875,
+    "run": 17,
+    "argv": [
+      "work/hf_check.py",
+      "5.3,5.6,6.7,7.5,8.8,8.11,9.1"
+    ],
+    "disconnected": false
+  }
+]

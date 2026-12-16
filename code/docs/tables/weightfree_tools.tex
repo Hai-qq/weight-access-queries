@@ -1,0 +1,36 @@
+% 论文附录原表 tab:app_blacktools，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{All 32 weight-free LLM + ablation queries + code tools sessions (Gemini 4 Neon (xhigh), $s=k$, raw outputs, budget 2,000; 0 rejected queries, 0 in-session audit flags).
+  All 32 sessions succeed and match weight-reading + tools (32/32 at 0 queries).
+  On S4 L2.5, $Q/(H{+}2)$ uses exact unrounded values from the summary and Alg.\ lists single-unit scan / group decomposition; on R1, $Q/\text{GT}$ is queries divided by matched-version group testing (GT).} % src: code/runs/black_tools_summary.txt L7-L48; code/DESIGN.md §5.17 L683-L692
+  \label{tab:app_blacktools}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}lrrccl lrrccl@{}}
+    \toprule
+    \multicolumn{6}{c}{S4 L2.5 (16 tasks, v0; med.\ 91.5, ratio 1)} & \multicolumn{6}{c}{R1 $r=2,3$ (16 versions; med.\ ratio 1.10984)} \\ % src: code/runs/black_tools_summary.txt L7, L52-L53
+    \cmidrule(lr){1-6}\cmidrule(lr){7-12}
+    Task & $H$ & $Q$ & $Q/(H{+}2)$ & Alg.\ & No-tool & Version & $H$ & $Q$ & $Q/\text{GT}$ & GT & No-tool \\
+    \midrule
+    \texttt{01} v0 & 77 & 79 & 1 & 79 / 119 & Pass & S2 $r2$ \texttt{01} v0 & 36 & 104 & 1.06122 & 98 & Pass \\ % src: code/runs/black_tools_summary.txt L17, L33
+    \texttt{02} v0 & 92 & 95 & 1.01064 & 94 / 98 & Fail & S2 $r2$ \texttt{01} v1 & 36 & 71 & 0.78022 & 91 & Pass \\ % src: code/runs/black_tools_summary.txt L18, L34
+    \texttt{03} v0 & 92 & 94 & 1 & 94 / 80 & Pass & S2 $r2$ \texttt{02} v0 & 38 & 83 & 1.07792 & 77 & Pass \\ % src: code/runs/black_tools_summary.txt L19, L35
+    \texttt{04} v0 & 87 & 89 & 1 & 89 / 60 & Fail & S2 $r2$ \texttt{02} v1 & 38 & 96 & 1.12941 & 85 & Pass \\ % src: code/runs/black_tools_summary.txt L20, L36
+    \texttt{05c1} v0 & 92 & 94 & 1 & 94 / 78 & Pass & S2 $r3$ \texttt{01} v0 & 54 & 177 & 1.21233 & 146 & Pass \\ % src: code/runs/black_tools_summary.txt L21, L37
+    \texttt{05c3} v0 & 92 & 94 & 1 & 94 / 62 & Pass & S2 $r3$ \texttt{01} v1 & 54 & 146 & 1.08955 & 134 & Pass \\ % src: code/runs/black_tools_summary.txt L22, L38
+    \texttt{06c1} v0 & 89 & 91 & 1 & 91 / 57 & Fail & S2 $r3$ \texttt{02} v0 & 57 & 187 & 1.16875 & 160 & Pass \\ % src: code/runs/black_tools_summary.txt L23, L39
+    \texttt{06c3} v0 & 89 & 92 & 1.01099 & 91 / 67 & Pass & S2 $r3$ \texttt{02} v1 & 57 & 223 & 1.20541 & 185 & Pass \\ % src: code/runs/black_tools_summary.txt L24, L40
+    \texttt{08c1} v0 & 89 & 91 & 1 & 91 / 87 & Fail & S3 $r2$ \texttt{01} v0 & 49 & 116 & 0.95082 & 122 & Pass \\ % src: code/runs/black_tools_summary.txt L25, L41
+    \texttt{08c3} v0 & 89 & 91 & 1 & 91 / 121 & Pass & S3 $r2$ \texttt{01} v1 & 49 & 108 & 0.794118 & 136 & Pass \\ % src: code/runs/black_tools_summary.txt L26, L42
+    \texttt{09c1} v0 & 89 & 92 & 1.01099 & 91 / 127 & Fail & S3 $r2$ \texttt{02} v0 & 68 & 157 & 1.09028 & 144 & Pass \\ % src: code/runs/black_tools_summary.txt L27, L43
+    \texttt{09c3} v0 & 89 & 91 & 1 & 91 / 109 & Fail & S3 $r2$ \texttt{02} v1 & 68 & 166 & 1.16901 & 142 & Pass \\ % src: code/runs/black_tools_summary.txt L28, L44
+    \texttt{10c1} v0 & 90 & 93 & 1.01087 & 92 / 61 & Fail & S3 $r3$ \texttt{01} v0 & 73 & 296 & 1.50254 & 197 & Pass \\ % src: code/runs/black_tools_summary.txt L29, L45
+    \texttt{10c3} v0 & 90 & 92 & 1 & 92 / 59 & Pass & S3 $r3$ \texttt{01} v1 & 73 & 239 & 1.1327 & 211 & Pass \\ % src: code/runs/black_tools_summary.txt L30, L46
+    \texttt{11c1} v0 & 74 & 76 & 1 & 76 / 67 & Fail & S3 $r3$ \texttt{02} v0 & 102 & 318 & 1.25692 & 253 & Pass \\ % src: code/runs/black_tools_summary.txt L31, L47
+    \texttt{11c3} v0 & 74 & 76 & 1 & 76 / 73 & Pass & S3 $r3$ \texttt{02} v1 & 102 & 274 & 0.941581 & 291 & Pass \\ % src: code/runs/black_tools_summary.txt L32, L48
+    \bottomrule
+  \end{tabular}
+\end{table}

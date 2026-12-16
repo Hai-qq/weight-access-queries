@@ -1,0 +1,47 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.26599999982863665,
+    "cpu_s": 0.140625,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nwith open('net.json') as f:\n    d = json.load(f)\nfor k, v in d.items():\n    a = np.array(v)\n    print(k, a.shape, a.dtype, a.min(), a.max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.34375,
+    "run": 2,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3130000000819564,
+    "cpu_s": 0.234375,
+    "run": 3,
+    "argv": [
+      "inspect_components.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6409999998286366,
+    "cpu_s": 0.75,
+    "run": 4,
+    "argv": [
+      "verify.py"
+    ],
+    "disconnected": false
+  }
+]

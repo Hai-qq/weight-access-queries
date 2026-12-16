@@ -1,0 +1,18 @@
+% 论文附录原表 tab:app_mean_field，原样移自 论文/manuscript/sections/app_proofs.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[h]
+  \centering
+  \caption{Mean-field estimate, abstract group-structure simulation medians (30 trials per cell; \texttt{code/prereg/2026-11-27\_sim\_group\_test.py}), and measured real-network medians on constructed R1 at $s=k$.} % src: 论文/下界命题.md §4 L96-104
+  \label{tab:app_mean_field}
+  \vskip 0.08in
+  \small
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    Cell & Mean-field & Sim.\ (target only) & Sim.\ (shrink rule) & Group testing & Improved group testing \\
+    \midrule
+    S3 $r=5$ & 342 + loc. & 1,936 & 1,002 & 1,668.5 & 983.5 \\ % src: 论文/下界命题.md §4 L100, L104
+    S4 $r=4$ & 429 + loc. & 3,310 & 1,553 & 3,228.5 & 1,572 \\ % src: 论文/下界命题.md §4 L101, L104
+    S4 $r=5$ & 2,185 + loc. & 16,030 & 3,707 & 15,818.5 & 3,519.5 \\ % src: 论文/下界命题.md §4 L102, L104
+    \bottomrule
+  \end{tabular}
+\end{table}

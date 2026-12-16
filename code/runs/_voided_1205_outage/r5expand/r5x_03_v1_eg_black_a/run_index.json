@@ -1,0 +1,73 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.1875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.46800000010989606,
+    "cpu_s": 0.171875,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8430000001098961,
+    "cpu_s": 0.421875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00001.json\"))\nprint(\"q type:\", type(q), \"keys:\" if isinstance(q, dict) else \"len:\", q.keys() if isinstance(q, dict) else len(q))\nif isinstance(q, dict):\n    for k,v in q.items():\n        print(k, type(v), len(v) if isinstance(v, list) else v)\n    y = np.array(q.get(\"outputs\", q.get(\"output\")))\nelse:\n    y = np.array(q)\ncurr = np.array(t[\"current_output\"])\ndiff = y - curr\nprint(\"max abs diff:\", np.max(np.abs(diff)), \"min/max diff:\", diff.min(), diff.max())\nprint(\"first 10 y:\", y[:10])\nprint(\"first 10 curr:\", curr[:10])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3440000000409782,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(315)], open(\"single_patches.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 9.328000000212342,
+    "cpu_s": 0.34375,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_patches.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.1560000001918525,
+    "cpu_s": 0.78125,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  }
+]

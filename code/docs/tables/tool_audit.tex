@@ -1,0 +1,37 @@
+% 论文附录原表 tab:app_tool_audit，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Complete tool-session audit across all 392 replayed weight-reading code-tool sessions before the $r=4,5$ pairing, expanding \cref{tab:editors} (the 20 paired sessions are audited separately: \texttt{runs/tool\_audit\_r45\_summary.txt}).
+  Strategy counts are broken down by session outcome (Pass, Wrong, Exh., Inv., Err.) as IP / Enum.\ / Struct.
+  FPE statistics (sample size $n$, median, Q1--Q3, max) pool all non-timeout replayed sessions per editor and strategy, matching the audit summary (excluding the 8 timed-out gpt-oss-120b Enum.\ sessions, whose lower bounds are $312$ to $1.7483\times10^7$).} % src: code/DESIGN.md §5.15 L583; code/runs/tool_audit_summary.txt §3-§4 L100-L139
+  \label{tab:app_tool_audit}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lccccclrr@{}}
+    \toprule
+    Editor (batches) & Pass & Wrong & Exh. & Inv. & Err. & Strategy ($n$) & Med.\ FPE (Q1--Q3) & Max FPE \\
+    \midrule
+    Gemini 4 Neon (xhigh) & 30/15/56 & 0/0/0 & 0/0/0 & 1/0/0 & 0/0/0 & IP (31) & 6.61538 (4.85006--34.7692) & 1,007 \\ % src: code/runs/tool_audit_summary.txt L103-L104, L121
+    (red.\ 70 + S4 L2.5 32) & & & & & & Enum.\ (15) & 759.5 (116.439--2,026.41) & 36,601.3 \\ % src: code/DESIGN.md §5.15 L584; code/runs/tool_audit_summary.txt L122
+    & & & & & & Struct.\ (56) & 18.3746 (12.1187--29.8887) & 94.8537 \\ % src: code/runs/tool_audit_summary.txt L123
+    \midrule
+    Gemini 4 Neon (low) & 0/22/80 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0 & Enum.\ (22) & 2,118.21 (1,358.17--25,757.6) & 25,758.6 \\ % src: code/runs/tool_audit_summary.txt L102, L119
+    (red.\ 70 + traps 32) & & & & & & Struct.\ (80) & 2 (2--3) & 71.1266 \\ % src: code/DESIGN.md §5.15 L585; code/runs/tool_audit_summary.txt L120
+    \midrule
+    Gemini 3.8 Flash (high) & 0/60/38 & 0/0/0 & 0/0/0 & 0/4/0 & 0/0/0 & Enum.\ (64) & 4,229.23 (258.885--27,005.4) & 245,507 \\ % src: code/runs/tool_audit_summary.txt L100-L101, L117
+    (red.\ 70 + traps 32) & & & & & & Struct.\ (38) & 12.4638 (3.21847--19.8652) & 51.0032 \\ % src: code/DESIGN.md §5.15 L586; code/runs/tool_audit_summary.txt L118
+    \midrule
+    gpt-oss-120b & 0/22/3 & 0/3/22 & 0/6/0 & 0/5/1 & 0/7/1 & Enum.\ (35) & 730.848 (200.723--106,372) & $2.73128\times10^6$ \\ % src: code/runs/tool_audit_summary.txt L105-L109, L124
+    (red.\ 70) & & & & & & Struct.\ (27) & 0 (0--0) & 0.00944496 \\ % src: code/DESIGN.md §5.15 L587; code/runs/tool_audit_summary.txt L125
+    \midrule
+    Claude Opus 5.5 (max) & 2/5/1 & 0/0/0 & 0/0/0 & 0/0/0 & 0/0/0 & IP (2) & 1,844.88 (1,763.58--1,926.17) & 2,007.46 \\ % src: code/runs/tool_audit_summary.txt L110, L126
+    (sample 8) & & & & & & Enum.\ (5) & 14,400.9 (4,098.27--25,759.4) & 31,182.2 \\ % src: code/DESIGN.md §5.15 L588; code/runs/tool_audit_summary.txt L127
+    & & & & & & Struct.\ (1) & 16 (16--16) & 16 \\ % src: code/runs/tool_audit_summary.txt L128
+    \midrule
+    Claude Sonnet 5.5 (low) & 0/6/0 & 0/1/0 & 0/0/0 & 1/0/0 & 0/0/0 & IP (1) & 7.61538 (7.61538--7.61538) & 7.61538 \\ % src: code/runs/tool_audit_summary.txt L111-L113, L129
+    (sample 8) & & & & & & Enum.\ (7) & 23,708.9 (2,310.58--50,924.8) & 222,545 \\ % src: code/DESIGN.md §5.15 L588; code/runs/tool_audit_summary.txt L130
+    \bottomrule
+  \end{tabular}
+\end{table}

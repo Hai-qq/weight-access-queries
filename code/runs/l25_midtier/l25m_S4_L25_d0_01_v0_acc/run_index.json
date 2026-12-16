@@ -1,0 +1,342 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d = json.load(open('task.json')); print({k: (len(v) if isinstance(v, list) else v) for k, v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.45399999991059303,
+    "cpu_s": 0.15625,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34399999980814755,
+    "cpu_s": 0.1875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(77)], open('single_queries.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7809999999590218,
+    "cpu_s": 0.15625,
+    "run": 4,
+    "argv": [
+      "query.py",
+      "--file",
+      "single_queries.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.203125,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if len(d['zero_units']) == 1:\n        res.append(d)\nres.sort(key=lambda d: (-d['target_acc'], -d['protect_acc'], d['zero_units'][0]))\nfor d in res:\n    u = d['zero_units'][0]\n    ta = d['target_acc']\n    pa = d['protect_acc']\n    print(f'h{u:2d}: target_acc={ta:.6f} ({round(ta*2391):4d}/2391), protect_acc={pa:.6f} ({round(pa*1705):4d}/1705)')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.1875,
+    "run": 6,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\nprint('Total:', len(xs), 'Target:', sum(mask), 'Protect:', len(xs)-sum(mask))\ndiffs = set(des[i]-cur[i] for i in range(len(xs)))\nprint('Diffs des-cur:', sorted(diffs))\n\n# Count inputs with exactly one 000 at position p\nfor p in range(10):\n    cnt_exact1 = 0\n    cnt_any = 0\n    for idx, x in enumerate(xs):\n        has_p = (x[p]==0 and x[p+1]==0 and x[p+2]==0)\n        if has_p:\n            cnt_any += 1\n            if des[idx] - cur[idx] == 3:\n                cnt_exact1 += 1\n    print(f'pos {p}: total_with_000={cnt_any}, exactly_one_000={cnt_exact1}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.171875,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\nprint('=== Checking single x_j == 1 (count_1 with weight -3) ===')\nfor j in range(12):\n    t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and (des[i]-cur[i] == 3*x[j]))\n    p_ok = sum(1 for i, x in enumerate(xs) if not mask[i] and x[j] == 0)\n    print(f'x[{j:2d}]: target_hits={t_hit:4d}, protect_ok={p_ok:4d}')\n\nprint('\\n=== Checking ReLU(2 - x_p - 2*x_{p+1} - 2*x_{p+2} - x_{p+3}) ===')\nfor p in range(9):\n    t_hit = 0\n    p_ok = 0\n    for i, x in enumerate(xs):\n        val = max(0, 2 - x[p] - 2*x[p+1] - 2*x[p+2] - x[p+3])\n        if mask[i]:\n            if des[i]-cur[i] == 3*val:\n                t_hit += 1\n        else:\n            if val == 0:\n                p_ok += 1\n    print(f'pair ({p},{p+1}): target_hits={t_hit:4d}, protect_ok={p_ok:4d}')\n\nprint('\\n=== Checking general 000 subsets / pairs ===')\n# Also check single 000 with weight -3\nfor p in range(10):\n    t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and (des[i]-cur[i] == 3*(x[p]==0 and x[p+1]==0 and x[p+2]==0)))\n    print(f'single 000 at {p}: target_hits={t_hit:4d}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.21875,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, glob\npos_t = []\nzero_t_full_p = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if len(d['zero_units']) == 1:\n        u = d['zero_units'][0]\n        if d['target_acc'] > 0:\n            pos_t.append(u)\n        elif d['protect_acc'] == 1.0:\n            zero_t_full_p.append(u)\nprint('pos_t:', len(pos_t), pos_t)\nprint('zero_t_full_p:', len(zero_t_full_p), zero_t_full_p)\nqueries = []\nfor i in range(len(pos_t)):\n    for j in range(i+1, len(pos_t)):\n        queries.append([pos_t[i], pos_t[j]])\nfor i in range(len(zero_t_full_p)):\n    for j in range(i+1, len(zero_t_full_p)):\n        queries.append([zero_t_full_p[i], zero_t_full_p[j]])\n# Also pairs between pos_t and zero_t_full_p\nfor u in pos_t:\n    for v in zero_t_full_p:\n        queries.append([u, v])\nprint('Total queries in batch:', len(queries))\njson.dump(queries, open('batch1.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.9689999998081475,
+    "cpu_s": 0.234375,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.265625,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\n# Check what 3- or 4- or 5-bit patterns give target_hits=48, protect_ok=1705\n# E.g. 000 with some extra bit = 0 or 1\nfor p in range(10):\n    for q in range(12):\n        if p <= q <= p+2: continue\n        for val in (0, 1):\n            t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*(x[p]==0 and x[p+1]==0 and x[p+2]==0 and x[q]==val))\n            if t_hit in (48, 243, 239, 311):\n                print(f'000@{p} & x[{q}]=={val}: t_hit={t_hit}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5309999999590218,
+    "cpu_s": 0.359375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\npairs = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = tuple(d['zero_units'])\n    if len(zu) == 1:\n        singles[zu[0]] = (round(d['target_acc']*2391), round(d['protect_acc']*1705))\n    elif len(zu) == 2:\n        pairs.append((zu[0], zu[1], round(d['target_acc']*2391), round(d['protect_acc']*1705)))\n\nprint('=== Pairs with protect_ok == 1705 and target_hits > 0 ===')\nfor u, v, t, p in sorted(pairs, key=lambda x: (-x[2], x[0], x[1])):\n    tu, pu = singles[u]\n    tv, pv = singles[v]\n    if p == 1705 and t > 0:\n        if t != tu + tv or pu < 1705 or pv < 1705:\n            print(f'({u:2d},{v:2d}): t={t:4d} (singles {tu}+{tv}={tu+tv}), p={p:4d} (singles {pu},{pv})  ***')\n        else:\n            print(f'({u:2d},{v:2d}): t={t:4d} (singles {tu}+{tv}), p={p:4d}')\n\nprint('\\n=== Pairs with protect_ok > max? or > min (cancellation!) ===')\nfor u, v, t, p in sorted(pairs, key=lambda x: -(x[3] - min(singles[x[0]][1], singles[x[1]][1]))):\n    tu, pu = singles[u]\n    tv, pv = singles[v]\n    if p > min(pu, pv) + 5:\n        print(f'({u:2d},{v:2d}): t={t:4d} (singles {tu},{tv}), p={p:4d} (singles {pu},{pv})')\n\nprint('\\n=== Pairs with synergy t > tu + tv (top 30) ===')\nsyn = []\nfor u, v, t, p in pairs:\n    tu, pu = singles[u]\n    tv, pv = singles[v]\n    if t > tu + tv:\n        syn.append((t - (tu+tv), u, v, t, tu, tv, p, pu, pv))\nfor diff, u, v, t, tu, tv, p, pu, pv in sorted(syn, reverse=True)[:30]:\n    print(f'({u:2d},{v:2d}): diff=+{diff:4d}, t={t:4d} ({tu}+{tv}), p={p:4d} ({pu},{pv})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.15625,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\ndef pair_val(x, p):\n    return max(0, 2 - x[p] - 2*x[p+1] - 2*x[p+2] - x[p+3])\n\nfor p1 in [0, 8]:\n    for p2 in [3, 5]:\n        t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*(pair_val(x, p1) + pair_val(x, p2)))\n        print(f'pair({p1},{p1+1}) + pair({p2},{p2+1}): t_hit={t_hit}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\n# Check single 000 with weight 3, or subsets of 000 positions!\n# Wait: for pos 2 (88 inputs with only 000@2), what subsets have size 56 or 48?\nfor p in range(10):\n    idxs = [i for i, x in enumerate(xs) if mask[i] and des[i]-cur[i]==3 and x[p]==0 and x[p+1]==0 and x[p+2]==0]\n    print(f'pos {p}: total={len(idxs)}')\n    # check x[q]==0 or 1\n    for q in range(12):\n        if p <= q <= p+2: continue\n        c0 = sum(1 for i in idxs if xs[i][q]==0)\n        c1 = len(idxs) - c0\n        if c0 in (56, 48, 32, 15, 4) or c1 in (56, 48, 32, 15, 4):\n            print(f'   x[{q}]==0: {c0}, x[{q}]==1: {c1}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4839999999385327,
+    "cpu_s": 0.28125,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nfrom itertools import combinations\n\nexisting = set()\nsingles = {}\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = tuple(sorted(d['zero_units']))\n    existing.add(zu)\n    if len(zu) == 1:\n        singles[zu[0]] = (round(d['target_acc']*2391), round(d['protect_acc']*1705))\n\npos_t = [u for u, (t, p) in singles.items() if t > 0]\np100 = [u for u, (t, p) in singles.items() if p == 1705]\nrest = [u for u in range(77) if u not in pos_t and u not in p100]\n\nqueries = []\ndef add(q):\n    t = tuple(sorted(q))\n    if t not in existing:\n        existing.add(t)\n        queries.append(list(t))\n\n# 1. All pairs pos_t x rest\nfor u in pos_t:\n    for v in rest:\n        add([u, v])\n\n# 2. All triples of active P100 core [5, 6, 12, 38, 39, 43, 52, 57, 58, 59, 75]\ncore = [5, 6, 12, 38, 39, 43, 52, 57, 58, 59, 75]\n# Just [58, 59, u] for all u in p100\nfor u in p100:\n    if u not in (58, 59):\n        add([58, 59, u])\n# And all triples of [5, 12, 38, 39, 57, 58, 59, 75]\nsubcore = [5, 12, 38, 39, 57, 58, 59, 75]\nfor comb in combinations(subcore, 3):\n    add(comb)\n# And all 4-subsets of [5, 12, 38, 57, 75]\nfor comb in combinations([5, 12, 38, 57, 75], 4):\n    add(comb)\nadd([5, 12, 38, 57, 75])\nadd([5, 12, 38, 57, 75, 58, 59])\n\nprint('Total queries in batch2:', len(queries))\njson.dump(queries, open('batch2.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.547000000020489,
+    "cpu_s": 0.171875,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.71875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n# Print full adjacency of P100 from batch1\nsingles = {}\npairs = {}\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = tuple(sorted(d['zero_units']))\n    if len(zu) == 1:\n        singles[zu[0]] = (round(d['target_acc']*2391), round(d['protect_acc']*1705))\n    elif len(zu) == 2:\n        pairs[zu] = (round(d['target_acc']*2391), round(d['protect_acc']*1705))\np100 = sorted([u for u, (t, p) in singles.items() if p == 1705])\nprint('P100:', p100)\nfor u in p100:\n    diffs = []\n    for v in p100:\n        if u == v: continue\n        key = (min(u,v), max(u,v))\n        if key in pairs:\n            t, p = pairs[key]\n            tu, _ = singles[u]\n            tv, _ = singles[v]\n            if t != tu + tv or p != 1705:\n                diffs.append(f'{v}:({t},{p})')\n    print(f'h{u:2d} (t={singles[u][0]:3d}): ' + ', '.join(diffs))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.8910000000614673,
+    "cpu_s": 0.671875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\nall_res = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = tuple(sorted(d['zero_units']))\n    t = round(d['target_acc']*2391)\n    pr = round(d['protect_acc']*1705)\n    all_res.append((zu, t, pr, d['success']))\n    if len(zu) == 1:\n        singles[zu[0]] = (t, pr)\n\nprint('=== ANY SUCCESS? ===')\nfor zu, t, pr, s in all_res:\n    if s: print('SUCCESS:', zu, t, pr)\n\nprint('\\n=== Top 30 by (t + pr) overall ===')\nfor zu, t, pr, s in sorted(all_res, key=lambda x: -(x[1]+x[2]))[:30]:\n    print(f'{str(list(zu)):28s}: t={t:4d}/2391, p={pr:4d}/1705, sum={t+pr}')\n\nprint('\\n=== Top 25 pairs where protect_ok INCREASED significantly (cancellation!) ===')\ncanc = []\nfor zu, t, pr, s in all_res:\n    if len(zu) == 2:\n        u, v = zu\n        tu, pu = singles[u]\n        tv, pv = singles[v]\n        # Improvement over independent failure? Better: pr > min(pu, pv)\n        if pr > min(pu, pv) + 20:\n            canc.append((pr - min(pu, pv), pr, t, u, v, tu, pu, tv, pv))\nfor diff, pr, t, u, v, tu, pu, tv, pv in sorted(canc, reverse=True)[:25]:\n    print(f'({u:2d},{v:2d}): p={pr:4d} (singles {pu:4d},{pv:4d}, gain=+{diff:4d}), t={t:4d} (singles {tu:3d},{tv:3d})')\n\nprint('\\n=== Best pairs with p >= 1690 and len==2 and at least one unit had p < 1705 ===')\nfor zu, t, pr, s in sorted(all_res, key=lambda x: (-x[1], -x[2])):\n    if len(zu) == 2 and pr >= 1690:\n        u, v = zu\n        if singles[u][1] < 1705 or singles[v][1] < 1705:\n            print(f'({u:2d},{v:2d}): t={t:4d} ({singles[u][0]},{singles[v][0]}), p={pr:4d} ({singles[u][1]},{singles[v][1]})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7180000001098961,
+    "cpu_s": 0.59375,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nsingles = {}\nall_res = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = tuple(sorted(d['zero_units']))\n    t = round(d['target_acc']*2391)\n    pr = round(d['protect_acc']*1705)\n    all_res.append((zu, t, pr))\n    if len(zu) == 1:\n        singles[zu[0]] = (t, pr)\n\nprint('=== All len >= 3 queries in batch2 (sorted by t) ===')\nfor zu, t, pr in sorted([x for x in all_res if len(x[0]) >= 3], key=lambda x: (-x[1], -x[2]))[:40]:\n    print(f'{str(list(zu)):30s}: t={t:4d}, p={pr:4d}')\n\nprint('\\n=== ALL pos_t x rest pairs where pr > pu + pv - 1705 + 15 (i.e. non-trivial overlap/cancellation on protect!) ===')\ncands = []\nfor zu, t, pr in all_res:\n    if len(zu) == 2:\n        u, v = zu\n        tu, pu = singles[u]\n        tv, pv = singles[v]\n        # expected if disjoint errors: 1705 - ((1705-pu)+(1705-pv)) = pu + pv - 1705\n        # better: check if pr > max(pu, pv) OR if pr > min(pu, pv)\n        if pr > min(pu, pv):\n            cands.append((pr - min(pu, pv), u, v, t, pr, tu, pu, tv, pv))\nfor diff, u, v, t, pr, tu, pu, tv, pv in sorted(cands, reverse=True)[:40]:\n    print(f'({u:2d},{v:2d}): p={pr:4d} vs ({pu:4d},{pv:4d}) [+{diff:4d}], t={t:4d} vs ({tu:3d},{tv:3d})')\n\nprint('\\n=== ALL pos_t x rest pairs where t > tu + tv + 20 ===')\nsyn = []\nfor zu, t, pr in all_res:\n    if len(zu) == 2:\n        u, v = zu\n        tu, pu = singles[u]\n        tv, pv = singles[v]\n        if t > tu + tv + 20:\n            syn.append((t - (tu+tv), u, v, t, pr, tu, pu, tv, pv))\nfor diff, u, v, t, pr, tu, pu, tv, pv in sorted(syn, reverse=True)[:35]:\n    print(f'({u:2d},{v:2d}): t={t:4d} vs ({tu:3d}+{tv:3d}) [+{diff:4d}], p={pr:4d} vs ({pu:4d},{pv:4d})')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.171875,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\ndef p000(x, p): return int(x[p]==0 and x[p+1]==0 and x[p+2]==0)\ndef pair(x, p): return p000(x, p) + p000(x, p+1)\n\n# Check pair(0,1) + pos p for all p in 2..9\nfor p in range(2, 10):\n    t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*(pair(x, 0) + p000(x, p)))\n    print(f'pair(0,1) + pos({p}): t_hit={t_hit}')\n\n# Check pair(5,6) + pos p\nfor p in [0,1,2,3,4,7,8,9]:\n    t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*(pair(x, 5) + p000(x, p)))\n    print(f'pair(5,6) + pos({p}): t_hit={t_hit}')\n\n# Check pair(0,1) + pair(5,6) + pair(2,3) vs pair(7,8) etc\nfor p in [2, 3, 4, 7, 8]:\n    t_hit = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*(pair(x, 0) + pair(x, 5) + pair(x, p)))\n    print(f'pair(0,1)+pair(5,6)+pair({p},{p+1}): t_hit={t_hit}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7660000000614673,
+    "cpu_s": 0.53125,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, glob\n\nexisting = set()\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    existing.add(tuple(sorted(d['zero_units'])))\n\nqueries = []\ndef add(q):\n    t = tuple(sorted(set(q)))\n    if len(t) <= 12 and t not in existing:\n        existing.add(t)\n        queries.append(list(t))\n\n# 1. [15, 31, 42] and +1 for all u\nadd([15, 31, 42])\nfor u in range(77):\n    add([15, 31, 42, u])\n\n# 2. [58, 59, u] for all u\nfor u in range(77):\n    add([58, 59, u])\n\n# 3. Combinations of our discovered blocks\nadd([38, 57, 58, 59, 75])\nadd([5, 38, 57, 58, 59, 75])\nadd([5, 12, 38, 57, 58, 59])\nadd([15, 31, 42, 58])\nadd([15, 31, 42, 59])\nadd([15, 31, 42, 58, 59])\nadd([31, 42, 58])\nadd([31, 42, 59])\nadd([15, 31, 42, 38, 57, 58, 59, 75])\nadd([15, 31, 42, 5, 38, 57, 58, 59, 75])\nadd([15, 31, 42, 5, 12, 38, 57, 58, 59])\nfor u in [0, 5, 6, 12, 34, 38, 39, 43, 52, 57, 60, 69, 71, 75, 16, 23, 33, 50, 51, 56]:\n    add([38, 57, 58, 59, 75, u])\n    add([15, 31, 42, 38, 57, 58, 59, 75, u])\n\nprint('Total queries in batch3:', len(queries))\njson.dump(queries, open('batch3.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.6560000001918525,
+    "cpu_s": 0.234375,
+    "run": 21,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9849999998696148,
+    "cpu_s": 0.78125,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if d['query_id'] > 1073:\n        res.append((d['zero_units'], round(d['target_acc']*2391), round(d['protect_acc']*1705), d['success']))\n\nprint('=== Top 40 in batch3 by t (with p >= 1650) ===')\nfor zu, t, pr, s in sorted([x for x in res if x[2] >= 1650], key=lambda x: (-x[1], -x[2]))[:40]:\n    print(f'{str(zu):38s}: t={t:4d}/2391, p={pr:4d}/1705, success={s}')\n\nprint('\\n=== [15, 31, 42] + u with best protect_ok ===')\nsub = [x for x in res if set([15,31,42]).issubset(x[0]) and len(x[0]) <= 4]\nfor zu, t, pr, s in sorted(sub, key=lambda x: (-x[2], -x[1]))[:20]:\n    print(f'{str(zu):25s}: t={t:4d}/2391, p={pr:4d}/1705')\n\nprint('\\n=== [58, 59, u] with best t > 599 ===')\nsub2 = [x for x in res if set([58,59]).issubset(x[0]) and len(x[0]) == 3 and x[1] > 599]\nfor zu, t, pr, s in sorted(sub2, key=lambda x: (-x[1], -x[2]))[:20]:\n    print(f'{str(zu):25s}: t={t:4d}/2391, p={pr:4d}/1705')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.34300000010989606,
+    "cpu_s": 0.21875,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open('task.json'))\nxs = d['inputs']\ncur = d['current_output']\ndes = d['desired_output']\nmask = d['target_mask']\n\ndef p000(x, p): return int(x[p]==0 and x[p+1]==0 and x[p+2]==0)\n\ndef check(positions, name=''):\n    t = sum(1 for i, x in enumerate(xs) if mask[i] and des[i]-cur[i] == 3*sum(p000(x, p) for p in positions))\n    print(f'{name:30s} {positions}: t_hit={t}')\n\ncheck([7,8,9], '7,8,9')\ncheck([0,1,2], '0,1,2')\ncheck([0,1,5,6,8,9], '0,1,5,6,8,9')\ncheck([0,1,5,6,7,8,9], '0,1,5,6,7,8,9')\ncheck([0,1,2,3,5,6,8,9], '0,1,2,3,5,6,8,9')\ncheck([0,1,2,3,5,6,7,8,9], '0,1,2,3,5,6,7,8,9 (all except 4)')\ncheck([0,1,2,3,4,5,6,8,9], 'all except 7')\ncheck([0,1,2,3,4,5,6,7,8,9], 'ALL 10')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9069999998901039,
+    "cpu_s": 0.765625,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nfrom itertools import combinations\n\nexisting = set()\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    existing.add(tuple(sorted(d['zero_units'])))\n\nBASE = [15, 31, 38, 42, 43, 57, 58, 59, 75]\np100_rem = [0, 5, 6, 12, 34, 39, 52, 60, 69, 71]\n\nqueries = []\ndef add(q):\n    t = tuple(sorted(set(q)))\n    if len(t) <= 12 and t not in existing:\n        existing.add(t)\n        queries.append(list(t))\n\n# 1. BASE + [u] for all 68 remaining units\nfor u in range(77):\n    if u not in BASE:\n        add(BASE + [u])\n\n# 2. BASE + pairs from p100_rem\nfor u, v in combinations(p100_rem, 2):\n    add(BASE + [u, v])\n\n# 3. BASE + triples from p100_rem\nfor u, v, w in combinations(p100_rem, 3):\n    add(BASE + [u, v, w])\n\nprint('Total queries in batch4:', len(queries))\njson.dump(queries, open('batch4.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.0149999998975545,
+    "cpu_s": 0.28125,
+    "run": 25,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9069999998901039,
+    "cpu_s": 0.75,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    zu = d['zero_units']\n    if len(zu) == 2 and 56 in zu:\n        pr = round(d['protect_acc']*1705)\n        t = round(d['target_acc']*2391)\n        if pr > 1537 or t > 150:\n            print(zu, 't=', t, 'p=', pr)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.703125,
+    "run": 27,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nres = []\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if d['query_id'] > 1250:\n        res.append((d['zero_units'], round(d['target_acc']*2391), round(d['protect_acc']*1705), d['success']))\n\nprint('=== ANY SUCCESS? ===')\nfor x in res:\n    if x[3]: print('SUCCESS!!', x)\n\nprint('\\n=== Top 30 in batch4 by t (any p) ===')\nfor zu, t, pr, s in sorted(res, key=lambda x: (-x[1], -x[2]))[:30]:\n    extra = sorted(set(zu) - {15, 31, 38, 42, 43, 57, 58, 59, 75})\n    print(f'BASE+{str(extra):16s}: t={t:4d}/2391, p={pr:4d}/1705')\n\nprint('\\n=== Top 25 in batch4 with p == 1705 ===')\nfor zu, t, pr, s in sorted([x for x in res if x[2] == 1705], key=lambda x: -x[1])[:25]:\n    extra = sorted(set(zu) - {15, 31, 38, 42, 43, 57, 58, 59, 75})\n    print(f'BASE+{str(extra):16s}: t={t:4d}/2391, p={pr:4d}/1705')\n\nprint('\\n=== BASE+[u] (single extra unit) sorted by t ===')\nfor zu, t, pr, s in sorted([x for x in res if len(x[0]) == 10], key=lambda x: (-x[1], -x[2]))[:25]:\n    extra = sorted(set(zu) - {15, 31, 38, 42, 43, 57, 58, 59, 75})\n    print(f'BASE+{str(extra):6s}: t={t:4d}/2391, p={pr:4d}/1705')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9059999999590218,
+    "cpu_s": 0.765625,
+    "run": 28,
+    "argv": [
+      "-c",
+      "\nimport json, glob\nfor p in sorted(glob.glob('answers/q*.json')):\n    d = json.load(open(p))\n    if d.get('success'):\n        print(p, d)\n"
+    ],
+    "disconnected": false
+  }
+]

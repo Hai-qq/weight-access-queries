@@ -1,0 +1,238 @@
+--- a/src/wspb/round_distill.py
++++ b/src/wspb/round_distill.py
+@@ -149,8 +149,12 @@
+     return units, timed_out
+ 
+ 
+-def _denoise_relu(differences: np.ndarray, inputs: np.ndarray) -> np.ndarray:
+-    """B5 逐单元拟合有符号 ReLU，最小化取整区间需要的共同松弛量。"""
++def _denoise_relu(differences: np.ndarray, inputs: np.ndarray) -> np.ndarray | None:
++    """B5 逐单元拟合有符号 ReLU，最小化取整区间需要的共同松弛量。
++
++    任一单元的线性规划没有求解成功就返回 None，调用方这次运行整个跳过 B5
++    （补充说明 2：prereg/2026-12-09_supp2_round_distill.md）。
++    """
+     design = np.column_stack((inputs, np.ones(len(inputs))))
+     n_params = design.shape[1]
+     objective = np.r_[np.zeros(n_params), 1.0]
+@@ -168,7 +172,7 @@
+             upper = np.r_[values + 0.5, 0.5 - values[positive]]
+             result = linprog(objective, A_ub=matrix, b_ub=upper, bounds=bounds, method="highs", options={"threads": 1})
+             if not result.success:
+-                raise RuntimeError(f"单元 {unit} 的 ReLU 去噪求解失败，{result.message}")
++                return None
+             denoised[unit] = sign * np.maximum(0.0, design @ result.x[:-1])
+     return denoised
+ 
+@@ -229,7 +233,7 @@
+         stats = {}
+     queries = dict.fromkeys(("scan", "verify", "complete", "regress_sample", "regress_verify"), 0)
+     stats.update(queries=queries, refits=0, candidate_pool_size=0, refit_candidate_pool_sizes=[],
+-                 b4_calls=0, b4_timeouts=0)
++                 b4_calls=0, b4_timeouts=0, b5_failed=0)
+     exhausted = (None, "budget_exhausted")
+     if oracle.n_queries >= budget:
+         return exhausted
+@@ -274,7 +278,11 @@
+         if spec.inputs is None:
+             raise ValueError("relu_lp 去噪需要公开的输入表")
+         denoised = _denoise_relu(differences, spec.inputs)
+-        pool |= _candidate_pool(denoised, target, k, rng, config, stats, include_milp=True)
++        if denoised is None:
++            # 不再消耗随机数，候选池和随机数流都与 denoise="none" 相同。
++            stats["b5_failed"] = 1
++        else:
++            pool |= _candidate_pool(denoised, target, k, rng, config, stats, include_milp=True)
+     stats["candidate_pool_size"] = len(pool)
+     ranked = _rank_candidates(pool - seen, differences, baseline, expected)
+     for rank, units in enumerate(ranked[:config.m1], 1):
+--- a/scripts/run_round_distill.py
++++ b/scripts/run_round_distill.py
+@@ -1,7 +1,8 @@
+ """在版本 0、1 探索 scanfit，预注册冻结后才在版本 2、3 配对计分。
+ 
+ scanfit 见 docs/round_distill_strategy.md，版本、种子和查询预算见
+-prereg/2026-12-08_round_distill.md。
++prereg/2026-12-08_round_distill.md。冻结后 B5 求解失败的处理见补充说明 2
++prereg/2026-12-09_supp2_round_distill.md，计分前的冻结锁改核对它的第七节。
+ """
+ 
+ from __future__ import annotations
+@@ -31,7 +32,8 @@
+ from wspb.tasks import EditTask, load_task
+ 
+ BUDGET = 20_000
+-PREREG_PATH = ROOT / "prereg/2026-12-08_round_distill.md"
++# 原预注册 12-08 已冻结；B5 的改动经补充说明 2 重新冻结，它的第七节钉住原预注册和全部必需文件。
++PREREG_PATH = ROOT / "prereg/2026-12-09_supp2_round_distill.md"
+ RUN_DIR = ROOT / "runs" / "round_distill"
+ SMOKE_DIR = ROOT / "runs" / "round_distill_smoke"
+ VERSIONS = {"explore": (0, 1), "scored2": (2, 3)}
+@@ -46,7 +48,9 @@
+ REQUIRED_FILES = (
+     *import_closure(("scripts/run_round_distill.py", "scripts/analyze_round_distill.py")),
+     "docs/round_distill_strategy.md",
++    "prereg/2026-12-08_round_distill.md",  # 原预注册（12-08 冻结，有自己的 OpenTimestamps 回执）
+     "prereg/2026-12-08_supp_round_distill.md",  # 第二次批准的补充说明（阈值和 FROZEN_CONFIG 的出处）
++    "prereg/2026-12-09_supp2_round_distill.diff",  # 补充说明 2 相对 12-08 冻结版的代码差异
+     *(f"data/sweep/{task_id}.pkl" for task_id in TASK_IDS),
+     "runs/round_interval/calib.jsonl",
+     "runs/round_distill/configs_e1.json",
+--- a/scripts/analyze_round_distill.py
++++ b/scripts/analyze_round_distill.py
+@@ -2,6 +2,7 @@
+ 
+ 探索挑选规则见 docs/round_distill_strategy.md，DR1–DR4、K1–K3 见
+ prereg/2026-12-08_round_distill.md。没有查到成功的运行记作 +∞。
++冻结后的改动（B5 求解失败时跳过 B5）见 prereg/2026-12-09_supp2_round_distill.md。
+ """
+ 
+ from __future__ import annotations
+@@ -113,16 +114,20 @@
+ def _stages(rows: Iterable[dict]) -> dict:
+     stages: Counter = Counter()
+     notes: Counter = Counter()
+-    triggered = timeouts = 0
++    triggered = timeouts = b5_failed = 0
+     for row in rows:
+         stats = row.get("stats", {})
+         triggered += stats.get("queries", {}).get("regress_sample", 0) > 0
+         timeouts += stats.get("b4_timeouts", 0)
++        b5_failed += stats.get("b5_failed", 0)
+         if math.isfinite(query_count(row)):
+             note = row["note"]
+             notes[note] += 1
+             stages[note.split(";", 1)[0].removeprefix("stage=")] += 1
+-    return {"successes": dict(stages), "success_notes": dict(notes), "regress_triggered": triggered, "b4_timeouts": timeouts}
++    return {
++        "successes": dict(stages), "success_notes": dict(notes), "regress_triggered": triggered, "b4_timeouts": timeouts,
++        "b5_failed": b5_failed,
++    }
+ 
+ 
+ def _number(value: int | float | None) -> str:
+@@ -148,6 +153,7 @@
+     return [
+         f"回退触发 {stages['regress_triggered']}/{runs}", f"成功阶段 {phase_details or '无'}",
+         f"B4 整数规划超时 {stages['b4_timeouts']} 次（超时时候选取决于墙钟，那些运行不保证逐字复现）",
++        f"B5 去噪求解失败、整次跳过 B5 的运行 {stages['b5_failed']} 个（补充说明 2）",
+     ]
+ 
+ 
+--- a/tests/test_round_distill.py
++++ b/tests/test_round_distill.py
+@@ -18,6 +18,7 @@
+ import wspb.round_distill as scanfit
+ from wspb.blackbox import TaskSpec, _raw_matches_spec
+ from wspb.patches import Patch
++from wspb.prereg_lock import hash_table
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT / "scripts"))
+@@ -82,6 +83,7 @@
+         assert stats["queries"] == {"scan": 6, "verify": 1, "complete": 0, "regress_sample": 0, "regress_verify": 0}
+         assert stats["candidate_pool_size"] >= 1 and stats["refits"] == 0
+         assert stats["b4_calls"] == (2 if denoise == "relu_lp" else 1)
++        assert stats["b5_failed"] == 0
+         snapshots.append(json.dumps((result, history, stats)))
+     assert snapshots[0] == snapshots[1]
+ 
+@@ -195,6 +197,64 @@
+     assert np.all(sign * denoised[0] >= 0) and np.all(denoised[1] == 0)
+ 
+ 
++@pytest.mark.parametrize("fail_at", [1, 2])
++@pytest.mark.parametrize("task", ["exact", "refits"])
++def test_b5_failure_skips_denoise_like_none(monkeypatch: pytest.MonkeyPatch, task: str, fail_at: int) -> None:
++    # 补充说明 2：任一单元的去噪线性规划没求解成功，这次运行整个跳过 B5（已解单元的结果也丢弃），不抛错；
++    # 随机数流与 denoise="none" 相同，B4 不超时时结果、查询历史、最终随机数状态和其余统计逐项一致。
++    class Failed:
++        success = False
++        status = 4
++        message = "(HiGHS Status 0: Not Set)"
++        x = None
++
++    solve = scanfit.linprog
++    calls: list[int] = []
++
++    def flaky(*args, **kwargs):
++        calls.append(1)
++        return Failed() if len(calls) == fail_at else solve(*args, **kwargs)
++
++    def run(denoise: str) -> tuple:
++        if task == "exact":
++            spec, oracle, history = _exact_task()
++            budget = 20
++        else:
++            spec, oracle, history = _rounded_task(np.eye(8), [1] * 8, [-2] * 8, 4)
++            budget = 23
++        assert scanfit.FROZEN_CONFIG is not None
++        config = replace(scanfit.FROZEN_CONFIG, denoise=denoise, refit_every=1)
++        stats: dict = {}
++        rng = np.random.default_rng(17)
++        result = scanfit.run_scanfit(oracle, spec, rng, budget, config=config, stats=stats)
++        return result, history, stats, rng.bit_generator.state
++
++    monkeypatch.setattr(scanfit, "linprog", flaky)
++    assert scanfit._denoise_relu(np.array([[1.0, 0.0], [0.0, 2.0]]), np.eye(2)) is None
++    assert len(calls) == fail_at  # 失败的那个单元之后不再求解
++    calls.clear()
++    skipped = run("relu_lp")
++    assert len(calls) == fail_at
++    expected = run("none")
++    assert len(calls) == fail_at  # denoise="none" 不调用 linprog
++    assert skipped[2].pop("b5_failed") == 1 and expected[2].pop("b5_failed") == 0
++    assert json.dumps(skipped) == json.dumps(expected)
++    if task == "refits":
++        assert skipped[0] == (None, "budget_exhausted") and skipped[2]["refits"] >= 2 and len(skipped[1]) == 23
++
++
++def test_b5_failures_reported_in_summary() -> None:
++    rows = [
++        {"first_success": 9, "note": "stage=verify; rank=1", "stats": {"b5_failed": 1}},
++        {"first_success": None, "note": "budget_exhausted", "stats": {"b5_failed": 1}},  # 没解出的也要计
++        {"first_success": None, "note": "budget_exhausted", "stats": {"b5_failed": 0}},
++        {"first_success": 7, "note": "stage=scan", "stats": {}},  # 12-08 冻结版的行没有这个字段
++    ]
++    stages = analysis._stages(rows)  # 汇总 JSON 的 stages 就是这个字典
++    assert stages["b5_failed"] == 2
++    assert any("B5 去噪求解失败、整次跳过 B5 的运行 2 个" in line for line in analysis._stages_text(stages, 4))
++
++
+ def test_ranking_all_four_tie_breaks() -> None:
+     differences = np.array([
+         [1.75, 0.25, 0.25, 0.25, 0], [1, 1, 1, 0.5, 0],
+@@ -382,7 +442,7 @@
+     seen = {}
+ 
+     def refuse(path, **kwargs):
+-        seen.update(kwargs)
++        seen.update(kwargs, path=path)
+         raise runner.NotFrozenError("没冻结")
+ 
+     monkeypatch.setattr(runner, "verify_frozen", refuse)
+@@ -393,12 +453,23 @@
+                 "src/wspb/round_interval.py", "src/wspb/blackbox.py", "src/wspb/tasks.py", "scripts/run_blackbox.py",
+                 "scripts/run_feedback_curves.py", "src/wspb/prereg_lock.py", "runs/round_interval/calib.jsonl",
+                 "runs/round_distill/configs_e2.json", "runs/round_distill/explore_summary.json",
+-                "runs/l25_midtier/summary.txt",
++                "runs/l25_midtier/summary.txt", "prereg/2026-12-08_round_distill.md",
++                "prereg/2026-12-08_supp_round_distill.md", "prereg/2026-12-09_supp2_round_distill.diff",
+                 *(f"data/sweep/{task_id}.pkl" for task_id in runner.TASK_IDS)):
+         assert rel in runner.REQUIRED_FILES, rel
++    # 补充说明 2 重新冻结后，冻结锁核对的是它的第七节（它钉住原预注册）。
++    assert Path(seen["path"]).resolve() == (runner.ROOT / "prereg/2026-12-09_supp2_round_distill.md").resolve()
+     assert not (tmp_path / "out").exists()
+ 
+ 
++def test_supp2_table_is_required_files_plus_two_tests() -> None:
++    # verify_frozen 只查必需文件都在表里；这里再钉住表里不多不少（必需清单 + 两份测试）。
++    table = [path for path, _ in hash_table(runner.PREREG_PATH)]
++    assert len(table) == len(set(table))
++    assert set(runner.REQUIRED_FILES) <= set(table)
++    assert set(table) - set(runner.REQUIRED_FILES) == {"tests/test_prereg_lock.py", "tests/test_round_distill.py"}
++
++
+ def test_frozen_config_and_thresholds_match_exploration(tmp_path: Path) -> None:
+     """FROZEN_CONFIG 必须等于按挑选规则从 E2 重新选出的胜者，阈值必须逐项等于补充说明第三节。抄错就在这里拦下。"""
+     summary = json.loads((ROOT / "runs/round_distill/explore_summary.json").read_text(encoding="utf-8"))

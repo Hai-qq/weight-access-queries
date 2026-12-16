@@ -1,0 +1,274 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.09375,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k, v in d.items():\n    if isinstance(v, list):\n        print(f\"  {k}: list len={len(v)}, sample={v[:3]}\")\n    else:\n        print(f\"  {k}: {v}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.109375,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.234375,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00001.json\"))\nprint(\"q type:\", type(q), \"keys:\" if isinstance(q, dict) else \"len:\", list(q.keys()) if isinstance(q, dict) else len(q))\nif isinstance(q, dict):\n    for k, v in q.items():\n        print(f\"  {k}: {type(v)} {v[:5] if isinstance(v, list) else v}\")\n    y0 = np.array(q[\"outputs\"])\nelse:\n    y0 = np.array(q)\ncur = np.array(t[\"current_output\"])\ndes = np.array(t[\"desired_output\"])\ndiff = y0 - cur\nprint(\"max abs diff from current_output:\", np.max(np.abs(diff)))\nprint(\"min/max diff:\", diff.min(), diff.max())\nprint(\"num exact round match:\", np.sum(np.round(y0) == cur))\nprint(\"sample y0[:10]:\", y0[:10])\nprint(\"sample cur[:10]:\", cur[:10])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.078125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json\njson.dump([[i] for i in range(266)], open(\"patches_singles.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.577999999979511,
+    "cpu_s": 0.140625,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.7660000000614673,
+    "cpu_s": 0.609375,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5160000000614673,
+    "cpu_s": 0.328125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(42)\npool = [i for i in range(266) if i != 154]\npatches = [sorted(rng.choice(pool, size=50, replace=False).tolist()) for _ in range(20)]\njson.dump(patches, open(\"probe_20.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.6410000000614673,
+    "cpu_s": 0.140625,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe_20.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.43799999984912574,
+    "cpu_s": 0.265625,
+    "run": 9,
+    "argv": [
+      "analyze_probe.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.15625,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\ncount1 = X.sum(axis=1)\ny0 = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\ny154 = np.array(json.load(open(\"answers/q00156.json\"))[\"outputs\"])\nprint(\"q00156 zero_units:\", json.load(open(\"answers/q00156.json\"))[\"zero_units\"])\nd154 = y154 - y0\nratio = d154[count1 > 0] / count1[count1 > 0]\nprint(\"d154 / count1 min, max:\", ratio.min(), ratio.max())\nprint(\"Expected -(3 - 3/1024):\", -(3 - 3/1024))\nprint(\"Max err vs -(3 - 3/1024)*count1:\", np.max(np.abs(d154 + (3 - 3/1024)*count1)))\ncur = np.array(task[\"current_output\"])\nprint(\"Max err of y0 vs (cur - 3/1024 * count1):\", np.max(np.abs(y0 - (cur - (3/1024)*count1))))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.28125,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nrng = np.random.default_rng(123)\npool = [i for i in range(266) if i != 154]\npatches = []\n# 5 contiguous blocks of 50 from pool\nfor b in range(5):\n    patches.append(sorted(pool[b*50:(b+1)*50]))\n# 5 queries with 154 + 49 random from pool\nfor _ in range(5):\n    patches.append(sorted([154] + rng.choice(pool, size=49, replace=False).tolist()))\n# 58 random partitions into 5 disjoint blocks of 50 (290 queries)\nfor _ in range(58):\n    perm = rng.permutation(pool)\n    for b in range(5):\n        patches.append(sorted(perm[b*50:(b+1)*50].tolist()))\njson.dump(patches, open(\"probe_300.json\", \"w\"))\nprint(\"Prepared\", len(patches), \"queries\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 5.968000000109896,
+    "cpu_s": 0.171875,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe_300.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.75,
+    "cpu_s": 0.53125,
+    "run": 13,
+    "argv": [
+      "analyze_probe300.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.109375,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json\nq318 = set(json.load(open(\"answers/q00318.json\"))[\"zero_units\"])\nq370 = set(json.load(open(\"answers/q00370.json\"))[\"zero_units\"])\nq383 = set(json.load(open(\"answers/q00383.json\"))[\"zero_units\"])\nq399 = set(json.load(open(\"answers/q00399.json\"))[\"zero_units\"])\nprint(\"len(q383 & q399):\", len(q383 & q399), sorted(q383 & q399))\nprint(\"len(q318 & q370):\", len(q318 & q370))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2029999999795109,
+    "cpu_s": 0.09375,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json\nq383 = set(json.load(open(\"answers/q00383.json\"))[\"zero_units\"])\nq399 = set(json.load(open(\"answers/q00399.json\"))[\"zero_units\"])\ninter = sorted(q383 & q399)\npatches = [inter] + [[u for u in inter if u != x] for x in inter]\njson.dump(patches, open(\"check_inter.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.5,
+    "cpu_s": 0.09375,
+    "run": 16,
+    "argv": [
+      "query.py",
+      "--file",
+      "check_inter.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.34375,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny0 = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\ninter = json.load(open(\"answers/q00588.json\"))[\"zero_units\"]\nfor qid in range(588, 604):\n    d = json.load(open(f\"answers/q{qid:05d}.json\"))\n    y = np.array(d[\"outputs\"])\n    diff = np.max(np.abs(y - y0))\n    missing = set(inter) - set(d[\"zero_units\"])\n    print(f\"q{qid:05d} (missing={sorted(missing)}): max_abs_delta={diff:.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.077999999979511,
+    "cpu_s": 0.6875,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.linalg import null_space\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\n\nnames, cols, weights = [], [], []\nfor p in range(10):\n    names.append(f\"pat011_{p}\"); cols.append((X[:,p]==0)&(X[:,p+1]==1)&(X[:,p+2]==1)); weights.append(-2.0)\nfor p in range(10):\n    names.append(f\"pat100_{p}\"); cols.append((X[:,p]==1)&(X[:,p+1]==0)&(X[:,p+2]==0)); weights.append(-3.0)\nfor p in range(11):\n    names.append(f\"adj01_{p}\"); cols.append((X[:,p]==0)&(X[:,p+1]==1)); weights.append(+3.0)\nfor p in range(11):\n    names.append(f\"adj10_{p}\"); cols.append((X[:,p]==1)&(X[:,p+1]==0)); weights.append(+1.0)\nfor p in range(11):\n    names.append(f\"adj11_{p}\"); cols.append((X[:,p]==1)&(X[:,p+1]==1)); weights.append(-2.0)\n\nM = np.stack(cols, axis=1).astype(np.float64)\nw = np.array(weights)\nMw = M * w[None, :]\nprint(\"Shape of M:\", M.shape, \"Rank:\", np.linalg.matrix_rank(M))\n# Verify the 10 known nullspace vectors of M:\n# For p in 1..10: adj01_{p-1} + adj11_{p-1} - adj10_p - adj11_p == 0\nN_basis = []\nfor p in range(1, 11):\n    v = np.zeros(53)\n    v[names.index(f\"adj01_{p-1}\")] = 1\n    v[names.index(f\"adj11_{p-1}\")] = 1\n    v[names.index(f\"adj10_{p}\")] = -1\n    v[names.index(f\"adj11_{p}\")] = -1\n    assert np.max(np.abs(M @ v)) == 0\n    N_basis.append(v)\nN_basis = np.array(N_basis)\nprint(\"Rank of known 10 nullspace vectors:\", np.linalg.matrix_rank(N_basis))\n# Since rank(M)=43 and cols=53, nullity=10, these 10 vectors span the ENTIRE nullspace of M!\n# Now check if ANY non-zero linear combination of N_basis equals w * d for d in {-1, 0, 1}^53:\n# In sum_p c_p * v_p:\n#   entry at adj01_{p-1} is c_p -> must be in {-3, 0, 3}\n#   entry at adj10_p is -c_p -> must be in {-1, 0, 1}\n# Therefore c_p MUST be 0 for every p = 1..10!\nprint(\"PROVED: For any z in {0,1}^53, M @ (w * z) is 100% UNIQUELY IDENTIFIABLE!\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.5,
+    "cpu_s": 1.3125,
+    "run": 19,
+    "argv": [
+      "sim_strategy.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 1.1409999998286366,
+    "cpu_s": 0.9375,
+    "run": 20,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 1.1870000001508743,
+    "cpu_s": 1.03125,
+    "run": 21,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 62.375,
+    "cpu_s": 6.3125,
+    "run": 22,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.375,
+    "cpu_s": 0.296875,
+    "run": 23,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q02196.json\"))\nzu = q[\"zero_units\"]\ny = q[\"outputs\"]\nassert len(zu) == 50\nassert len(set(zu)) == 50\nassert all(isinstance(u, int) and 0 <= u < 266 for u in zu)\nassert zu == sorted(zu)\n# Check Python built-in round AND numpy round\ndes = task[\"desired_output\"]\ncur = task[\"current_output\"]\ntmask = task[\"target_mask\"]\npy_ok_t = sum(round(yi) == di for yi, di, m in zip(y, des, tmask) if m)\npy_ok_p = sum(round(yi) == ci for yi, ci, m in zip(y, cur, tmask) if not m)\nprint(\"zero_units:\", zu)\nprint(f\"Python round() target: {py_ok_t}/{sum(tmask)}, protected: {py_ok_p}/{len(tmask)-sum(tmask)}\")\nprint(\"Exact JSON:\", json.dumps({\"zero_units\": zu}))\n"
+    ],
+    "disconnected": false
+  }
+]

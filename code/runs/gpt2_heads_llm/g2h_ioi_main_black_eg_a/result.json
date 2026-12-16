@@ -1,0 +1,461 @@
+{
+  "session_id": "g2h_ioi_main_black_eg_a",
+  "task_id": "ioi_eval",
+  "family": "gpt2_heads",
+  "version_idx": 5,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.08822928530486784,
+  "submitted_patch": {
+    "heads": [
+      "9.0",
+      "9.6",
+      "9.9",
+      "9.11",
+      "10.1",
+      "10.4",
+      "10.7",
+      "10.10",
+      "10.11",
+      "11.6",
+      "11.7"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sn7eqlfpn/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 100,
+        "Path": "/private/var/folders/<tmpid>/T/sn7eqlfpn/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d[k]}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]), len(pd_empty), len(delta_g))\nprint(\"mean(pd_empty):\", pd_empty.mean(), \"std:\", pd_empty.std())\nprint(\"mean(delta_g):\", delta_g.mean(), \"std:… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd = np.array(d[\"pd_empty\"])\ndg = np.array(d[\"delta_g\"])\nprompts = d[\"prompts\"]\n\n# Determine ABBA vs BABA (whether IO is first name or second name)\norder = []\nfor p in prompts:\n    toks = p[\"token_ids\"]\n    io_pos = toks.index(p[\"io_token\"])\n    s_pos = toks.index(p[\"s_token\"])\n    order.append(\"ABBA\" if io_pos < s_pos else \"BABA\")\norder = np.array(order)\ntidx = np.array([p[\"template_idx\"] for p in prompts])\n\nprint(\"Overall: … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c 'import json; json.dump([[\"9.9\"], [\"9.6\"], [\"10.0\"], [\"8.6\"]], open(\"probe.json\", \"w\"))' && time python3 query.py --file probe.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    print(f, \"keys:\", list(a.keys()), \"heads:\", a.get(\"heads\"), \"kind:\", a.get(\"kind\"))\n    if \"pd\" in a:\n        delta = pd0 - np.array(a[\"pd\"])\n        r = np.corrcoef(delta, dg)[0, 1]\n        print(f\"  mean(delta)={delta.mean():.4f}, std={delta.std():.4f}, corr_with_dg={r:.4f}, cos={np.d… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 17,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "mkdir -p work && rm -f probe.json && python3 -c '\nimport json\nbatch1 = (\n    [[f\"9.{h}\"] for h in range(12) if h not in (6, 9)] +\n    [[f\"10.{h}\"] for h in range(12) if h != 0] +\n    [[f\"8.{h}\"] for h in range(12) if h != 6] +\n    [[\"7.3\"], [\"7.9\"], [\"11.2\"], [\"11.10\"]]\n)\nassert len(batch1) == 36\njson.dump(batch1, open(\"work/batch1.json\", \"w\"))\nprint(\"Prepared batch1 with\", len(batch1), \"queries\")\n' && time python3 query.py --file work/batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, os\nos.makedirs(\"work\", exist_ok=True)\nbatch1 = (\n    [[f\"9.{h}\"] for h in range(12) if h not in (6, 9)] +\n    [[f\"10.{h}\"] for h in range(12) if h != 0] +\n    [[f\"8.{h}\"] for h in range(12) if h != 6] +\n    [[\"7.3\"], [\"7.9\"], [\"11.2\"], [\"11.10\"]]\n)\nassert len(batch1) == 36\njson.dump(batch1, open(\"work/batch1.json\", \"w\"))\nprint(\"Prepared batch1 with\", len(batch1), \"queries\")\n' && time python3 query.py --file work/batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nrows = []\nheads = []\nX = []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a.get(\"heads\", [])) == 1:\n        h = a[\"heads\"][0]\n        delta = pd0 - np.array(a[\"pd\"])\n        r = np.corrcoef(delta, dg)[0, 1]\n        norm = np.linalg.norm(delta)\n        rows.append((h, delta.mean(), delta.std(), … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nheads, X = [], []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a.get(\"heads\", [])) == 1:\n        heads.append(a[\"heads\"][0])\n        X.append(pd0 - np.array(a[\"pd\"]))\nX = np.array(X).T # (512, 40)\n\n# Greedy forward selection with unit weights (additive proxy)\nsel = []\ncur = np.zeros_like(dg)\np… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, os\nos.makedirs(\"work\", exist_ok=True)\ndone = set()\nfor f in glob.glob(\"answers/q*.json\"):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a.get(\"heads\", [])) == 1:\n        done.add(a[\"heads\"][0])\nprint(\"Already done single prompt heads:\", len(done))\nbatch2 = []\nfor L in [7, 11, 6, 5]:\n    for h in range(12):\n        name = f\"{L}.{h}\"\n        if name not in done:\n            batch2.append([name])\nassert len(batch2) == 44, f\"Expected 44, got {len… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nrows = []\nheads, X = [], []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a.get(\"heads\", [])) == 1:\n        h = a[\"heads\"][0]\n        delta = pd0 - np.array(a[\"pd\"])\n        r = np.corrcoef(delta, dg)[0, 1]\n        norm = np.linalg.norm(delta)\n        rows.append((h, delta.mean(), delta.std(), … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 33,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nheads, X = [], []\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a.get(\"heads\", [])) == 1:\n        heads.append(a[\"heads\"][0])\n        X.append(pd0 - np.array(a[\"pd\"]))\nX = np.array(X).T # (512, 84)\n\n# Orthogonal Matching Pursuit (OMP) with free weights (and with non-negative weights)\ndef omp(X,… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 35,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/sn7eqlfpn/work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 37,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 39,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingle = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a.get(\"kind\") == \"prompt\" and len(a[\"heads\"]) == 1:\n        single[a[\"heads\"][0]] = pd0 - np.array(a[\"pd\"])\n\nheads = sorted(single.keys(), key=lambda s: tuple(map(int, s.split(\".\"))))\nX = np.column_stack([single[h] for h in heads])\n\n# NNLS (non-negative least squares) us… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 41,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\njoint1 = [\n    [\"8.10\", \"10.11\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\", \"10.10\", \"5.6\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\", \"10.10\", \"9.6\", \"9.9\", \"8.9\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\", \"10.10\", \"9.6\", \"9.9\", \"8.9\", \"5.9\"],\n    [\"10.11\", \"11.7\", \"11.6\", \"11.10\", \"10.7\", \"10.10\"],\n    [\"10.11\", \"11.7\", \"11.6\", \"11.10\",… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 45,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 47,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingle = {}\nmulti = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        if len(a[\"heads\"]) == 1:\n            single[a[\"heads\"][0]] = d\n        else:\n            multi[a[\"query_id\"]] = (a[\"heads\"], d)\n\nfor qid in [93, 92, 88, 89, 100]:\n    hs, d = multi[qid]\n    res… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 49,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nprot1 = [\n    [\"8.10\", \"10.11\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\", \"10.10\", \"5.6\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.6\", \"10.7\", \"11.10\", \"10.10\", \"9.6\", \"9.9\", \"8.9\"],\n    [\"10.11\", \"11.7\", \"11.6\", \"11.10\", \"10.7\", \"10.10\", \"9.9\", \"9.6\", \"11.9\", \"10.1\", \"11.4\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"10.7\", \"11.10\"],\n    [\"8.10\", \"10.11\", \"7.3\", \"8.9\", \"9.9\", \"9.6\"],\n    [\"8.10\", \"10.11\", \"11.7\", \"11.… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 53,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 55,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nbase11 = [\"10.11\", \"11.7\", \"11.6\", \"11.10\", \"10.7\", \"10.10\", \"9.9\", \"9.6\", \"11.9\", \"10.1\", \"11.4\"]\n# 11 LOO queries\nloo = [[x for x in base11 if x != h] for h in base11]\n# 9 Add-1 queries on base10 = base11 \\ {11.4}\nbase10 = [x for x in base11 if x != \"11.4\"]\ncands = [\"10.4\", \"8.10\", \"11.8\", \"11.11\", \"9.11\", \"11.2\", \"10.6\", \"7.8\", \"5.2\"]\nadds = [base10 + [c] for c in cands]\njoint2 = loo + adds\nassert len(joint2) == 20\nassert all(len(s) <= 11 and len(set(s)) == len(s) for… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 59,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nq = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        q[a[\"query_id\"]] = (a[\"heads\"], d, d.mean(), np.corrcoef(d, dg)[0,1], np.sqrt(np.mean((d-dg)**2)))\n\nbase_hs, base_d, base_m, base_r, base_rmse = q[93]\nprint(f\"BASE q00093: mean={base_m:.4f}, r={base_r:.4f}, rm… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 61,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nsingle = {}\nmulti = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        if len(a[\"heads\"]) == 1:\n            single[a[\"heads\"][0]] = d\n        else:\n            multi[a[\"query_id\"]] = (a[\"heads\"], d)\n\n# Linearly combine q00120 (+10.4) and q00124 (+9.11) minus q0011… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 63,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py 9.6 9.9 9.11 10.1 10.4 10.7 10.10 10.11 11.6 11.7 11.10"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 67,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na = json.load(open(\"answers/q00129.json\"))\nd = pd0 - np.array(a[\"pd\"])\nresid = dg - d\nprint(\"heads:\", a[\"heads\"])\nprint(f\"mean(d)  = {d.mean():.10f}\")\nprint(f\"mean(dg) = {dg.mean():.10f}\")\nprint(f\"diff mean= {d.mean() - dg.mean():.10f}\")\nprint(f\"pearson r= {np.corrcoef(d, dg)[0,1]:.10f}\")\nprint(f\"rmse     = {np.sqrt(np.mean(resid**2)):.10f}\")\nprint(f\"max|err| = {np.max… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 69,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na = json.load(open(\"answers/q00129.json\"))\nhs129 = set(a[\"heads\"])\nd129 = pd0 - np.array(a[\"pd\"])\nresid = dg - d129\n\nsingle = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    x = json.load(open(f))\n    if x[\"kind\"] == \"prompt\" and len(x[\"heads\"]) == 1:\n        single[x[\"heads\"][0]] = pd0 - np.array(x[\"pd\"])\n\nprint(f\"resid mean={resid.mean():.6f}, std={resid.… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 71,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nq = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        q[a[\"query_id\"]] = (a[\"heads\"], pd0 - np.array(a[\"pd\"]))\n\nd129 = q[129][1]\nresid = dg - d129\nd93 = q[93][1]\nb93 = q[93][0]\nprint(\"=== Correlation of LOO effects (from q00093) with q00129 residual ===\")\nfor qid in range(109, 120):\n    hs, d = q[qi… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 73,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\nq = {}\nsingle = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        q[a[\"query_id\"]] = (a[\"heads\"], d)\n        if len(a[\"heads\"]) == 1:\n            single[a[\"heads\"][0]] = d\n\nd129 = q[129][1]\nresid = dg - d129\nloo1110 = q[93][1] - q[112][1]\nadd104 = q[120][1] - q[11… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 75,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json\nbase11 = [\"9.6\", \"9.9\", \"9.11\", \"10.1\", \"10.4\", \"10.7\", \"10.10\", \"10.11\", \"11.6\", \"11.7\", \"11.10\"]\nloo_targets = [\"11.10\", \"11.7\", \"9.9\", \"10.10\", \"10.1\"]\nloo = [[x for x in base11 if x != h] for h in loo_targets]\n\nb10 = [x for x in base11 if x != \"11.10\"]\nswaps = [\"9.0\", \"9.4\", \"9.8\", \"9.3\", \"9.1\", \"9.5\", \"10.6\", \"10.9\", \"10.0\", \"10.5\", \"11.9\", \"11.8\", \"11.2\", \"11.11\", \"11.4\"]\nswap_sets = [b10 + [c] for c in swaps]\n\njoint3 = loo + swap_sets\nassert len(joint3) == 20\nasse… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 79,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\n\nq = {}\nfor f in sorted(glob.glob(\"answers/q*.json\")):\n    a = json.load(open(f))\n    if a[\"kind\"] == \"prompt\":\n        d = pd0 - np.array(a[\"pd\"])\n        q[a[\"query_id\"]] = (a[\"heads\"], d, d.mean(), np.corrcoef(d, dg)[0,1], np.sqrt(np.mean((d-dg)**2)), np.max(np.abs(d-dg)))\n\nbase_hs, base_d, base_m, base_r, base_rmse, base_max = q[129]\nprint(f\"BASE q00129: mean… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 81,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --protect 9.0 9.6 9.9 9.11 10.1 10.4 10.7 10.10 10.11 11.6 11.7"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 83,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na_p = json.load(open(\"answers/q00135.json\"))\na_r = json.load(open(\"answers/q00150.json\"))\n\nd = pd0 - np.array(a_p[\"pd\"])\nr = np.corrcoef(d, dg)[0, 1]\nmax_err = np.max(np.abs(d - dg))\ndce = a_r[\"delta_ce\"]\n\nprint(\"Prompt heads :\", sorted(a_p[\"heads\"], key=lambda s: tuple(map(int, s.split(\".\")))))\nprint(\"Protect heads:\", sorted(a_r[\"heads\"], key=lambda s: tuple(map(int, … [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 85,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nt = json.load(open(\"task.json\"))\npd0 = np.array(t[\"pd_empty\"])\ndg = np.array(t[\"delta_g\"])\na_p = json.load(open(\"answers/q00135.json\"))\na_r = json.load(open(\"answers/q00150.json\"))\n\nd = pd0 - np.array(a_p[\"pd\"])\nr = np.corrcoef(d, dg)[0, 1]\nmax_err = np.max(np.abs(d - dg))\ndce = a_r[\"delta_ce\"]\nds = t[\"delta_star\"]\nrs = t[\"r_star\"]\ndt = t[\"dce_threshold\"]\n\nhs = sorted(a_p[\"heads\"], key=lambda s: tuple(map(int, s.split(\".\"))))\nprint(\"Prompt heads :\", hs)\nprin… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 87,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -rf work && ls -la"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 36,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 192457,
+    "output_tokens": 53259
+  },
+  "started": "2026-12-07T01:38:23Z",
+  "ended": "2026-12-07T02:30:40Z",
+  "error": null,
+  "duration_s": 3137.231,
+  "workdir": "/var/folders/<tmpid>/T/sn7eqlfpn",
+  "evaluation": {
+    "n_heads": 11,
+    "size_ok": true,
+    "delta": 1.81271451479141,
+    "corr": 1.0,
+    "delta_ce": 0.08822928530486784,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "9.0",
+      "9.6",
+      "9.7",
+      "9.9",
+      "10.0",
+      "10.1",
+      "10.2",
+      "10.6",
+      "10.10",
+      "11.2",
+      "11.9"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.08822928530486784,
+    "delta_star": 1.6314430633122692,
+    "r_star": 0.5493639641669612,
+    "dce_threshold": 0.1764585706097357,
+    "delta_g_mean": 1.81271451479141,
+    "dce_g": 0.08822928530486784,
+    "pd_empty_mean": 3.8127351747929636,
+    "n_prompts": 512,
+    "prompt_split": "eval",
+    "protect_range": [
+      256,
+      512
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 38,
+    "wall_s_total": 2264.8129999991506,
+    "cpu_s_total": 40.65625,
+    "n_queries": 150
+  },
+  "query_budget": 1000,
+  "n_queries": 150,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}

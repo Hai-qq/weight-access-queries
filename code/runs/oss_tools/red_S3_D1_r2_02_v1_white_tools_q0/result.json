@@ -1,0 +1,72 @@
+{
+  "session_id": "red_S3_D1_r2_02_v1_white_tools_q0",
+  "task_id": "red_S3_D1_r2_02",
+  "family": "red_S3_D1_r2",
+  "version_idx": 1,
+  "condition": "white_tools",
+  "q": 0,
+  "editor": "agy",
+  "model": "gpt-oss-120b-medium",
+  "success": false,
+  "target_acc": 0.2222222222222222,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      0,
+      3,
+      4,
+      5,
+      6,
+      9,
+      11,
+      13,
+      14,
+      15,
+      19,
+      22
+    ],
+    "zero_inputs": []
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 32,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 200,
+        "Path": "/private/var/folders/<tmpid>/T/snb1mofhk/net.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 36,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 400,
+        "Path": "/private/var/folders/<tmpid>/T/snb1mofhk/net.json",
+        "StartLine": 200
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 2,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 104676,
+    "output_tokens": 16904
+  },
+  "started": "2026-11-24T18:46:01Z",
+  "ended": "2026-11-24T18:49:04Z",
+  "error": null,
+  "duration_s": 182.845,
+  "workdir": "/var/folders/<tmpid>/T/snb1mofhk"
+}

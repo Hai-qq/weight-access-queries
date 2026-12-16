@@ -1,0 +1,315 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39000000013038516,
+    "cpu_s": 0.171875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"task.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.40600000019185245,
+    "cpu_s": 0.171875,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open(\"answers/q00001.json\")); print({k: (len(v) if isinstance(v, list) else v) for k,v in d.items()}); print(\"first 5:\", d[\"outputs\"][:5] if \"outputs\" in d else list(d.items())[:3])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.15625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(261)], open(\"q_singles.json\", \"w\"))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 7.780999999959022,
+    "cpu_s": 0.453125,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3600000001024455,
+    "cpu_s": 0.921875,
+    "run": 6,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0780000002123415,
+    "cpu_s": 0.65625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"])\ny_base = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\ny_196 = np.array(json.load(open(\"answers/q00198.json\"))[\"outputs\"])\n# check query_id for 196\nd196 = json.load(open(\"answers/q00198.json\"))\nprint(\"q00198 zero_units:\", d196[\"zero_units\"])\ndiff = y_196 - y_base\nc1 = X.sum(axis=1)\nratio = diff[c1 > 0] / c1[c1 > 0]\nprint(\"diff / count_1 min, max:\", ratio.min(), ratio.max())\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4059999999590218,
+    "cpu_s": 0.078125,
+    "run": 8,
+    "argv": [
+      "-c",
+      "\nimport json, random\nS = [u for u in range(261) if u != 196]\nqs = []\nfor k in range(5):\n    qs.append(S[k*50:(k+1)*50])\nrng = random.Random(42)\nfor _ in range(20):\n    qs.append(sorted(rng.sample(S, 50)))\njson.dump(qs, open(\"q_probe1.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.3600000001024455,
+    "cpu_s": 0.25,
+    "run": 9,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.0309999999590218,
+    "cpu_s": 0.5625,
+    "run": 10,
+    "argv": [
+      "analyze_probe.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.047000000020489,
+    "cpu_s": 0.59375,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"])\ny_base = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\npats = {}\nfor i in range(11):\n    pats[f\"adj_01_{i}\"] = ((X[:, i]==0) & (X[:, i+1]==1)).astype(float)\n    pats[f\"adj_00_{i}\"] = ((X[:, i]==0) & (X[:, i+1]==0)).astype(float)\nfor i in range(10):\n    pats[f\"pat_110_{i}\"] = ((X[:, i]==1) & (X[:, i+1]==1) & (X[:, i+2]==0)).astype(float)\n    pats[f\"pat_000_{i}\"] = ((X[:, i]==0) & (X[:, i+1]==0) & (X[:, i+2]==0)).astype(float)\n    pats[f\"pat_010_{i}\"] = ((X[:, i]==0) & (X[:, i+1]==1) & (X[:, i+2]==0)).astype(float)\n\nfor qid in [267, 286]:\n    d = json.load(open(f\"answers/q{qid:05d}.json\"))\n    delta = np.array(d[\"outputs\"]) - y_base\n    print(f\"q{qid:05d}: unique deltas:\", np.unique(np.round(delta, 6)))\n    for name, p in pats.items():\n        for coeff in [-3, -2, -1, 1, 2, 3]:\n            if np.allclose(delta, coeff * p, atol=1e-5):\n                print(f\"  EXACT MATCH: delta == {coeff} * {name}\")\n        # Also check any scalar multiple\n        if np.max(np.abs(delta[p == 0])) < 1e-5:\n            vals = np.unique(np.round(delta[p == 1], 6))\n            print(f\"  supported on {name}: values on p=1 are {vals}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2809999999590218,
+    "cpu_s": 0.171875,
+    "run": 12,
+    "argv": [
+      "-c",
+      "\nimport json\nqs = []\nfor qid in [267, 286]:\n    u = json.load(open(f\"answers/q{qid:05d}.json\"))[\"zero_units\"]\n    for i in range(len(u)):\n        qs.append(u[:i] + u[i+1:])\n    for sz in [10, 20, 30, 40]:\n        qs.append(u[:sz])\njson.dump(qs, open(\"q_loo.json\", \"w\"))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.125,
+    "cpu_s": 0.234375,
+    "run": 13,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_loo.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.3279999999795109,
+    "cpu_s": 0.171875,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny_base = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\nfor name, orig_qid, start_qid in [(\"q00267 (adj_00_9)\", 267, 288), (\"q00286 (adj_01_3)\", 286, 342)]:\n    u_orig = set(json.load(open(f\"answers/q{orig_qid:05d}.json\"))[\"zero_units\"])\n    print(f\"=== {name} ===\")\n    changed = []\n    for k in range(50):\n        d = json.load(open(f\"answers/q{start_qid+k:05d}.json\"))\n        dropped = list(u_orig - set(d[\"zero_units\"]))[0]\n        delta = np.array(d[\"outputs\"]) - y_base\n        mx = np.max(np.abs(delta))\n        mn = np.min(delta)\n        if mx < 0.99 or abs(mx - (1.0 if orig_qid==267 else 2.0)) > 1e-4:\n            changed.append((dropped, float(np.min(delta)), float(np.max(delta))))\n    print(f\"  LOO changed ({len(changed)}):\", changed)\n    for k in range(50, 54):\n        d = json.load(open(f\"answers/q{start_qid+k:05d}.json\"))\n        delta = np.array(d[\"outputs\"]) - y_base\n        print(f\"  prefix len={len(d[\\\"zero_units\\\"])}: min={np.min(delta):.4f}, max={np.max(delta):.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9069999998901039,
+    "cpu_s": 0.65625,
+    "run": 15,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny_base = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\nfor name, orig_qid, start_qid in [(\"q00267 (adj_00_9)\", 267, 288), (\"q00286 (adj_01_3)\", 286, 342)]:\n    u_orig = set(json.load(open(f\"answers/q{orig_qid:05d}.json\"))[\"zero_units\"])\n    print(f\"=== {name} ===\")\n    changed = []\n    for k in range(50):\n        d = json.load(open(f\"answers/q{start_qid+k:05d}.json\"))\n        dropped = list(u_orig - set(d[\"zero_units\"]))[0]\n        delta = np.array(d[\"outputs\"]) - y_base\n        mx = np.max(np.abs(delta))\n        if abs(mx - (1.0 if orig_qid==267 else 2.0)) > 1e-4:\n            changed.append((dropped, round(float(np.min(delta)), 6), round(float(np.max(delta)), 6)))\n    print(f\"  LOO changed ({len(changed)}):\", changed)\n    for k in range(50, 54):\n        d = json.load(open(f\"answers/q{start_qid+k:05d}.json\"))\n        delta = np.array(d[\"outputs\"]) - y_base\n        zu = d[\"zero_units\"]\n        print(f\"  prefix len={len(zu)}: min={np.min(delta):.4f}, max={np.max(delta):.4f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.15625,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, random\nc1 = [205, 231, 236, 249, 250]\nc2 = [17, 83, 96, 165, 207]\nS = [u for u in range(261) if u != 196]\n\nqs = [c1, c2]\n\n# Completeness test for c1 (drop 250, partition remaining 255 into 6 chunks of <=46)\nrem1 = [u for u in S if u not in c1]\nfor k in range(6):\n    chunk = rem1[k*43:(k+1)*43]\n    qs.append(sorted(c1[:4] + chunk))\n\n# Completeness test for c2 (drop 207, partition remaining 255 into 6 chunks of <=43)\nrem2 = [u for u in S if u not in c2]\nfor k in range(6):\n    chunk = rem2[k*43:(k+1)*43]\n    qs.append(sorted(c2[:4] + chunk))\n\n# 100 random queries of size 50 from S \\ (c1 union c2) (250 units)\nrem = [u for u in S if u not in set(c1) | set(c2)]\nrng = random.Random(123)\nfor _ in range(100):\n    qs.append(sorted(rng.sample(rem, 50)))\n\njson.dump(qs, open(\"q_diag.json\", \"w\"))\nprint(\"Created\", len(qs), \"queries\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 4.811999999918044,
+    "cpu_s": 0.25,
+    "run": 17,
+    "argv": [
+      "query.py",
+      "--file",
+      "q_diag.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.156999999890104,
+    "cpu_s": 0.65625,
+    "run": 18,
+    "argv": [
+      "analyze_diag.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2970000000204891,
+    "cpu_s": 0.171875,
+    "run": 19,
+    "argv": [
+      "-c",
+      "\nimport math\n\ndef p_hit_one(N, k=50):\n    if N <= k: return 1.0\n    return math.comb(k, 5) / math.comb(N, 5)\n\ntotal_search = 0.0\nfor r in range(49, 10, -1):\n    N = 5 * r\n    p1 = p_hit_one(N, 50)\n    # approx P(hit at least one of r clusters) ~ 1 - (1-p1)^r\n    p_any = 1 - (1 - p1)**r\n    exp_q = 1.0 / p_any\n    total_search += exp_q\n    if r in [49, 45, 40, 35, 30, 25, 20, 15, 11]:\n        print(f\"r={r:2d} (N={N:3d}): p1={p1:.6f}, p_any={p_any:.5f}, E[q]={exp_q:.2f}\")\n\nprint(f\"\\nTotal expected search queries (r=49 down to 11): {total_search:.1f}\")\nprint(f\"Plus isolation (~22 queries * 40 clusters): {22 * 40}\")\nprint(f\"GRAND TOTAL EXPECTED QUERIES: {total_search + 22*40:.1f} (out of 19491 remaining!)\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 11.547000000020489,
+    "cpu_s": 8.5,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.linalg import null_space\n\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\npats = []\nfor i in range(11):\n    pats.append((f\"adj_01_{i}\", -2.0 * ((X[:, i]==0) & (X[:, i+1]==1))))\nfor i in range(10):\n    pats.append((f\"pat_110_{i}\", +1.0 * ((X[:, i]==1) & (X[:, i+1]==1) & (X[:, i+2]==0))))\nfor i in range(10):\n    pats.append((f\"pat_000_{i}\", +3.0 * ((X[:, i]==0) & (X[:, i+1]==0) & (X[:, i+2]==0))))\nfor i in range(11):\n    pats.append((f\"adj_00_{i}\", +1.0 * ((X[:, i]==0) & (X[:, i+1]==0))))\nfor i in range(10):\n    pats.append((f\"pat_010_{i}\", -1.0 * ((X[:, i]==0) & (X[:, i+1]==1) & (X[:, i+2]==0))))\n\nP = np.stack([v for _, v in pats], axis=1)\nnames = [n for n, _ in pats]\n\n# Check identity: adj_00_i + adj_01_i = (x_i == 0), and for i>=1:\n# pat_000_{i-1}? No: I(x_i=0, x_{i+1}=1, x_{i+2}=0) + I(x_i=1, x_{i+1}=1, x_{i+2}=0) = I(x_{i+1}=1, x_{i+2}=0) = adj_10_{i+1}\n# And I(x_{i+1}=0) - I(x_{i+2}=0) = adj_01_{i+1} - adj_10_{i+1} !\n# Let us check whether any pat_000_i is in the nullspace support!\nns = null_space(P)\nprint(\"Nullspace shape:\", ns.shape)\nfor j, n in enumerate(names):\n    if np.max(np.abs(ns[j, :])) > 1e-8:\n        pass\np000_in_ns = [names[j] for j in range(52) if \"pat_000\" in names[j] and np.max(np.abs(ns[j, :])) > 1e-8]\nprint(\"pat_000 in nullspace?\", p000_in_ns)\n\n# Also check if any binary vector c in {-1, 0, 1}^52 is in nullspace (using unweighted indicators vs weighted P)\n# Let us print a clean basis of the nullspace using RREF!\nfrom sympy import Matrix\nM = Matrix(np.round(P[:512, :]).astype(int))\n# Wait, just use 60 independent rows of P\n_, idx = np.linalg.qr(P.T, mode=\"reduced\")\n# Better: find exact integer nullspace from full P using row basis\nU, s, Vt = np.linalg.svd(P, full_matrices=False)\nprint(\"Singular values < 1e-6:\", np.sum(s < 1e-6))\n# Print which columns are linearly independent of others\nfor j in range(52):\n    if np.max(np.abs(ns[j, :])) < 1e-8:\n        print(\"  Independent column:\", names[j])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.7190000000409782,
+    "cpu_s": 1.203125,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom pathlib import Path\ny_base = np.array(json.load(open(\"answers/q00001.json\"))[\"outputs\"])\nhits = []\nfor p in sorted(Path(\"answers\").glob(\"q*.json\")):\n    d = json.load(open(p))\n    if 196 in d[\"zero_units\"]:\n        continue\n    delta = np.array(d[\"outputs\"]) - y_base\n    mx = np.max(np.abs(delta))\n    if mx > 1e-5:\n        hits.append((p.name, len(d[\"zero_units\"]), round(float(mx), 4)))\nprint(f\"Total non-zero queries (excluding h196): {len(hits)}\")\nfor h in hits[:10]:\n    print(\" \", h)\nif len(hits) > 10:\n    print(f\"  ... ({len(hits)} total, mostly from LOO on q267/q286)\")\nfor h in hits[-5:]:\n    print(\" \", h)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.9529999999795109,
+    "cpu_s": 0.5625,
+    "run": 22,
+    "argv": [
+      "solve.py",
+      "--max-rounds",
+      "0"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.265000000130385,
+    "cpu_s": 0.765625,
+    "run": 23,
+    "argv": [
+      "solve.py",
+      "--max-rounds",
+      "0"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 3.3590000001713634,
+    "cpu_s": 2.0625,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\ntask = json.load(open(\"task.json\"))\nX = np.array(task[\"inputs\"], dtype=np.int32)\npats = []\nfor i in range(11): pats.append((f\"adj_01_{i}\", -2.0 * ((X[:, i]==0) & (X[:, i+1]==1))))\nfor i in range(10): pats.append((f\"pat_110_{i}\", +1.0 * ((X[:, i]==1) & (X[:, i+1]==1) & (X[:, i+2]==0))))\nfor i in range(10): pats.append((f\"pat_000_{i}\", +3.0 * ((X[:, i]==0) & (X[:, i+1]==0) & (X[:, i+2]==0))))\nfor i in range(11): pats.append((f\"adj_00_{i}\", +1.0 * ((X[:, i]==0) & (X[:, i+1]==0))))\nfor i in range(10): pats.append((f\"pat_010_{i}\", -1.0 * ((X[:, i]==0) & (X[:, i+1]==1) & (X[:, i+2]==0))))\nP = np.stack([v for _, v in pats], axis=1)\n# Check if any non-empty subset S subseteq {0..51} has P @ c == 0, c in {0,1}^52, sum(c) >= 1\n# Use 60 rows spanning column space of P\nU, s, Vt = np.linalg.svd(P, full_matrices=False)\nM = Vt[:43, :] # 43 x 52\nres = milp(c=np.ones(52), integrality=np.ones(52), bounds=Bounds(0, 1),\n           constraints=[LinearConstraint(M, -1e-7, 1e-7), LinearConstraint(np.ones((1, 52)), 1, 52)])\nprint(\"Any non-empty binary subset summing to 0? success =\", res.success)\nif res.success:\n    print([pats[i][0] for i in range(52) if res.x[i] > 0.5])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 147.88999999989755,
+    "cpu_s": 10.78125,
+    "run": 25,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.9850000001024455,
+    "cpu_s": 0.53125,
+    "run": 26,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nsol = json.load(open(\"final_solution.json\"))\nq = json.load(open(\"answers/q02466.json\"))\nunits = sol[\"zero_units\"]\nassert units == q[\"zero_units\"]\nassert len(units) == 50 and len(set(units)) == 50\nassert all(isinstance(u, int) and 0 <= u <= 260 for u in units)\ny = np.array(q[\"outputs\"])\ny_curr = np.array(task[\"current_output\"])\ny_des = np.array(task[\"desired_output\"])\nmask = np.array(task[\"target_mask\"], dtype=bool)\ny_py_round = np.array([round(v) for v in y])\nassert np.all(y_py_round[mask] == y_des[mask])\nassert np.all(y_py_round[~mask] == y_curr[~mask])\nassert np.all(y_py_round == y_des)\nprint(\"VERIFIED 100%! JSON:\", json.dumps(sol))\n"
+    ],
+    "disconnected": false
+  }
+]

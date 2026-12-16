@@ -1,0 +1,22 @@
+% 论文附录原表 tab:app_dose，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Trap dose pilot ($q=0$, no tools) compared against trap-batch $r=2$ camouflage and $r=1$ control references.
+  Failure rates are failed/valid (Gemini 3.8 Flash (high) had 1 invalid session in each dose group from disallowed tool calls).} % src: code/runs/trapdose_summary.txt L37-L38, L65-L66
+  \label{tab:app_dose}
+  \vskip 0.06in
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    & \multicolumn{4}{c}{Failure rate (failed/valid)} & \multicolumn{3}{c}{Median output tokens} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-8}
+    Editor & Single camo. & Multi-trap & Ref.\ $r=2$ camo. & Ref.\ $r=1$ ctrl & Single camo. & Multi-trap & Ref.\ $r=2$ camo. \\
+    \midrule
+    Gemini 4 Neon (xhigh) & 0/8 & 0/3 & 0/8 & 0/8 & 99,608.5 & 84,917 & 122,968 \\ % src: code/runs/trapdose_summary.txt L29-L32, L53
+    Gemini 4 Neon (low) & 2/8 & 1/3 & 7/8 & 0/8 & 6,852.5 & 13,471 & 6,648.5 \\ % src: code/runs/trapdose_summary.txt L33-L36, L54
+    Gemini 3.8 Flash (high) & 1/7 & 2/2 & 7/8 & 1/8 & 42,955 & 56,270 & 39,506.5 \\ % src: code/runs/trapdose_summary.txt L37-L40, L55
+    \bottomrule
+  \end{tabular}
+\end{table}

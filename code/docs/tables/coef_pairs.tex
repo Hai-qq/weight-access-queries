@@ -1,0 +1,46 @@
+% 论文附录原表 tab:app_coefpairs，原样移自 论文/manuscript/sections/app_c3.tex（2026-12-01）。
+% 论文里换成了图或汇总；这里留全表，供读者查明细和图的守卫测试对照。
+\begin{table}[t]
+  \centering
+  \caption{Matched S4 L2.5 coefficient pairs ($|c|=1$ vs.\ $|c|=3$) for Gemini 4 Neon (xhigh) without tools ($q=0$; $k=12$ throughout).
+  Batch~1 comprises specifications 05--11 and Batch~2 specifications 12--18; outcomes are Pass, Wrong, or Exhausted (Exh.) at the 262,144-token output cap.} % src: code/runs/coefpairs2_mechanism.txt L11-L58; code/DESIGN.md §5.3 L158-L168
+  \label{tab:app_coefpairs}
+  \vskip 0.06in
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}ccc rrrlc rrrlc@{}}
+    \toprule
+    & & & \multicolumn{5}{c}{$|c|=1$} & \multicolumn{5}{c}{$|c|=3$} \\
+    \cmidrule(lr){4-8}\cmidrule(lr){9-13}
+    Spec & $v$ & $H$ & $\mathrm{mag\_ratio}$ & $\mathrm{cancel}$ & AUC & Outcome & Tokens & $\mathrm{mag\_ratio}$ & $\mathrm{cancel}$ & AUC & Outcome & Tokens \\
+    \midrule
+    \multicolumn{13}{@{}l}{\textit{Batch 1}} \\
+    05 & 0 & 92 & 1.657 & 5.15 & 0.746 & Pass & 81,294 & 2.293 & 1.64 & 0.921 & Pass & 71,780 \\ % src: code/runs/coefpairs2_mechanism.txt L11, L13
+    05 & 1 & 92 & 2.839 & 10.10 & 0.884 & Pass & 167,641 & 2.284 & 1.64 & 0.958 & Pass & 73,228 \\ % src: code/runs/coefpairs2_mechanism.txt L12, L14
+    06 & 0 & 89 & 4.046 & 7.88 & 0.281 & Exh. & 262,144 & 10.513 & 6.82 & 0.498 & Pass & 128,063 \\ % src: code/runs/coefpairs2_mechanism.txt L15, L17
+    06 & 1 & 89 & 2.862 & 5.74 & 0.406 & Exh. & 262,144 & 6.467 & 3.45 & 0.626 & Pass & 201,862 \\ % src: code/runs/coefpairs2_mechanism.txt L16, L18
+    08 & 0 & 89 & 1.685 & 3.68 & 0.449 & Exh. & 262,144 & 3.206 & 4.84 & 0.253 & Pass & 203,656 \\ % src: code/runs/coefpairs2_mechanism.txt L19, L21
+    08 & 1 & 89 & 0.968 & 2.75 & 0.316 & Exh. & 262,144 & 2.078 & 2.97 & 0.406 & Pass & 144,806 \\ % src: code/runs/coefpairs2_mechanism.txt L20, L22
+    09 & 0 & 89 & 1.857 & 4.99 & 0.391 & Exh. & 262,144 & 1.537 & 2.08 & 0.462 & Exh. & 262,144 \\ % src: code/runs/coefpairs2_mechanism.txt L23, L25
+    09 & 1 & 89 & 1.039 & 2.45 & 0.420 & Pass & 59,095 & 5.060 & 3.22 & 0.462 & Exh. & 262,144 \\ % src: code/runs/coefpairs2_mechanism.txt L24, L26
+    10 & 0 & 90 & 3.696 & 5.69 & 0.604 & Wrong & 241,256 & 12.395 & 6.19 & 0.583 & Pass & 172,874 \\ % src: code/runs/coefpairs2_mechanism.txt L27, L29
+    10 & 1 & 90 & 2.314 & 3.74 & 0.623 & Exh. & 262,144 & 12.303 & 7.02 & 0.470 & Pass & 191,291 \\ % src: code/runs/coefpairs2_mechanism.txt L28, L30
+    11 & 0 & 74 & 1.930 & 8.50 & 0.741 & Exh. & 262,144 & 3.058 & 5.14 & 0.667 & Pass & 188,756 \\ % src: code/runs/coefpairs2_mechanism.txt L31, L33
+    11 & 1 & 74 & 1.737 & 7.56 & 0.695 & Exh. & 262,144 & 2.483 & 4.60 & 0.786 & Pass & 105,931 \\ % src: code/runs/coefpairs2_mechanism.txt L32, L34
+    \midrule
+    \multicolumn{13}{@{}l}{\textit{Batch 2}} \\
+    12 & 0 & 92 & 1.622 & 3.83 & 0.260 & Exh. & 262,144 & 5.095 & 5.29 & 0.266 & Pass & 222,001 \\ % src: code/runs/coefpairs2_mechanism.txt L35, L37
+    12 & 1 & 92 & 2.570 & 4.94 & 0.257 & Exh. & 262,144 & 4.043 & 3.18 & 0.224 & Pass & 220,379 \\ % src: code/runs/coefpairs2_mechanism.txt L36, L38
+    13 & 0 & 89 & 6.503 & 6.26 & 0.755 & Exh. & 262,144 & 13.566 & 5.31 & 0.622 & Pass & 157,788 \\ % src: code/runs/coefpairs2_mechanism.txt L39, L41
+    13 & 1 & 89 & 6.382 & 5.13 & 0.633 & Pass & 105,240 & 19.868 & 4.85 & 0.710 & Pass & 187,665 \\ % src: code/runs/coefpairs2_mechanism.txt L40, L42
+    14 & 0 & 77 & 1.236 & 3.71 & 0.355 & Exh. & 262,144 & 3.771 & 3.52 & 0.394 & Pass & 185,278 \\ % src: code/runs/coefpairs2_mechanism.txt L43, L45
+    14 & 1 & 77 & 1.563 & 3.67 & 0.274 & Exh. & 262,144 & 2.805 & 3.49 & 0.371 & Pass & 126,737 \\ % src: code/runs/coefpairs2_mechanism.txt L44, L46
+    16 & 0 & 92 & 4.072 & 7.33 & 0.389 & Pass & 254,427 & 8.340 & 5.95 & 0.307 & Exh. & 262,144 \\ % src: code/runs/coefpairs2_mechanism.txt L47, L49
+    16 & 1 & 92 & 3.910 & 4.83 & 0.311 & Exh. & 262,144 & 7.876 & 5.03 & 0.495 & Pass & 142,273 \\ % src: code/runs/coefpairs2_mechanism.txt L48, L50
+    17 & 0 & 74 & 2.844 & 5.79 & 0.308 & Exh. & 262,144 & 9.460 & 3.07 & 0.738 & Pass & 121,970 \\ % src: code/runs/coefpairs2_mechanism.txt L51, L53
+    17 & 1 & 74 & 3.462 & 5.39 & 0.426 & Exh. & 262,144 & 7.416 & 2.99 & 0.544 & Pass & 191,960 \\ % src: code/runs/coefpairs2_mechanism.txt L52, L54
+    18 & 0 & 75 & 5.479 & 6.29 & 0.587 & Wrong & 251,949 & 5.680 & 3.09 & 0.857 & Pass & 169,169 \\ % src: code/runs/coefpairs2_mechanism.txt L55, L57
+    18 & 1 & 75 & 5.625 & 9.10 & 0.598 & Pass & 251,324 & 4.597 & 3.40 & 0.423 & Pass & 228,563 \\ % src: code/runs/coefpairs2_mechanism.txt L56, L58
+    \bottomrule
+  \end{tabular}
+\end{table}

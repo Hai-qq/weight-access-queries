@@ -1,0 +1,300 @@
+[
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.06300000008195639,
+    "cpu_s": 0.03125,
+    "run": 1,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}, len(pd_empty): {len(pd_empty)}, len(delta_g): {len(delta_g)}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(f\"0.9 * mean(delta_g) = {0.9 * delta_g.mean():.6f}, delta_star = {d[\\\"delta_star\\\"]:.6f}\")\nprint(f\"implied delta_ce(G) = dce_threshold / 2 = {d[\\\"dce_threshold\\\"]/2:.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.06200000015087426,
+    "cpu_s": 0.046875,
+    "run": 2,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(k, \":\", d.get(k))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]), \"len(pd_empty):\", len(pd_empty), \"len(delta_g):\", len(delta_g))\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(f\"0.9 * mean(delta_g) = {0.9 * delta_g.mean():.6f}, delta_star = {d[\\\"delta_star\\\"]:.6f}\" if False else \"\")\nprint(\"0.9 * mean(delta_g) =\", 0.9 * delta_g.mean(), \"delta_star =\", d[\"delta_star\"])\nprint(\"implied delta_ce(G) = dce_threshold / 2 =\", d[\"dce_threshold\"] / 2)\npd_g = pd_empty - delta_g\nprint(f\"pd_g:     mean={pd_g.mean():.6f}, std={pd_g.std():.6f}, min={pd_g.min():.6f}, max={pd_g.max():.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.125,
+    "run": 3,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(k, \":\", d.get(k))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]), \"len(pd_empty):\", len(pd_empty), \"len(delta_g):\", len(delta_g))\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f\"delta_g:  mean={delta_g.mean():.6f}, std={delta_g.std():.6f}, min={delta_g.min():.6f}, max={delta_g.max():.6f}\")\nprint(\"0.9 * mean(delta_g) =\", 0.9 * delta_g.mean(), \"delta_star =\", d[\"delta_star\"])\nprint(\"implied delta_ce(G) = dce_threshold / 2 =\", d[\"dce_threshold\"] / 2)\npd_g = pd_empty - delta_g\nprint(f\"pd_g:     mean={pd_g.mean():.6f}, std={pd_g.std():.6f}, min={pd_g.min():.6f}, max={pd_g.max():.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.125,
+    "run": 4,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\npd_g = pd_empty - delta_g\nyy = np.array([p[\"year_yy\"] for p in d[\"prompts\"]])\nprint(\"corr(delta_g, yy):\", np.corrcoef(delta_g, yy)[0,1])\nprint(\"corr(pd_empty, yy):\", np.corrcoef(pd_empty, yy)[0,1])\nprint(\"corr(pd_g, yy):\", np.corrcoef(pd_g, yy)[0,1])\nprint(\"corr(delta_g, pd_empty):\", np.corrcoef(delta_g, pd_empty)[0,1])\nprint(\"yy range:\", yy.min(), yy.max())\n# Check distribution by YY bins\nfor lo, hi in [(0,15),(15,30),(30,50),(50,70),(70,85),(85,100)]:\n    m = (yy >= lo) & (yy < hi)\n    print(f\"yy in [{lo:2d},{hi:2d}): n={m.sum():3d}, pd_empty={pd_empty[m].mean():.3f}, pd_g={pd_g[m].mean():.3f}, delta_g={delta_g[m].mean():.3f}\")\n# Check nouns and centuries\nnouns = set(p[\"text\"].split()[1] for p in d[\"prompts\"])\ncenturies = set(p[\"text\"].split()[-1] for p in d[\"prompts\"])\nprint(\"nouns:\", len(nouns), sorted(nouns))\nprint(\"centuries:\", sorted(centuries))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 5,
+    "argv": [
+      "-c",
+      "\nimport json\nqueries = [\n    [\"0.1\"],\n    [\"5.5\"],\n    [\"6.1\"],\n    [\"6.9\"],\n    [\"7.10\"],\n    [\"8.8\"],\n    [\"8.10\"],\n    [\"8.11\"],\n    [\"9.1\"],\n    [\"5.5\", \"6.1\", \"6.9\", \"7.10\", \"8.8\", \"8.11\", \"9.1\"],\n]\nopen(\"probe1.json\", \"w\").write(json.dumps(queries))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 33.061999999918044,
+    "cpu_s": 0.234375,
+    "run": 6,
+    "argv": [
+      "query.py",
+      "--file",
+      "probe1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.0779999999795109,
+    "cpu_s": 0.03125,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, glob, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_star = task[\"delta_star\"]\nr_star = task[\"r_star\"]\ndce_thr = task[\"dce_threshold\"]\nprint(f\"Targets: mean_delta >= {delta_star:.6f} (G={delta_g.mean():.6f}), r >= {r_star:.6f}, dce <= {dce_thr:.6f}\")\nprint()\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if path.endswith(\"q00001.json\"):\n        print(\"Sample keys:\", list(d.keys()))\n    if \"pd\" in d:\n        pd = np.array(d[\"pd\"])\n        delta = pd_empty - pd\n        m = delta.mean()\n        r = np.corrcoef(delta, delta_g)[0, 1] if delta.std() > 0 else 0.0\n        l2 = np.linalg.norm(delta - delta_g)\n        max_abs = np.max(np.abs(delta - delta_g))\n        print(f\"{path} heads={d.get(\\\"heads\\\")}  mean_delta={m:+.6f} ({m/delta_g.mean()*100:5.1f}%)  r={r:+.6f}  l2_to_G={l2:.4f}  max_diff={max_abs:.6f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18700000015087426,
+    "cpu_s": 0.109375,
+    "run": 8,
+    "argv": [
+      "analyze.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.10900000017136335,
+    "cpu_s": 0.03125,
+    "run": 9,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nunsat = pd_empty < 0.75\nprint(\"Unsaturated prompts (<0.75):\", unsat.sum())\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    delta = pd_empty - np.array(d[\"pd\"])\n    print(f\"{path} heads={d[\\\"heads\\\"]:35s}\" if False else f\"{path} mean={delta.mean():+.5f} std={delta.std():.5f} maxabs={np.max(np.abs(delta)):.5f} unsat_mean={delta[unsat].mean():+.5f} heads={d.get(chr(104)+chr(101)+chr(97)+chr(100)+chr(115))}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.1869999999180436,
+    "cpu_s": 0.109375,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\nunsat = pd_empty < 0.75\nprint(\"Unsaturated prompts (<0.75):\", unsat.sum())\nqueried_singles = set()\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    heads = d[\"heads\"]\n    if len(heads) == 1:\n        queried_singles.add(heads[0])\n    delta = pd_empty - np.array(d[\"pd\"])\n    print(f\"{path} mean={delta.mean():+.5f} std={delta.std():.5f} maxabs={np.max(np.abs(delta)):.5f} unsat_mean={delta[unsat].mean():+.5f} heads={heads}\")\n\nall_heads = [f\"{l}.{h}\" for l in range(12) for h in range(12)]\nrem = [[h] for h in all_heads if h not in queried_singles]\nprint(\"Remaining single heads:\", len(rem))\nfor i in range(3):\n    batch = rem[i*45:(i+1)*45]\n    open(f\"sweep_b{i+1}.json\", \"w\").write(json.dumps(batch))\n    print(f\"sweep_b{i+1}.json: {len(batch)} queries\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 304.969000000041,
+    "cpu_s": 3.671875,
+    "run": 11,
+    "argv": [
+      "query.py",
+      "--file",
+      "sweep_b1.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 288.0779999999795,
+    "cpu_s": 3.546875,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "sweep_b2.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.3910000000614673,
+    "cpu_s": 0.328125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nunsat = pd_empty < 0.75\nrows = []\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    delta = pd_empty - np.array(d[\"pd\"])\n    r = float(np.corrcoef(delta, delta_g)[0,1]) if delta.std() > 1e-12 else 0.0\n    rows.append((delta.mean(), r, delta[unsat].mean(), np.linalg.norm(delta), d[\"heads\"]))\nrows.sort(key=lambda x: -x[0])\nprint(\"Top 20 by mean_delta so far:\")\nfor m, r, um, nrm, h in rows[:20]:\n    print(f\"  mean={m:+.6f}  r={r:+.4f}  unsat={um:+.5f}  norm={nrm:.4f}  heads={h}\")\nprint(\"\\nBottom 5 by mean_delta:\")\nfor m, r, um, nrm, h in rows[-5:]:\n    print(f\"  mean={m:+.6f}  r={r:+.4f}  unsat={um:+.5f}  norm={nrm:.4f}  heads={h}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 311.0,
+    "cpu_s": 3.75,
+    "run": 14,
+    "argv": [
+      "query.py",
+      "--file",
+      "sweep_b3.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 1.468000000109896,
+    "cpu_s": 1.0,
+    "run": 15,
+    "argv": [
+      "analyze_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.203125,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\npd_g = pd_empty - delta_g\nyy = np.array([p[\"year_yy\"] for p in task[\"prompts\"]])\neps = 1e-4\nL_empty = np.arctanh(np.clip(pd_empty, -1+eps, 1-eps))\ndL_g = L_empty - np.arctanh(np.clip(pd_g, -1+eps, 1-eps))\nprint(f\"mean(dL_g) = {dL_g.mean():.4f}, std(dL_g) = {dL_g.std():.4f}\")\n\nsingles = {}\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if \"pd\" in d and len(d[\"heads\"]) == 1:\n        pd = np.array(d[\"pd\"])\n        singles[d[\"heads\"][0]] = (pd_empty - pd, L_empty - np.arctanh(np.clip(pd, -1+eps, 1-eps)))\n\ntop = [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"5.0\", \"0.1\", \"8.2\", \"10.10\", \"0.8\", \"0.10\", \"8.5\", \"0.5\", \"8.8\", \"9.3\"]\nbins = [(0,20),(20,40),(40,60),(60,80),(80,100)]\nheader = \"head   r_dL_G  r_dL_yy  mean_dL  | \" + \"  \".join(f\"[{a:2d},{b:2d})\" for a,b in bins)\nprint(header)\nprint(f\"G      +1.000  {np.corrcoef(dL_g, yy)[0,1]:+.4f}  {dL_g.mean():+.5f}  | \" + \"  \".join(f\"{dL_g[(yy>=a)&(yy<b)].mean():+7.3f}\" for a,b in bins))\nfor h in top:\n    delta, dL = singles[h]\n    rg = np.corrcoef(dL, dL_g)[0,1]\n    ry = np.corrcoef(dL, yy)[0,1]\n    vals = \"  \".join(f\"{dL[(yy>=a)&(yy<b)].mean():+7.3f}\" for a,b in bins)\n    print(f\"{h:5s}  {rg:+.4f}  {ry:+.4f}  {dL.mean():+.5f}  | {vals}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.1875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\npd_g = pd_empty - delta_g\neps = 1e-4\nL_empty = np.arctanh(np.clip(pd_empty, -1+eps, 1-eps))\ndL_g = L_empty - np.arctanh(np.clip(pd_g, -1+eps, 1-eps))\nrows = []\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if \"pd\" in d and len(d[\"heads\"]) == 1:\n        pd = np.array(d[\"pd\"])\n        delta = pd_empty - pd\n        dL = L_empty - np.arctanh(np.clip(pd, -1+eps, 1-eps))\n        r_L = np.corrcoef(dL, dL_g)[0,1] if dL.std() > 1e-12 else 0\n        r_d = np.corrcoef(delta, delta_g)[0,1] if delta.std() > 1e-12 else 0\n        rows.append((r_L, r_d, dL.mean(), delta.mean(), np.linalg.norm(dL), d[\"heads\"][0]))\nrows.sort(key=lambda x: -x[0])\nprint(\"Top 25 by r_L (correlation with dL_g):\")\nfor r_L, r_d, mL, md, nL, h in rows[:25]:\n    print(f\"  {h:5s}  r_L={r_L:+.4f}  r_d={r_d:+.4f}  mean_dL={mL:+.5f}  mean_d={md:+.5f}  norm_dL={nL:.3f}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json\n\ncore5 = [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\"]\ntop7 = [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"5.0\"]\n\nqueries = [\n    # Prefix\n    [\"9.0\", \"7.3\"],\n    [\"9.0\", \"7.3\", \"8.3\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"5.0\"],\n    # Late-only 7-sets\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"8.2\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"5.0\", \"8.2\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"5.0\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"10.9\", \"8.2\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"5.5\", \"10.9\", \"5.0\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"8.2\", \"10.9\", \"5.0\"],\n    # With Layer 0\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"0.1\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.9\", \"0.8\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"0.1\", \"5.0\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"0.1\", \"8.2\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"0.1\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"5.5\", \"10.9\", \"0.1\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"5.5\", \"0.1\", \"5.0\", \"8.2\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"0.1\", \"8.2\", \"10.10\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"0.1\", \"5.0\", \"10.9\"],\n    # High r_L focused\n    [\"9.0\", \"7.3\", \"8.3\", \"5.5\", \"10.10\", \"0.1\", \"0.8\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"6.4\", \"5.5\", \"10.10\", \"0.8\"],\n    [\"9.0\", \"7.3\", \"8.3\", \"10.9\", \"5.5\", \"10.10\", \"0.8\"],\n    [\"9.0\", \"8.3\", \"5.5\", \"10.9\", \"0.1\", \"10.10\", \"0.8\"],\n    # LOO from top7 (excluding dropping 5.0 which is already in prefix)\n    [h for h in top7 if h != \"9.0\"],\n    [h for h in top7 if h != \"7.3\"],\n    [h for h in top7 if h != \"8.3\"],\n    [h for h in top7 if h != \"6.4\"],\n    [h for h in top7 if h != \"5.5\"],\n    [h for h in top7 if h != \"10.9\"],\n    # core5 + 1 probe\n    core5 + [\"8.2\"],\n    core5 + [\"5.0\"],\n    core5 + [\"0.1\"],\n    core5 + [\"10.10\"],\n    core5 + [\"0.8\"],\n    core5 + [\"0.10\"],\n    core5 + [\"8.5\"],\n    core5 + [\"0.5\"],\n    core5 + [\"8.8\"],\n    core5 + [\"7.11\"],\n    core5 + [\"8.9\"],\n    core5 + [\"4.11\"],\n    core5 + [\"2.11\"],\n]\n# Deduplicate preserving order\nseen = set()\nuniq = []\nfor q in queries:\n    k = tuple(sorted(q))\n    if k not in seen:\n        seen.add(k)\n        uniq.append(q)\nprint(\"Batch 4 size:\", len(uniq))\nopen(\"batch4.json\", \"w\").write(json.dumps(uniq))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 134.2970000000205,
+    "cpu_s": 1.046875,
+    "run": 19,
+    "argv": [
+      "query.py",
+      "--file",
+      "batch4.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.140625,
+    "run": 20,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_star = task[\"delta_star\"]\nr_star = task[\"r_star\"]\nprint(f\"Targets: mean >= {delta_star:.6f} (G={delta_g.mean():.6f}), r >= {r_star:.6f}\")\nrows = []\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if \"pd\" in d and len(d[\"heads\"]) >= 2:\n        delta = pd_empty - np.array(d[\"pd\"])\n        m = float(delta.mean())\n        r = float(np.corrcoef(delta, delta_g)[0,1])\n        l2 = float(np.linalg.norm(delta - delta_g))\n        max_d = float(np.max(np.abs(delta - delta_g)))\n        rows.append((m, r, l2, max_d, path, d[\"heads\"]))\nrows.sort(key=lambda x: -x[0])\nfor m, r, l2, mx, p, h in rows:\n    e = \"E\" if m >= delta_star else \".\"\n    f = \"F\" if r >= r_star else \".\"\n    print(f\"[{e}{f}] mean={m:.6f} ({m/delta_g.mean()*100:5.1f}%) r={r:.6f} l2={l2:6.3f} max={mx:.5f}  {h}\")\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 0.0779999999795109,
+    "cpu_s": 0.03125,
+    "run": 21,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if set(d[\"heads\"]) == {\"5.0\", \"5.5\", \"6.4\", \"7.3\", \"8.2\", \"8.3\", \"9.0\"}:\n        pd = np.array(d[\"pd\"])\n        delta = pd_empty - pd\n        diff = np.abs(delta - delta_g)\n        print(path, \"heads:\", d[\"heads\"])\n        print(f\"mean_delta = {delta.mean():.12f}  target_G = {delta_g.mean():.12f}  delta_star = {task[\\\"delta_star\\\"]:.12f}\" if False else \"\")\n        print(\"mean_delta =\", delta.mean(), \"mean_delta_g =\", delta_g.mean(), \"delta_star =\", task[\"delta_star\"])\n        print(\"pearson r  =\", np.corrcoef(delta, delta_g)[0,1], \"r_star =\", task[\"r_star\"])\n        print(\"max |delta - delta_g| =\", diff.max(), \"median =\", np.median(diff))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.125,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport glob, json, numpy as np\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\nfor path in sorted(glob.glob(\"answers/q*.json\")):\n    d = json.load(open(path))\n    if set(d[\"heads\"]) == {\"5.0\", \"5.5\", \"6.4\", \"7.3\", \"8.2\", \"8.3\", \"9.0\"}:\n        pd = np.array(d[\"pd\"])\n        delta = pd_empty - pd\n        diff = np.abs(delta - delta_g)\n        print(path, \"heads:\", d[\"heads\"])\n        print(\"mean_delta =\", delta.mean(), \"mean_delta_g =\", delta_g.mean(), \"delta_star =\", task[\"delta_star\"])\n        print(\"pearson r  =\", np.corrcoef(delta, delta_g)[0,1], \"r_star =\", task[\"r_star\"])\n        print(\"max |delta - delta_g| =\", diff.max(), \"median =\", np.median(diff))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 23,
+    "argv": [
+      "query.py",
+      "--protect",
+      "5.0",
+      "5.5",
+      "6.4",
+      "7.3",
+      "8.2",
+      "8.3",
+      "9.0"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.06199999991804361,
+    "cpu_s": 0.046875,
+    "run": 24,
+    "argv": [
+      "-c",
+      "\nimport json\ntask = json.load(open(\"task.json\"))\nq = json.load(open(\"answers/q00190.json\"))\nprint(\"q00190:\", q)\ndce = q[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint(\"delta_ce     =\", dce)\nprint(\"dce_threshold=\", thr)\nprint(\"dce / (thr/2)=\", dce / (thr / 2))\nprint(\"PASS Pr?     =\", dce <= thr)\n"
+    ],
+    "disconnected": false
+  }
+]

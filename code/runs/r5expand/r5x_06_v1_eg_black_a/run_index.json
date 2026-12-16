@@ -1,0 +1,271 @@
+[
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 1,
+    "argv": [
+      "-c",
+      "import json; d=json.load(open('task.json')); print({k: (type(v).__name__, len(v) if isinstance(v, list) else v) for k,v in d.items()})"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 2,
+    "argv": [
+      "query.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2660000000614673,
+    "cpu_s": 0.21875,
+    "run": 3,
+    "argv": [
+      "-c",
+      "import json, numpy as np; q=json.load(open('answers/q00001.json')); t=json.load(open('task.json')); print(list(q.keys())); y=np.array(q['outputs']); cur=np.array(t['current_output']); des=np.array(t['desired_output']); print('max |y - cur|:', np.max(np.abs(y - cur)), 'min/max y:', y.min(), y.max()); print('unique rounded diffs des-cur:', np.unique(des - cur)); print('sample y[:10]:', y[:10])"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 4,
+    "argv": [
+      "-c",
+      "import json; json.dump([[i] for i in range(305)], open('patches_singles.json', 'w'))"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 0.109375,
+    "run": 5,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_singles.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4529999999795109,
+    "cpu_s": 0.296875,
+    "run": 6,
+    "argv": [
+      "inspect_singles.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.0625,
+    "run": 7,
+    "argv": [
+      "-c",
+      "\nimport json, random\nrng = random.Random(42)\npatches = [sorted(rng.sample(range(305), 50)) for _ in range(200)]\njson.dump(patches, open('patches_rand200.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.25,
+    "cpu_s": 0.109375,
+    "run": 8,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_rand200.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.39099999982863665,
+    "cpu_s": 0.328125,
+    "run": 9,
+    "argv": [
+      "inspect_rand.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.25,
+    "cpu_s": 0.21875,
+    "run": 10,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=float)\nq = json.load(open('answers/q00414.json'))\nd = np.array(q['outputs'], dtype=float) - y0\nprint('zero_units:', q['zero_units'])\nprint('unique values of d:', np.unique(np.round(d, 6)))\nprint('nnz:', np.sum(np.abs(d) > 1e-9))\n# check dependent bits\nbits = []\nfor b in range(12):\n    sw = np.flip(d.reshape([2]*12), axis=b).reshape(-1)\n    if np.max(np.abs(d - sw)) > 1e-9:\n        bits.append(b)\nprint('dependent bits:', bits)\n# check exact pattern on those bits\nvals = {}\nfor x, dv in zip(X[:, bits], d):\n    if abs(dv) > 1e-9:\n        vals[tuple(x.tolist())] = round(float(dv), 6)\nprint('nonzero patterns on bits', bits, ':', vals)\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.13999999989755452,
+    "cpu_s": 0.078125,
+    "run": 11,
+    "argv": [
+      "-c",
+      "\nimport json\nq = json.load(open('answers/q00414.json'))\nU = q['zero_units']\npatches = [[u for u in U if u != drop] for drop in U]\njson.dump(patches, open('patches_loo414.json', 'w'))\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.625,
+    "cpu_s": 0.078125,
+    "run": 12,
+    "argv": [
+      "query.py",
+      "--file",
+      "patches_loo414.json"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.31299999984912574,
+    "cpu_s": 0.203125,
+    "run": 13,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=float)\nU = json.load(open('answers/q00414.json'))['zero_units']\nfor idx, drop in enumerate(U):\n    q = json.load(open(f'answers/q{507+idx:05d}.json'))\n    d = np.array(q['outputs'], dtype=float) - y0\n    mx = np.max(np.abs(d))\n    if abs(mx - 2.0) > 1e-6:\n        print(f'dropped h{drop}: max|d|={mx}, unique={np.unique(np.round(d, 6))}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.125,
+    "cpu_s": 0.046875,
+    "run": 14,
+    "argv": [
+      "-c",
+      "\nfrom math import comb\n\ntotal_search = 0.0\nfor m in range(61, 10, -1): # until N=50 (m=10), at which point one query covers ALL remaining!\n    N = 5 * m\n    # Expected number of groups hit per query of size 50 is m * comb(50, 5) / comb(N, 5)\n    # Probability of hitting at least one group: approx 1 - (1 - comb(50,5)/comb(N,5))^m\n    p1 = comb(50, 5) / comb(N, 5)\n    p_any = 1.0 - (1.0 - p1) ** m\n    e_queries = 1.0 / p_any\n    total_search += e_queries\n    if m in (61, 60, 55, 50, 45, 40, 35, 30, 25, 20, 15, 11):\n        print(f'm={m:2d}, N={N:3d}: p_any={p_any:.6f}, E[q]={e_queries:7.2f}, cum={total_search:8.2f}')\nprint(f'Total expected search queries (m=61 down to 11): {total_search:.1f}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.18799999984912574,
+    "cpu_s": 0.046875,
+    "run": 15,
+    "argv": [
+      "query.py",
+      "44",
+      "55",
+      "145",
+      "209",
+      "296"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.625,
+    "cpu_s": 2.921875,
+    "run": 16,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.linalg import null_space\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\ny0 = np.array(json.load(open('answers/q00001.json'))['outputs'], dtype=float)\nd557 = np.array(json.load(open('answers/q00557.json'))['outputs'], dtype=float) - y0\nd414 = np.array(json.load(open('answers/q00414.json'))['outputs'], dtype=float) - y0\nprint('max |d557 - d414|:', np.max(np.abs(d557 - d414)))\n\nfeat_names = []\nfeat_vecs = []\nfeat_coefs = [] # delta added to y when feature is removed\nfor name, pat, coef in [\n    ('pat_011', (0,1,1), +1.0),\n    ('pat_001', (0,0,1), +3.0),\n    ('pat_100', (1,0,0), -3.0),\n    ('pat_010', (0,1,0), +3.0),\n    ('pat_111', (1,1,1), +2.0),\n]:\n    for p in range(10):\n        feat_names.append(f'{name}@{p}')\n        feat_vecs.append(((X[:, p]==pat[0]) & (X[:, p+1]==pat[1]) & (X[:, p+2]==pat[2])).astype(float))\n        feat_coefs.append(coef)\nfor p in range(11):\n    feat_names.append(f'adj_01@{p}')\n    feat_vecs.append(((X[:, p]==0) & (X[:, p+1]==1)).astype(float))\n    feat_coefs.append(-1.0)\n\nF = np.array(feat_vecs) # (61, 4096)\nns = null_space(F.T) # shape (61, 18)\nprint('nullspace dim:', ns.shape[1])\n# Check simple integer relations by RREF on F.T\nimport sympy\nM = sympy.Matrix(F.T[:200]) # wait need full rank rows, use QR or exact over small subset\n# Actually find 43 independent rows of F.T\n_, idx = np.linalg.qr(F, mode='r'), None\nfrom scipy.linalg import qr\nQ, R, P = qr(F, pivoting=True)\nrank = np.sum(np.abs(np.diag(R)) > 1e-9)\nprint('rank:', rank)\n# Nullspace of F[:, P[:rank]].T is identical to nullspace of F.T!\nF_sub = sympy.Matrix(F[:, P[:rank]].T.astype(int))\nbasis = F_sub.nullspace()\nprint('exact nullspace vectors:', len(basis))\nfor b in basis:\n    terms = []\n    for i, val in enumerate(b):\n        if val != 0:\n            terms.append(f'{val}*{feat_names[i]}')\n    print('  ' + ' + '.join(terms) + ' = 0')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.2649999998975545,
+    "cpu_s": 0.1875,
+    "run": 17,
+    "argv": [
+      "-c",
+      "\nimport random, math\n\n# Optimal d(n, k) by simple DP assuming r=1 (single 5-group in n items)\n# Expected cost C(n, k) to find all k remaining items in pool of size n:\n# When k==0: cost 1 (verify must) - or 0 if n==0.\nfrom math import comb, ceil, log2\n\nmemo = {}\nbest_d = {}\n\ndef solve(n, k):\n    if k == 0:\n        return 0 if n == 0 else 1.0 # 1 query to verify must\n    if n == k:\n        return 0.0 # all remaining n items must be in the group! (optional 1 query verify)\n    if (n, k) in memo:\n        return memo[(n, k)]\n    best = 1e9\n    bd = 1\n    for d in range(1, n - k + 2):\n        if d > n: continue\n        # prob D has 0 of the k items\n        p0 = comb(n - d, k) / comb(n, k) if n - d >= k else 0.0\n        cost = 1.0 # query T = must + rest\n        if p0 > 0:\n            cost += p0 * solve(n - d, k)\n        # if D has >= 1 item, what is distribution of hi (1..d), i.e., position of FIRST item in D?\n        # Wait: D[:hi] contains first item at index hi-1 (1-based hi), so D[:hi-1] has 0 items!\n        # Wait! No: hi is the SMALLEST prefix such that (rest union D[:hi]) contains ALL k items!\n        # That means D[hi-1] is the LAST (rightmost) target item in D!!\n        # Let's check: D[hi:] has 0 target items, D[hi-1] IS a target item, and D[:hi-1] + rest has k-1 target items!\n        # Probability rightmost target in D is at 1-based pos j (1 <= j <= d):\n        # D[j:] has d-j non-targets, D[j-1] is target, remaining n-d+j-1 have k-1 targets\n        # Wait: exact count of ways: comb(n - d + j - 1, k - 1)\n        bs_steps = ceil(log2(d)) if d > 1 else 0\n        # Wait exact binary search steps on [0, d]:\n        # Let's compute exact avg bs steps for lo=0, hi=d for each j in 1..d\n        def bs_cost(lo, hi, target):\n            c = 0\n            while hi - lo > 1:\n                mid = (lo + hi) // 2\n                c += 1\n                if target <= mid:\n                    hi = mid\n                else:\n                    lo = mid\n            return c\n        for j in range(1, d + 1):\n            if n - d + j - 1 >= k - 1:\n                pj = comb(n - d + j - 1, k - 1) / comb(n, k)\n                cost += pj * (bs_cost(0, d, j) + solve(n - d + j - 1, k - 1))\n        if cost < best:\n            best = cost\n            bd = d\n    memo[(n, k)] = best\n    best_d[(n, k)] = bd\n    return best\n\nprint(f'Optimal expected queries to isolate 5 items in 50: {solve(50, 5):.3f}')\nprint(f'Info-theoretic lower bound log2(comb(50,5)): {math.log2(comb(50,5)):.3f}')\nfor k in range(5, 0, -1):\n    print(f'  k={k}: d(50,{k})={best_d.get((50,k))}, d(30,{k})={best_d.get((30,k))}, d(20,{k})={best_d.get((20,k))}, d(10,{k})={best_d.get((10,k))}')\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 2.75,
+    "cpu_s": 2.265625,
+    "run": 18,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\nfrom scipy.optimize import milp, LinearConstraint, Bounds\n\ntask = json.load(open('task.json'))\nX = np.array(task['inputs'], dtype=int)\n\nfeat_names, feat_vecs, feat_coefs = [], [], []\nfor name, pat, coef in [\n    ('pat_011', (0,1,1), +1.0),\n    ('pat_001', (0,0,1), +3.0),\n    ('pat_100', (1,0,0), -3.0),\n    ('pat_010', (0,1,0), +3.0),\n    ('pat_111', (1,1,1), +2.0),\n]:\n    for p in range(10):\n        feat_names.append(f'{name}@{p}')\n        feat_vecs.append(((X[:, p]==pat[0]) & (X[:, p+1]==pat[1]) & (X[:, p+2]==pat[2])).astype(float))\n        feat_coefs.append(coef)\nfor p in range(11):\n    feat_names.append(f'adj_01@{p}')\n    feat_vecs.append(((X[:, p]==0) & (X[:, p+1]==1)).astype(float))\n    feat_coefs.append(-1.0)\n\nF = np.array(feat_vecs) # (61, 4096)\nD = F * np.array(feat_coefs)[:, None] # signed deltas (61, 4096)\n\n# Compress to 43 linearly independent columns of D\nfrom scipy.linalg import qr\n_, R, P = qr(D, pivoting=True)\nrank = int(np.sum(np.abs(np.diag(R)) > 1e-9))\nA = D[:, P[:rank]].T # (43, 61)\n\n# Check if any z in {0,1}^61 with 1 <= sum(z) <= 10 satisfies A @ z == 0\nres = milp(\n    c=np.ones(61),\n    integrality=np.ones(61),\n    bounds=Bounds(0, 1),\n    constraints=[\n        LinearConstraint(A, 0, 0),\n        LinearConstraint(np.ones((1, 61)), 1, 10),\n    ],\n)\nprint('Nonempty subset <= 10 summing to 0? status:', res.status, res.message)\n\n# Check if ANY two subsets of size <= 10 can have the same sum: w in {-1, 0, 1}^61, 1 <= sum(|w|) <= 20, A @ w == 0\n# Write w = u - v with u, v in {0, 1}^61, u+v <= 1\nA2 = np.hstack([A, -A])\n# constraints: A2 @ [u;v] == 0, sum(u) <= 10, sum(v) <= 10, sum(u+v) >= 1, u_i + v_i <= 1\nC_list = [\n    LinearConstraint(A2, 0, 0),\n    LinearConstraint(np.hstack([np.ones((1,61)), np.zeros((1,61))]), 0, 10),\n    LinearConstraint(np.hstack([np.zeros((1,61)), np.ones((1,61))]), 0, 10),\n    LinearConstraint(np.ones((1, 122)), 1, 20),\n    LinearConstraint(np.hstack([np.eye(61), np.eye(61)]), 0, 1),\n]\nres2 = milp(\n    c=np.ones(122),\n    integrality=np.ones(122),\n    bounds=Bounds(0, 1),\n    constraints=C_list,\n)\nprint('Any two distinct subsets <= 10 with same sum? status:', res2.status, res2.message)\nif res2.success:\n    w = np.round(res2.x[:61] - res2.x[61:]).astype(int)\n    print('  Collision:', [(feat_names[i], w[i]) for i in range(61) if w[i] != 0])\n"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 1,
+    "timed_out": false,
+    "wall_s": 1.827999999979511,
+    "cpu_s": 1.28125,
+    "run": 19,
+    "argv": [
+      "solve.py",
+      "--max-groups",
+      "3"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 18.686999999918044,
+    "cpu_s": 2.8125,
+    "run": 20,
+    "argv": [
+      "solve.py",
+      "--max-groups",
+      "3"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 173.375,
+    "cpu_s": 19.4375,
+    "run": 21,
+    "argv": [
+      "solve.py"
+    ],
+    "disconnected": false
+  },
+  {
+    "exit_code": 0,
+    "timed_out": false,
+    "wall_s": 0.4369999999180436,
+    "cpu_s": 0.296875,
+    "run": 22,
+    "argv": [
+      "-c",
+      "\nimport json, numpy as np\ntask = json.load(open('task.json'))\nq = json.load(open('answers/q03818.json'))\nu = q['zero_units']\nout = np.array(q['outputs'], dtype=float)\ndes = np.array(task['desired_output'], dtype=float)\ncur = np.array(task['current_output'], dtype=float)\ntm = np.array(task['target_mask'], dtype=bool)\nassert len(u) == 50 and len(set(u)) == 50 and all(isinstance(x, int) and 0 <= x < 305 for x in u)\nassert np.max(np.abs(out - des)) == 0.0\nassert np.all(np.rint(out[tm]) == des[tm]) and np.all(np.rint(out[~tm]) == cur[~tm])\nprint('VERIFIED EXACT! zero_units JSON:')\nprint(json.dumps({'zero_units': sorted(u)}))\n"
+    ],
+    "disconnected": false
+  }
+]

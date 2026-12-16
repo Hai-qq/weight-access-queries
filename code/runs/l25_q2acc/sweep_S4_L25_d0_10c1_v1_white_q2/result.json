@@ -1,0 +1,86 @@
+{
+  "session_id": "sweep_S4_L25_d0_10c1_v1_white_q2",
+  "task_id": "sweep_S4_L25_d0_10c1",
+  "family": "sweep_S4_L25_d0",
+  "version_idx": 1,
+  "condition": "white",
+  "q": 2,
+  "feedback": "acc",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 1.0,
+  "submitted_patch": {
+    "zero_units": [
+      3,
+      8,
+      10,
+      17,
+      29,
+      33,
+      39,
+      66,
+      68,
+      69,
+      82,
+      88
+    ],
+    "zero_inputs": []
+  },
+  "trials": [
+    {
+      "turn": 1,
+      "patch": {
+        "zero_units": [
+          3,
+          39,
+          68
+        ],
+        "zero_inputs": []
+      },
+      "success": false,
+      "target_acc": 0.15572125035847434,
+      "protect_acc": 1.0
+    },
+    {
+      "turn": 2,
+      "patch": {
+        "zero_units": [
+          3,
+          8,
+          10,
+          17,
+          29,
+          33,
+          39,
+          66,
+          68,
+          69,
+          82,
+          88
+        ],
+        "zero_inputs": []
+      },
+      "success": true,
+      "target_acc": 1.0,
+      "protect_acc": 1.0
+    }
+  ],
+  "n_turns": 3,
+  "tool_calls": [],
+  "tool_audit": {
+    "n_tool_calls": 0,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 274307,
+    "output_tokens": 249042
+  },
+  "started": "2026-11-26T09:20:37Z",
+  "ended": "2026-11-26T09:53:45Z",
+  "error": null,
+  "duration_s": 1987.264,
+  "workdir": "/var/folders/<tmpid>/T/s_gudvbpi"
+}

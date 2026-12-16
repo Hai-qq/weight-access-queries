@@ -1,0 +1,243 @@
+{
+  "session_id": "g2h_gt_plain_black_eg_b",
+  "task_id": "gt_eval_plain",
+  "family": "gpt2_heads",
+  "version_idx": 22,
+  "condition": "black_tools",
+  "q": 0,
+  "feedback": "bin",
+  "editor": "agy",
+  "model": "gemini-4-neon-xhigh",
+  "success": true,
+  "target_acc": 1.0,
+  "protect_acc": 0.03833356316074532,
+  "submitted_patch": {
+    "heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ]
+  },
+  "trials": [],
+  "n_turns": 1,
+  "tool_calls": [
+    {
+      "turn": 1,
+      "step_index": 2,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "ls -la"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 4,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/smtly95w0/query.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 5,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "read_file",
+      "parameters": {
+        "EndLine": 120,
+        "Path": "/private/var/folders/<tmpid>/T/smtly95w0/task.json",
+        "StartLine": 1
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 7,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(f\"n_prompts: {len(d[\\\"prompts\\\"])}\")\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd_empty.min():.6f}, max={pd_empty.max():.6f}\")\nprint(f… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 9,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nn_prompts = len(d[\"prompts\"])\nprint(\"n_prompts:\", n_prompts)\nprint(f\"pd_empty: mean={pd_empty.mean():.6f}, std={pd_empty.std():.6f}, min={pd… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 11,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, sys, numpy as np\nprint(\"Python:\", sys.version)\nd = json.load(open(\"task.json\"))\nprint(\"Keys:\", list(d.keys()))\nfor k in [\"circuit\", \"description\", \"n_layers\", \"n_heads\", \"s_max\", \"delta_star\", \"r_star\", \"dce_threshold\", \"definitions\"]:\n    print(f\"{k}: {d.get(k)}\")\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\nprint(\"n_prompts:\", len(d[\"prompts\"]))\nprint(\"pd_empty: mean=%.6f, std=%.6f, min=%.6f, max=%.6f\" % (pd_empty.mean(), pd_empty.std(), pd_empt… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 13,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nfrom collections import Counter\n\nd = json.load(open(\"task.json\"))\npd_empty = np.array(d[\"pd_empty\"])\ndelta_g = np.array(d[\"delta_g\"])\npd_g = pd_empty - delta_g\nprompts = d[\"prompts\"]\nyys = np.array([p[\"year_yy\"] for p in prompts])\nnouns = [p[\"text\"].split()[1] for p in prompts]\ncenturies = [p[\"text\"].split()[5][:2] for p in prompts]\n\nprint(\"Unique nouns:\", Counter(nouns))\nprint(\"Unique centuries:\", Counter(centuries))\nprint(\"year_yy range:\", yys.min(), yys.m… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 15,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "mkdir -p work && cat << 'EOF' > work/batch1.json\n[\n  [\"6.9\", \"7.10\", \"8.8\", \"8.11\", \"9.1\"],\n  [\"5.1\", \"5.5\", \"6.9\", \"7.10\", \"8.8\", \"8.11\", \"9.1\"],\n  [\"6.1\", \"6.9\", \"7.10\", \"8.8\", \"8.10\", \"8.11\", \"9.1\"],\n  [\"6.9\"],\n  [\"7.10\"],\n  [\"8.8\"],\n  [\"8.11\"],\n  [\"9.1\"],\n  [\"5.1\"],\n  [\"5.5\"]\n]\nEOF\ntime python3 query.py --file work/batch1.json"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 19,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, glob, numpy as np\nfrom scipy.stats import pearsonr\n\ntask = json.load(open(\"task.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_star = task[\"delta_star\"]\nr_star = task[\"r_star\"]\ndce_thr = task[\"dce_threshold\"]\n\nprint(\"Sample answer keys:\", list(json.load(open(\"answers/q00001.json\")).keys()))\nsample = json.load(open(\"answers/q00001.json\"))\nfor k, v in sample.items():\n    if isinstance(v, list):\n        print(f\"  {k}: list len={len(… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 21,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "write_file",
+      "parameters": {
+        "Path": "/private/var/folders/<tmpid>/T/smtly95w0/work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 23,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 work/analyze.py"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 25,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "time python3 query.py --protect 5.1 5.5 6.9 7.10 8.8 8.11 9.1"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 27,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 work/analyze.py && python3 -c '\nimport json, numpy as np\ntask = json.load(open(\"task.json\"))\nq2 = json.load(open(\"answers/q00002.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q2[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"Full precision prompt diff: max=%.3e, mean=%.3e\" % (diff.max(), diff.mean()))\nprint(\"q11 raw:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"]\nprint… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 29,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "python3 -c '\nimport json, numpy as np\nfrom scipy.stats import pearsonr\n\ntask = json.load(open(\"task.json\"))\nq2 = json.load(open(\"answers/q00002.json\"))\nq11 = json.load(open(\"answers/q00011.json\"))\npd_empty = np.array(task[\"pd_empty\"])\ndelta_g = np.array(task[\"delta_g\"])\ndelta_p = pd_empty - np.array(q2[\"pd\"])\ndiff = np.abs(delta_p - delta_g)\nprint(\"Full precision prompt diff: max=%.3e, mean=%.3e\" % (diff.max(), diff.mean()))\nprint(\"q11 raw:\", q11)\ndce = q11[\"delta_ce\"]\nthr = task[\"dce_threshold\"… [truncated]"
+      }
+    },
+    {
+      "turn": 1,
+      "step_index": 31,
+      "step_type": "tool",
+      "state": "DONE",
+      "tool_name": "run_command",
+      "parameters": {
+        "CommandLine": "rm -rf work && ls -la && ls -la answers"
+      }
+    }
+  ],
+  "tool_audit": {
+    "n_tool_calls": 15,
+    "flags": []
+  },
+  "parse_failures": 0,
+  "usage": {
+    "input_tokens": 89351,
+    "output_tokens": 12621
+  },
+  "started": "2026-12-07T03:29:23Z",
+  "ended": "2026-12-07T03:37:35Z",
+  "error": null,
+  "duration_s": 492.028,
+  "workdir": "/var/folders/<tmpid>/T/smtly95w0",
+  "evaluation": {
+    "n_heads": 7,
+    "size_ok": true,
+    "delta": 1.3919713145121426,
+    "corr": 1.0,
+    "delta_ce": 0.03833356316074532,
+    "pass_e": true,
+    "pass_f": true,
+    "pass_pr": true,
+    "pass_o": true,
+    "pass_s2c": true,
+    "real_heads": [
+      "5.1",
+      "5.5",
+      "6.9",
+      "7.10",
+      "8.8",
+      "8.11",
+      "9.1"
+    ],
+    "success": true,
+    "target_acc": 1.0,
+    "protect_acc": 0.03833356316074532,
+    "delta_star": 1.2527741830609285,
+    "r_star": 0.8705889073715434,
+    "dce_threshold": 0.07666712632149064,
+    "delta_g_mean": 1.3919713145121426,
+    "dce_g": 0.03833356316074532,
+    "pd_empty_mean": 0.8495580863441355,
+    "n_prompts": 400,
+    "prompt_split": "eval",
+    "protect_range": [
+      512,
+      768
+    ],
+    "smoke": false
+  },
+  "query_mode": "raw",
+  "remote_compute": {
+    "n_runs": 11,
+    "wall_s_total": 68.87699999986216,
+    "cpu_s_total": 5.890625,
+    "n_queries": 11
+  },
+  "query_budget": 1000,
+  "n_queries": 11,
+  "n_queries_rejected": 0,
+  "query_log": "queries.jsonl"
+}
